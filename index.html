@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ApnaKaam — लोकल कारीगर और होम सर्विस</title>
+  <title>ApnaKaam — लोकल कारीगर और होम सर्विस मार्केटप्लेस</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -64,7 +64,7 @@
           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700 active:scale-[0.99] transition shadow-sm"
         >
           <span>+</span>
-          <span>कारीगर रजिस्टर करें</span>
+          <span>मजदूर / कारीगर रजिस्टर करें</span>
         </button>
       </div>
     </div>
@@ -1154,6 +1154,61 @@
         "password", "password123", "qwerty", "apnakaam", "owner123"
       ]);
 
+      function escapeHtml(str) {
+        return String(str ?? "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      let toastTimeoutId = null;
+
+      function showToast(message) {
+        if (!dom.toastBanner || !dom.toastMessage) return;
+        dom.toastMessage.textContent = String(message || "");
+        dom.toastBanner.classList.remove("hidden");
+        if (toastTimeoutId) clearTimeout(toastTimeoutId);
+        toastTimeoutId = setTimeout(() => {
+          dom.toastBanner.classList.add("hidden");
+        }, 3500);
+      }
+
+      const STAR_LABELS = {
+        1: "1 स्टार — काफी सुधार ज़रूरी",
+        2: "2 स्टार — ठीक-ठाक",
+        3: "3 स्टार — अच्छा काम",
+        4: "4 स्टार — बहुत अच्छा",
+        5: "5 स्टार — शानदार व भरोसेमंद"
+      };
+
+      function renderStarPicker(rating = 5) {
+        selectedStarRating = Math.min(5, Math.max(1, Number(rating) || 5));
+        if (!dom.starPicker) return;
+        dom.starPicker.innerHTML = [1, 2, 3, 4, 5]
+          .map((star) => {
+            const active = star <= selectedStarRating;
+            return `<button type="button" data-star-value="${star}" class="px-2.5 py-1.5 rounded-lg text-base font-bold border transition ${
+              active
+                ? "bg-amber-100 text-amber-600 border-amber-300"
+                : "bg-slate-50 text-slate-300 border-slate-200 hover:text-amber-400"
+            }" aria-label="${star} स्टार">★</button>`;
+          })
+          .join("");
+        if (dom.starLabelText) {
+          dom.starLabelText.textContent = STAR_LABELS[selectedStarRating] || `${selectedStarRating} स्टार चुना गया`;
+        }
+      }
+
+      if (dom.starPicker) {
+        dom.starPicker.addEventListener("click", (e) => {
+          const btn = e.target.closest("[data-star-value]");
+          if (!btn) return;
+          renderStarPicker(Number(btn.getAttribute("data-star-value")) || 5);
+        });
+      }
+
       function hasConfiguredAdminCredentials() {
         try {
           const pinHash = localStorage.getItem(STORAGE_KEYS.ADMIN_PIN_HASH);
@@ -1349,6 +1404,11 @@
           const firstRegPlan = regVisiblePlans[0] || allPlans[0];
           if (firstRegPlan) {
             const firstPriceText = Number(firstRegPlan.price) === 0 ? "फ़्री ₹0" : `₹${firstRegPlan.price}`;
+            dom.activePlansSummary.textContent = `${firstRegPlan.name} ${firstPriceText} से`;
+          }
+        }
+      }
+
       // Track & Render Website Opens (Total Opens & Unique Browser Visitors + Shared Cloud Sync)
       function readLocalVisitStats() {
         const stats = { totalOpens: 0, uniqueVisitors: 0 };
