@@ -1024,9 +1024,10 @@
       const SHARED_BIN_POINTER_URL = "https://kvdb.io/Rohit800SinghApnaKaamSyncV1/bin_id";
       const JSONSTORAGE_API_BASE = "https://api.jsonstorage.net/v1/json";
       const KVDB_BUCKET_URL = "https://kvdb.io/Rohit800SinghApnaKaamSyncV1/state";
+      const JSONBLOB_URL = "https://jsonblob.com/api/jsonBlob/1319325987639181312";
       const CLOUD_STATE_ENDPOINTS = [
         KVDB_BUCKET_URL,
-        "https://jsonblob.com/api/jsonBlob/1319325987639181312"
+        JSONBLOB_URL
       ];
       let adminUnlocked = false;
       let adminIdleTimer = null;
@@ -1561,7 +1562,8 @@
           updatedAt: Number(updatedAtTs) || Date.now(),
           workers,
           ownerPlans,
-          regPlanPermission
+          regPlanPermission,
+          impactStats
         };
       }
 
@@ -1623,8 +1625,9 @@
       }
 
       async function pushStateToCloud(updatedAtTs) {
-        if (isApplyingCloudState) return;
+        if (isApplyingCloudState) return false;
         const payload = buildCloudPayload(updatedAtTs);
+        let anySuccess = false;
 
         const binUrl = await ensureJsonStorageBin(payload);
         if (binUrl) {
@@ -1636,7 +1639,7 @@
               cache: "no-store"
             });
             if (resp && resp.ok) {
-              return;
+              anySuccess = true;
             }
           } catch (_) {}
         }
@@ -1651,12 +1654,13 @@
               cache: "no-store"
             });
             if (resp && resp.ok) {
-              return;
+              anySuccess = true;
             }
           } catch (_) {
             // Try next endpoint
           }
         }
+        return anySuccess;
       }
 
       function scheduleCloudStateSync(updatedAtTs) {
@@ -1664,19 +1668,26 @@
         if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
         cloudSyncTimer = setTimeout(() => {
           pushStateToCloud(updatedAtTs);
-        }, 350);
+        }, 250);
       }
 
       function applyRemoteStateData(data) {
         if (!data || typeof data !== "object") return false;
         const remoteUpdatedAt = Number(data.updatedAt) || 0;
-        if (!Array.isArray(data.workers) || remoteUpdatedAt <= lastSyncedUpdatedAt) {
+        if (!Array.isArray(data.workers)) {
+          return false;
+        }
+        // Always accept remote state if remoteUpdatedAt is newer, OR if local hasn't pushed anything yet and remote has workers
+        if (remoteUpdatedAt > 0 && remoteUpdatedAt <= lastSyncedUpdatedAt) {
+          return false;
+        }
+        if (remoteUpdatedAt === 0 && lastSyncedUpdatedAt > 0) {
           return false;
         }
 
         isApplyingCloudState = true;
         try {
-          lastSyncedUpdatedAt = remoteUpdatedAt;
+          lastSyncedUpdatedAt = remoteUpdatedAt || Date.now();
           workers = data.workers;
           try {
             localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
@@ -1701,6 +1712,14 @@
             } catch (_) {}
           }
 
+          if (data.impactStats && typeof data.impactStats === "object") {
+            impactStats = {
+              extraWorkersHired: Math.max(0, Number(data.impactStats.extraWorkersHired) || 0),
+              extraCustomersServed: Math.max(0, Number(data.impactStats.extraCustomersServed) || 0)
+            };
+            saveImpactStats(impactStats);
+          }
+
           syncPlanUI();
           renderCityDropdown(dom.citySearchInput ? dom.citySearchInput.value : "");
           renderQueryDropdown(dom.querySearchInput ? dom.querySearchInput.value : "");
@@ -1715,16 +1734,23 @@
       }
 
       async function pullStateFromCloud() {
-        if (isApplyingCloudState) return;
+        if (isApplyingCloudState) return false;
+        let bestRemote = null;
+
+        const considerCandidate = (candidate) => {
+          if (!candidate || typeof candidate !== "object" || !Array.isArray(candidate.workers)) return;
+          const ts = Number(candidate.updatedAt) || 0;
+          if (!bestRemote || ts > (Number(bestRemote.updatedAt) || 0)) {
+            bestRemote = candidate;
+          }
+        };
+
         const binUrl = await ensureJsonStorageBin(null);
         if (binUrl) {
           try {
             const resp = await fetch(binUrl, { cache: "no-store" });
             if (resp && resp.ok) {
-              const data = await resp.json();
-              if (applyRemoteStateData(data)) {
-                return;
-              }
+              considerCandidate(await resp.json());
             }
           } catch (_) {}
         }
@@ -1733,153 +1759,13 @@
           try {
             const resp = await fetch(url, { cache: "no-store" });
             if (!resp || !resp.ok) continue;
-            const data = await resp.json();
-            if (applyRemoteStateData(data)) {
-              return;
-            }
-          } catch (_) {
-            isApplyingCloudState = false;
-          }
-        }
-      }
-
-      function getAdminUsername() {
-        try {
-          return (localStorage.getItem(STORAGE_KEYS.ADMIN_USERNAME) || "owner").trim().toLowerCase() || "owner";
-        } catch (_) {
-          return "owner";
-        }
-      }
-
-      function setAdminUsername(newUsername) {
-        const clean = String(newUsername || "").trim().toLowerCase();
-        if (clean.length < 3) return false;
-        try {
-          localStorage.setItem(STORAGE_KEYS.ADMIN_USERNAME, clean);
-          return true;
-        } catch (_) {
-          return false;
-        }
-      }
-
-      function getAdminPin() {
-        try {
-          return (localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || "").trim();
-        } catch (_) {
-          return "";
-        }
-      }
-
-      async function hashPinValue(rawPin) {
-        const text = String(rawPin || "").trim();
-        if (typeof crypto !== "undefined" && crypto.subtle && typeof TextEncoder !== "undefined") {
-          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-          return Array.from(new Uint8Array(buf))
-            .map((b) => b.toString(16).padStart(2, "0"))
-            .join("");
-        }
-        let h = 2166136261;
-        for (let i = 0; i < text.length; i += 1) {
-          h ^= text.charCodeAt(i);
-          h = Math.imul(h, 16777619);
-        }
-        return "fnv1a_" + (h >>> 0).toString(16);
-      }
-
-      function loadAdminSecurityState() {
-        try {
-          const raw = localStorage.getItem(STORAGE_KEYS.ADMIN_SECURITY);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            return {
-              failedAttempts: Math.max(0, Number(parsed.failedAttempts) || 0),
-              lockUntil: Math.max(0, Number(parsed.lockUntil) || 0),
-              auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs.slice(0, 25) : []
-            };
-          }
-        } catch (_) {}
-        return { failedAttempts: 0, lockUntil: 0, auditLogs: [] };
-      }
-
-      function saveAdminSecurityState(stateObj) {
-        try {
-          localStorage.setItem(
-            STORAGE_KEYS.ADMIN_SECURITY,
-            JSON.stringify({
-              failedAttempts: Math.max(0, Number(stateObj.failedAttempts) || 0),
-              lockUntil: Math.max(0, Number(stateObj.lockUntil) || 0),
-              auditLogs: Array.isArray(stateObj.auditLogs) ? stateObj.auditLogs.slice(0, 25) : []
-            })
-          );
-        } catch (_) {}
-      }
-
-      function appendAdminAudit(actionText) {
-        const sec = loadAdminSecurityState();
-        const now = new Date();
-        const timeStr = now.toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        sec.auditLogs.unshift({
-          time: timeStr,
-          action: String(actionText || "")
-        });
-        sec.auditLogs = sec.auditLogs.slice(0, 25);
-        saveAdminSecurityState(sec);
-        if (adminUnlocked) {
-          renderAdminAuditLog();
-        }
-      }
-
-      function renderAdminAuditLog() {
-        if (!dom.adminAuditLogList) return;
-        const sec = loadAdminSecurityState();
-        if (!sec.auditLogs || sec.auditLogs.length === 0) {
-          dom.adminAuditLogList.innerHTML = `<div class="text-slate-400">अभी कोई सुरक्षा लॉग दर्ज नहीं है।</div>`;
-          return;
-        }
-        dom.adminAuditLogList.innerHTML = sec.auditLogs
-          .map(
-            (entry) => `
-            <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-b-0">
-              <span class="text-slate-700 font-medium">${escapeHtml(entry.action)}</span>
-              <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(entry.time)}</span>
-            </div>
-          `
-          )
-          .join("");
-      }
-
-      function stopAdminLockoutCountdown() {
-        if (adminLockoutInterval) {
-          clearInterval(adminLockoutInterval);
-          adminLockoutInterval = null;
-        }
-      }
-
-      function syncAdminLockoutUI() {
-        const sec = loadAdminSecurityState();
-        const now = Date.now();
-        const remainingMs = Math.max(0, (Number(sec.lockUntil) || 0) - now);
-        if (remainingMs > 0) {
-          const secs = Math.ceil(remainingMs / 1000);
-          if (dom.adminLockoutNotice) {
-            dom.adminLockoutNotice.textContent = `3 गलत प्रयासों के कारण लॉगिन ${secs} सेकंड के लिए लॉक है।`;
-            dom.adminLockoutNotice.classList.remove("hidden");
-          }
-          if (dom.adminUnlockSubmitBtn) dom.adminUnlockSubmitBtn.disabled = true;
-          if (dom.adminPinInput) dom.adminPinInput.disabled = true;
-          if (dom.adminUsernameInput) dom.adminUsernameInput.disabled = true;
-          return true;
+            considerCandidate(await resp.json());
+          } catch (_) {}
         }
 
-        if (sec.lockUntil > 0) {
-          sec.lockUntil = 0;
-          sec.failedAttempts = 0;
-          saveAdminSecurityState(sec);
+        if (bestRemote) {
+          return applyRemoteStateData(bestRemote);
         }
-        if (dom.adminLockoutNotice) dom.adminLockoutNotice.classList.add("hidden");
-        if (dom.adminUnlockSubmitBtn) dom.adminUnlockSubmitBtn.disabled = false;
-        if (dom.adminPinInput) dom.adminPinInput.disabled = false;
-        if (dom.adminUsernameInput) dom.adminUsernameInput.disabled = false;
         return false;
       }
 
@@ -3428,11 +3314,17 @@
         renderCityDropdown("");
         renderQueryDropdown("");
         renderWorkers();
-        pullStateFromCloud();
+        pullStateFromCloud().then((pulled) => {
+          if (!pulled && workers.length > 0) {
+            pushStateToCloud(Date.now());
+          }
+        });
         setInterval(() => {
           if (!isApplyingCloudState) {
             pullStateFromCloud();
           }
+        }, 5000);
+      }
         }, 8000);
       }
 
