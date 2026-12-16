@@ -1033,15 +1033,16 @@
       let visitStats = { totalOpens: 1, uniqueVisitors: 1 };
       let lastSyncedUpdatedAt = 0;
       let sharedCloudBinId = "";
+      let sharedJsonBlobUrl = "";
       const LIVE_SYNC_CHANNEL_NAME = "apnakaam_live_sync_channel_v1";
       let liveSyncChannel = null;
       const SHARED_BIN_POINTER_URL = "https://kvdb.io/Rohit800SinghApnaKaamSyncV1/bin_id";
+      const SHARED_BLOB_POINTER_URL = "https://kvdb.io/Rohit800SinghApnaKaamSyncV1/jsonblob_id";
       const JSONSTORAGE_API_BASE = "https://api.jsonstorage.net/v1/json";
+      const JSONBLOB_API_BASE = "https://jsonblob.com/api/jsonBlob";
       const KVDB_BUCKET_URL = "https://kvdb.io/Rohit800SinghApnaKaamSyncV1/state";
-      const JSONBLOB_URL = "https://jsonblob.com/api/jsonBlob/1319325987639181312";
       const CLOUD_STATE_ENDPOINTS = [
-        KVDB_BUCKET_URL,
-        JSONBLOB_URL
+        KVDB_BUCKET_URL
       ];
       let adminUnlocked = false;
       let adminIdleTimer = null;
@@ -1807,28 +1808,97 @@
         return `${JSONSTORAGE_API_BASE}/${encodeURIComponent(binId)}`;
       }
 
+      async function readPointerId(pointerUrl) {
+        try {
+          const resp = await fetch(pointerUrl, { cache: "no-store" });
+          if (!resp || !resp.ok) return "";
+          const raw = (await resp.text()).trim();
+          if (!raw) return "";
+          try {
+            const parsed = JSON.parse(raw);
+            if (typeof parsed === "string") return parsed.trim();
+            return String(parsed?.id || parsed?.binId || "").trim();
+          } catch (_) {
+            return raw.replace(/^"+|"+$/g, "").trim();
+          }
+        } catch (_) {
+          return "";
+        }
+      }
+
+      async function writePointerId(pointerUrl, idVal) {
+        if (!pointerUrl || !idVal) return false;
+        try {
+          const resp = await fetch(pointerUrl, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ id: String(idVal).trim() }),
+            cache: "no-store"
+          });
+          return Boolean(resp && resp.ok);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function ensureSharedJsonBlob(initialPayload) {
+        if (sharedJsonBlobUrl) return sharedJsonBlobUrl;
+
+        const existingId = await readPointerId(SHARED_BLOB_POINTER_URL);
+        if (existingId && existingId.length >= 6) {
+          const candidateUrl = `${JSONBLOB_API_BASE}/${encodeURIComponent(existingId)}`;
+          try {
+            const checkResp = await fetch(candidateUrl, { cache: "no-store" });
+            if (checkResp && checkResp.ok) {
+              sharedJsonBlobUrl = candidateUrl;
+              return sharedJsonBlobUrl;
+            }
+          } catch (_) {}
+        }
+
+        try {
+          const createResp = await fetch(JSONBLOB_API_BASE, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify(initialPayload || buildCloudPayload(Date.now())),
+            cache: "no-store"
+          });
+          if (createResp && createResp.ok) {
+            const locationHeader = createResp.headers.get("x-jsonblob") || createResp.headers.get("location") || "";
+            let blobId = "";
+            if (locationHeader) {
+              blobId = locationHeader.split("/").filter(Boolean).pop() || "";
+            }
+            if (!blobId) {
+              try {
+                const jsonBody = await createResp.json();
+                blobId = String(jsonBody?.id || "").trim();
+              } catch (_) {}
+            }
+            if (blobId) {
+              sharedJsonBlobUrl = `${JSONBLOB_API_BASE}/${encodeURIComponent(blobId)}`;
+              await writePointerId(SHARED_BLOB_POINTER_URL, blobId);
+              return sharedJsonBlobUrl;
+            }
+          }
+        } catch (_) {}
+
+        return "";
+      }
+
       async function ensureJsonStorageBin(initialPayload) {
         if (sharedCloudBinId) {
           return getJsonStorageUrl(sharedCloudBinId);
         }
 
-        try {
-          const ptrResp = await fetch(SHARED_BIN_POINTER_URL, { cache: "no-store" });
-          if (ptrResp && ptrResp.ok) {
-            const rawPtr = (await ptrResp.text()).trim();
-            let parsedId = "";
-            try {
-              const asJson = JSON.parse(rawPtr);
-              parsedId = typeof asJson === "string" ? asJson : (asJson?.binId || asJson?.id || "");
-            } catch (_) {
-              parsedId = rawPtr.replace(/^"+|"+$/g, "");
-            }
-            if (parsedId && parsedId.length >= 6) {
-              sharedCloudBinId = parsedId;
-              return getJsonStorageUrl(sharedCloudBinId);
-            }
-          }
-        } catch (_) {}
+        const parsedId = await readPointerId(SHARED_BIN_POINTER_URL);
+        if (parsedId && parsedId.length >= 6) {
+          sharedCloudBinId = parsedId;
+          return getJsonStorageUrl(sharedCloudBinId);
+        }
 
         try {
           const createResp = await fetch(JSONSTORAGE_API_BASE, {
@@ -1843,14 +1913,7 @@
             const newId = uri.split("/").filter(Boolean).pop() || String(created?.id || "").trim();
             if (newId) {
               sharedCloudBinId = newId;
-              try {
-                await fetch(SHARED_BIN_POINTER_URL, {
-                  method: "POST",
-                  headers: { "Content-Type": "application/json" },
-                  body: JSON.stringify({ binId: newId }),
-                  cache: "no-store"
-                });
-              } catch (_) {}
+              await writePointerId(SHARED_BIN_POINTER_URL, newId);
               return getJsonStorageUrl(sharedCloudBinId);
             }
           }
@@ -1861,7 +1924,11 @@
 
       async function pushStateToCloud(updatedAtTs) {
         if (isApplyingCloudState) return false;
-        const payload = buildCloudPayload(updatedAtTs);
+        const ts = Number(updatedAtTs) || Date.now();
+        if (ts > lastSyncedUpdatedAt) {
+          lastSyncedUpdatedAt = ts;
+        }
+        const payload = buildCloudPayload(lastSyncedUpdatedAt);
         broadcastLocalStateUpdate(payload);
         let anySuccess = false;
 
@@ -1885,11 +1952,28 @@
           } catch (_) {}
         }
 
+        const blobUrl = await ensureSharedJsonBlob(payload);
+        if (blobUrl) {
+          try {
+            const resp = await fetch(blobUrl, {
+              method: "PUT",
+              headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+              },
+              body: JSON.stringify(payload),
+              cache: "no-store"
+            });
+            if (resp && resp.ok) {
+              anySuccess = true;
+            }
+          } catch (_) {}
+        }
+
         for (const url of CLOUD_STATE_ENDPOINTS) {
           try {
-            const isJsonBlob = url.includes("jsonblob.com");
             const resp = await fetch(url, {
-              method: isJsonBlob ? "PUT" : "POST",
+              method: "PUT",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify(payload),
               cache: "no-store"
@@ -1906,11 +1990,15 @@
 
       function scheduleCloudStateSync(updatedAtTs) {
         if (isApplyingCloudState) return;
-        broadcastLocalStateUpdate(buildCloudPayload(updatedAtTs));
+        const ts = Number(updatedAtTs) || Date.now();
+        if (ts > lastSyncedUpdatedAt) {
+          lastSyncedUpdatedAt = ts;
+        }
+        broadcastLocalStateUpdate(buildCloudPayload(lastSyncedUpdatedAt));
         if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
         cloudSyncTimer = setTimeout(() => {
-          pushStateToCloud(updatedAtTs);
-        }, 250);
+          pushStateToCloud(lastSyncedUpdatedAt);
+        }, 200);
       }
 
       function applyRemoteStateData(data) {
@@ -1994,6 +2082,16 @@
         if (binUrl) {
           try {
             const resp = await fetch(binUrl, { cache: "no-store" });
+            if (resp && resp.ok) {
+              considerCandidate(await resp.json());
+            }
+          } catch (_) {}
+        }
+
+        const blobUrl = await ensureSharedJsonBlob(null);
+        if (blobUrl) {
+          try {
+            const resp = await fetch(blobUrl, { cache: "no-store" });
             if (resp && resp.ok) {
               considerCandidate(await resp.json());
             }
