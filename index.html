@@ -830,17 +830,20 @@
         ADMIN_SECURITY: "apnakaam_admin_security_v1",
         IMPACT_STATS: "apnakaam_impact_stats_v1",
         VISIT_STATS: "apnakaam_visit_stats_v1",
-        SESSION_MARKED: "apnakaam_session_counted_v1"
+        SESSION_MARKED: "apnakaam_session_counted_v1",
+        LAST_UPDATED_AT: "apnakaam_last_updated_at_v1",
+        CLOUD_BIN_ID: "apnakaam_shared_bin_id_v1",
+        CLOUD_BLOB_URL: "apnakaam_shared_blob_url_v1"
       };
 
       // Counter API Constants
       const COUNTER_NAMESPACE = "apnakaam-rohit800singh-v1";
       const COUNTER_API_BASE = "https://api.counterapi.dev/v1";
-
-      // Optional Supabase REST Sync Config (Fill url & anonKey to use Supabase as primary cloud store)
+      const REALTIME_TOPIC = "apnakaam-rohit800singh-live-sync-v1";
+      const NTFY_BASE_URL = "https://ntfy.sh";
       const SUPABASE_CONFIG = {
-        url: "",
-        anonKey: "",
+        url: "https://tazziwqrpnwvqjrsbvbk.supabase.co",
+        anonKey: "sb_publishable_BQP895c0eDzsIcvP5mV6iQ_WER1L...",
         table: "apnakaam_state",
         rowId: "shared_state_v1"
       };
@@ -1034,6 +1037,8 @@
       let lastSyncedUpdatedAt = 0;
       let sharedCloudBinId = "";
       let sharedJsonBlobUrl = "";
+      let realtimeEventSource = null;
+      let lastNotifiedRemoteTs = 0;
       const LIVE_SYNC_CHANNEL_NAME = "apnakaam_live_sync_channel_v1";
       let liveSyncChannel = null;
       const SHARED_BIN_POINTER_URL = "https://kvdb.io/Rohit800SinghApnaKaamSyncV1/bin_id";
@@ -1041,8 +1046,10 @@
       const JSONSTORAGE_API_BASE = "https://api.jsonstorage.net/v1/json";
       const JSONBLOB_API_BASE = "https://jsonblob.com/api/jsonBlob";
       const KVDB_BUCKET_URL = "https://kvdb.io/Rohit800SinghApnaKaamSyncV1/state";
+      const DUMMYJSON_STATE_URL = "https://dummyjson.com/c/apnakaam-rohit800singh-sync-v1";
       const CLOUD_STATE_ENDPOINTS = [
-        KVDB_BUCKET_URL
+        KVDB_BUCKET_URL,
+        DUMMYJSON_STATE_URL
       ];
       let adminUnlocked = false;
       let adminIdleTimer = null;
@@ -1436,8 +1443,10 @@
           console.error("Error saving workers:", err);
         }
         if (isApplyingCloudState) return;
-        lastSyncedUpdatedAt = Date.now();
-        scheduleCloudStateSync(lastSyncedUpdatedAt);
+        const ts = Date.now();
+        lastSyncedUpdatedAt = ts;
+        persistLastSyncedUpdatedAt(ts);
+        scheduleCloudStateSync(ts);
       }
 
       function loadImpactStats() {
@@ -1502,6 +1511,42 @@
         }
       }
 
+      function persistLastSyncedUpdatedAt(ts) {
+        const val = Math.max(0, Number(ts) || 0);
+        try {
+          localStorage.setItem(STORAGE_KEYS.LAST_UPDATED_AT, String(val));
+        } catch (_) {}
+      }
+
+      function loadPersistedUpdatedAt() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.LAST_UPDATED_AT);
+          return Math.max(0, Number(raw) || 0);
+        } catch (_) {
+          return 0;
+        }
+      }
+
+      function loadPersistedCloudIds() {
+        try {
+          const binId = (localStorage.getItem(STORAGE_KEYS.CLOUD_BIN_ID) || "").trim();
+          const blobUrl = (localStorage.getItem(STORAGE_KEYS.CLOUD_BLOB_URL) || "").trim();
+          if (binId && !sharedCloudBinId) sharedCloudBinId = binId;
+          if (blobUrl && !sharedJsonBlobUrl) sharedJsonBlobUrl = blobUrl;
+        } catch (_) {}
+      }
+
+      function savePersistedCloudIds() {
+        try {
+          if (sharedCloudBinId) {
+            localStorage.setItem(STORAGE_KEYS.CLOUD_BIN_ID, sharedCloudBinId);
+          }
+          if (sharedJsonBlobUrl) {
+            localStorage.setItem(STORAGE_KEYS.CLOUD_BLOB_URL, sharedJsonBlobUrl);
+          }
+        } catch (_) {}
+      }
+
       async function syncSharedVisitStatsWithCloud(isNewSessionVisitor) {
         const opensKey = `${COUNTER_NAMESPACE}-opens`;
         const uniqueKey = `${COUNTER_NAMESPACE}-unique`;
@@ -1523,7 +1568,7 @@
             const opensData = await opensResp.json();
             const cloudOpens = Number(opensData?.count);
             if (Number.isFinite(cloudOpens) && cloudOpens >= 1) {
-              visitStats.totalOpens = cloudOpens;
+              visitStats.totalOpens = Math.max(Number(visitStats.totalOpens) || 1, cloudOpens);
               updated = true;
             }
           }
@@ -1531,7 +1576,7 @@
             const uniqueData = await uniqueResp.json();
             const cloudUnique = Number(uniqueData?.count);
             if (Number.isFinite(cloudUnique) && cloudUnique >= 1) {
-              visitStats.uniqueVisitors = cloudUnique;
+              visitStats.uniqueVisitors = Math.max(Number(visitStats.uniqueVisitors) || 1, cloudUnique);
               updated = true;
             }
           }
@@ -1635,8 +1680,10 @@
           console.error("Error saving plans:", err);
         }
         if (isApplyingCloudState) return;
-        lastSyncedUpdatedAt = Date.now();
-        scheduleCloudStateSync(lastSyncedUpdatedAt);
+        const ts = Date.now();
+        lastSyncedUpdatedAt = ts;
+        persistLastSyncedUpdatedAt(ts);
+        scheduleCloudStateSync(ts);
       }
 
       function getPlanById(planId) {
@@ -1666,8 +1713,10 @@
           );
         } catch (_) {}
         if (isApplyingCloudState) return;
-        lastSyncedUpdatedAt = Date.now();
-        scheduleCloudStateSync(lastSyncedUpdatedAt);
+        const ts = Date.now();
+        lastSyncedUpdatedAt = ts;
+        persistLastSyncedUpdatedAt(ts);
+        scheduleCloudStateSync(ts);
       }
 
       function getVisibleRegistrationPlans() {
@@ -1803,9 +1852,57 @@
         } catch (_) {}
       }
 
-      function getJsonStorageUrl(binId) {
-        if (!binId) return "";
-        return `${JSONSTORAGE_API_BASE}/${encodeURIComponent(binId)}`;
+      async function publishRealtimeNotification(payload) {
+        if (!payload || typeof payload !== "object") return;
+        const ts = Number(payload.updatedAt) || Date.now();
+        if (ts <= lastNotifiedRemoteTs) return;
+        lastNotifiedRemoteTs = ts;
+        try {
+          await fetch(`${NTFY_BASE_URL}/${encodeURIComponent(REALTIME_TOPIC)}`, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              type: "APN_STATE_SYNC",
+              updatedAt: ts,
+              workersCount: Array.isArray(payload.workers) ? payload.workers.length : 0
+            }),
+            cache: "no-store"
+          });
+        } catch (_) {}
+      }
+
+      function subscribeRealtimeChannel() {
+        if (typeof window.EventSource !== "function") return;
+        if (realtimeEventSource) return;
+        try {
+          const streamUrl = `${NTFY_BASE_URL}/${encodeURIComponent(REALTIME_TOPIC)}/sse?since=latest`;
+          realtimeEventSource = new window.EventSource(streamUrl);
+          realtimeEventSource.onmessage = (event) => {
+            if (!event || !event.data) return;
+            try {
+              const parsed = JSON.parse(event.data);
+              const msgText = typeof parsed?.message === "string" ? parsed.message : "";
+              const inner = msgText ? JSON.parse(msgText) : parsed;
+              const remoteTs = Number(inner?.updatedAt) || 0;
+              if (remoteTs > lastSyncedUpdatedAt || remoteTs > lastNotifiedRemoteTs) {
+                if (remoteTs > lastNotifiedRemoteTs) {
+                  lastNotifiedRemoteTs = remoteTs;
+                }
+                pullStateFromCloud();
+              }
+            } catch (_) {
+              pullStateFromCloud();
+            }
+          };
+          realtimeEventSource.onerror = () => {
+            try {
+              realtimeEventSource.close();
+            } catch (_) {}
+            realtimeEventSource = null;
+          };
+        } catch (_) {}
       }
 
       async function readPointerId(pointerUrl) {
@@ -1880,6 +1977,7 @@
             }
             if (blobId) {
               sharedJsonBlobUrl = `${JSONBLOB_API_BASE}/${encodeURIComponent(blobId)}`;
+              savePersistedCloudIds();
               await writePointerId(SHARED_BLOB_POINTER_URL, blobId);
               return sharedJsonBlobUrl;
             }
@@ -1897,6 +1995,7 @@
         const parsedId = await readPointerId(SHARED_BIN_POINTER_URL);
         if (parsedId && parsedId.length >= 6) {
           sharedCloudBinId = parsedId;
+          savePersistedCloudIds();
           return getJsonStorageUrl(sharedCloudBinId);
         }
 
@@ -1913,6 +2012,7 @@
             const newId = uri.split("/").filter(Boolean).pop() || String(created?.id || "").trim();
             if (newId) {
               sharedCloudBinId = newId;
+              savePersistedCloudIds();
               await writePointerId(SHARED_BIN_POINTER_URL, newId);
               return getJsonStorageUrl(sharedCloudBinId);
             }
@@ -1927,6 +2027,7 @@
         const ts = Number(updatedAtTs) || Date.now();
         if (ts > lastSyncedUpdatedAt) {
           lastSyncedUpdatedAt = ts;
+          persistLastSyncedUpdatedAt(lastSyncedUpdatedAt);
         }
         const payload = buildCloudPayload(lastSyncedUpdatedAt);
         broadcastLocalStateUpdate(payload);
@@ -1985,6 +2086,8 @@
             // Try next endpoint
           }
         }
+
+        publishRealtimeNotification(payload);
         return anySuccess;
       }
 
@@ -1993,6 +2096,7 @@
         const ts = Number(updatedAtTs) || Date.now();
         if (ts > lastSyncedUpdatedAt) {
           lastSyncedUpdatedAt = ts;
+          persistLastSyncedUpdatedAt(lastSyncedUpdatedAt);
         }
         broadcastLocalStateUpdate(buildCloudPayload(lastSyncedUpdatedAt));
         if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
@@ -2017,6 +2121,7 @@
         isApplyingCloudState = true;
         try {
           lastSyncedUpdatedAt = remoteUpdatedAt || Date.now();
+          persistLastSyncedUpdatedAt(lastSyncedUpdatedAt);
           workers = data.workers;
           try {
             localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
@@ -3647,6 +3752,8 @@
 
       // Initial Boot
       function initApp() {
+        lastSyncedUpdatedAt = loadPersistedUpdatedAt();
+        loadPersistedCloudIds();
         ownerPlans = loadPlans();
         regPlanPermission = loadRegPlanPermission();
         workers = loadWorkers();
@@ -3675,20 +3782,38 @@
             event.key === STORAGE_KEYS.WORKERS ||
             event.key === STORAGE_KEYS.PLANS ||
             event.key === "apnakaam_reg_plan_perm_v1" ||
-            event.key === STORAGE_KEYS.IMPACT_STATS
+            event.key === STORAGE_KEYS.IMPACT_STATS ||
+            event.key === STORAGE_KEYS.LAST_UPDATED_AT
           ) {
             pullStateFromCloud();
           }
         });
 
+        window.addEventListener("focus", () => {
+          if (!isApplyingCloudState) {
+            pullStateFromCloud();
+            syncSharedVisitStatsWithCloud(false);
+          }
+        });
+
+        document.addEventListener("visibilitychange", () => {
+          if (document.visibilityState === "visible" && !isApplyingCloudState) {
+            pullStateFromCloud();
+            syncSharedVisitStatsWithCloud(false);
+          }
+        });
+
+        subscribeRealtimeChannel();
+
         pullStateFromCloud().then((pulled) => {
           if (!pulled && workers.length > 0) {
-            pushStateToCloud(Date.now());
+            pushStateToCloud(lastSyncedUpdatedAt || Date.now());
           }
         });
         setInterval(() => {
           if (!isApplyingCloudState) {
             pullStateFromCloud();
+            subscribeRealtimeChannel();
           }
         }, 2500);
       }
