@@ -1022,8 +1022,9 @@
       let lastSyncedUpdatedAt = 0;
       const COUNTER_API_BASE = "https://api.counterapi.dev/v1";
       const COUNTER_NAMESPACE = "rohit800singh-apnakaam";
+      const KVDB_BUCKET_URL = "https://kvdb.io/Rohit800SinghApnaKaamSyncV1/state";
       const CLOUD_STATE_ENDPOINTS = [
-        "https://api.npoint.io/4e7f2b9a8c1d6f3e5a20",
+        KVDB_BUCKET_URL,
         "https://jsonblob.com/api/jsonBlob/1319325987639181312"
       ];
       let adminUnlocked = false;
@@ -1576,7 +1577,7 @@
               cache: "no-store"
             });
             if (resp && resp.ok) {
-              break;
+              return;
             }
           } catch (_) {
             // Try next endpoint
