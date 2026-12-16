@@ -1808,7 +1808,23 @@
             }]),
             cache: "no-store"
           });
-          return Boolean(resp && resp.ok);
+          if (resp && resp.ok) {
+            return true;
+          }
+          // Fallback PATCH if POST upsert is rejected by RLS/headers
+          const patchResp = await fetch(
+            `${baseUrl}/rest/v1/${encodeURIComponent(table)}?id=eq.${encodeURIComponent(rowId)}`,
+            {
+              method: "PATCH",
+              headers: getSupabaseHeaders(),
+              body: JSON.stringify({
+                updated_at: Number(payload.updatedAt) || Date.now(),
+                payload
+              }),
+              cache: "no-store"
+            }
+          );
+          return Boolean(patchResp && patchResp.ok);
         } catch (_) {
           return false;
         }
