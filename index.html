@@ -1989,14 +1989,14 @@
 
       async function ensureJsonStorageBin(initialPayload) {
         if (sharedCloudBinId) {
-          return getJsonStorageUrl(sharedCloudBinId);
+          return `${JSONSTORAGE_API_BASE}/${encodeURIComponent(sharedCloudBinId)}`;
         }
 
         const parsedId = await readPointerId(SHARED_BIN_POINTER_URL);
         if (parsedId && parsedId.length >= 6) {
           sharedCloudBinId = parsedId;
           savePersistedCloudIds();
-          return getJsonStorageUrl(sharedCloudBinId);
+          return `${JSONSTORAGE_API_BASE}/${encodeURIComponent(sharedCloudBinId)}`;
         }
 
         try {
@@ -2014,7 +2014,7 @@
               sharedCloudBinId = newId;
               savePersistedCloudIds();
               await writePointerId(SHARED_BIN_POINTER_URL, newId);
-              return getJsonStorageUrl(sharedCloudBinId);
+              return `${JSONSTORAGE_API_BASE}/${encodeURIComponent(sharedCloudBinId)}`;
             }
           }
         } catch (_) {}
@@ -2111,10 +2111,14 @@
         if (!Array.isArray(data.workers)) {
           return false;
         }
-        if (remoteUpdatedAt > 0 && remoteUpdatedAt <= lastSyncedUpdatedAt) {
+        if (remoteUpdatedAt > 0 && remoteUpdatedAt < lastSyncedUpdatedAt) {
           return false;
         }
-        if (remoteUpdatedAt === 0 && lastSyncedUpdatedAt > 0) {
+        if (
+          remoteUpdatedAt > 0 &&
+          remoteUpdatedAt === lastSyncedUpdatedAt &&
+          JSON.stringify(data.workers) === JSON.stringify(workers)
+        ) {
           return false;
         }
 
@@ -3806,7 +3810,7 @@
         subscribeRealtimeChannel();
 
         pullStateFromCloud().then((pulled) => {
-          if (!pulled && workers.length > 0) {
+          if (!pulled && isSupabaseConfigured() && workers.length > 0) {
             pushStateToCloud(lastSyncedUpdatedAt || Date.now());
           }
         });
