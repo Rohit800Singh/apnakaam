@@ -797,7 +797,7 @@
               <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
                 <div class="font-bold text-slate-900 text-sm">Step 2: Sabke Phones Mein Live Data Sync (Cloud DB)</div>
                 <p class="text-slate-600 leading-relaxed">
-                  अब ऐप में <code class="bg-slate-200/70 px-1 rounded">localStorage</code> के साथ-साथ शेयर्ड क्लाउड सिंक भी जुड़ा है ताकि फ़ोन और PC के बीच कारीगरों व प्लान्स का डेटा सिंक रहे। अधिक स्केल या कस्टम नियमों के लिए आप <strong>Firebase Firestore</strong> या <strong>Supabase</strong> भी जोड़ सकते हैं।
+                  ऐप का साझा रिकॉर्ड Supabase में रखा जाता है। <code class="bg-slate-200/70 px-1 rounded">localStorage</code> केवल इस डिवाइस की अस्थायी/लोकल कॉपी है; फ़ोन और PC पर एक ही रिकॉर्ड दिखाने के लिए Supabase का सही Table और सुरक्षित access policy आवश्यक है।
                 </p>
               </div>
 
@@ -1424,16 +1424,14 @@
           const raw = localStorage.getItem(STORAGE_KEYS.WORKERS);
           if (raw) {
             const parsed = JSON.parse(raw);
-            if (Array.isArray(parsed)) {
-              return parsed;
-            }
+            if (Array.isArray(parsed)) return parsed;
           }
         } catch (err) {
           console.error("Error loading workers:", err);
         }
-        const initial = JSON.parse(JSON.stringify(SEED_WORKERS));
-        saveWorkers(initial);
-        return initial;
+        // Do not seed demo records or upload local defaults before the shared cloud
+        // state has been checked. Each device must start from the same cloud data.
+        return [];
       }
 
       function saveWorkers(list) {
@@ -1654,6 +1652,7 @@
 
       let cloudSyncTimer = null;
       let isApplyingCloudState = false;
+      let cloudReady = false;
 
       function loadPlans() {
         try {
@@ -1838,7 +1837,7 @@
       }
 
       async function pullStateFromSupabase() {
-        if (!isSupabaseConfigured()) return null;
+        if (!isSupabaseConfigured()) return { ok: false, payload: null };
         const baseUrl = String(SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "");
         const table = String(SUPABASE_CONFIG.table || "apnakaam_state").trim();
         const rowId = String(SUPABASE_CONFIG.rowId || "shared_state_v1").trim();
@@ -1849,15 +1848,20 @@
             headers: getSupabaseHeaders(),
             cache: "no-store"
           });
-          if (!resp || !resp.ok) return null;
+          if (!resp || !resp.ok) {
+            console.warn("Supabase pull returned HTTP", resp ? resp.status : "no response");
+            return { ok: false, payload: null };
+          }
           const rows = await resp.json();
           if (Array.isArray(rows) && rows.length > 0 && rows[0]?.payload) {
-            return rows[0].payload;
+            return { ok: true, payload: rows[0].payload };
           }
+          // A successful empty result is different from a network/RLS failure.
+          return { ok: true, payload: null };
         } catch (err) {
           console.warn("Supabase pull failed:", err);
+          return { ok: false, payload: null };
         }
-        return null;
       }
 
       function broadcastLocalStateUpdate(payload) {
@@ -2048,76 +2052,22 @@
       }
 
       async function pushStateToCloud(updatedAtTs) {
-        if (isApplyingCloudState) return false;
+        if (isApplyingCloudState || !cloudReady || !isSupabaseConfigured()) return false;
         const ts = Number(updatedAtTs) || Date.now();
         if (ts > lastSyncedUpdatedAt) {
           lastSyncedUpdatedAt = ts;
-          persistLastSyncedUpdatedAt(lastSyncedUpdatedAt);
+          persistLastSyncedUpdatedAt(ts);
         }
         const payload = buildCloudPayload(lastSyncedUpdatedAt);
         broadcastLocalStateUpdate(payload);
-        let anySuccess = false;
-
-        if (isSupabaseConfigured()) {
-          const sbOk = await pushStateToSupabase(payload);
-          if (sbOk) anySuccess = true;
-        }
-
-        const binUrl = await ensureJsonStorageBin(payload);
-        if (binUrl) {
-          try {
-            const resp = await fetch(binUrl, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload),
-              cache: "no-store"
-            });
-            if (resp && resp.ok) {
-              anySuccess = true;
-            }
-          } catch (_) {}
-        }
-
-        const blobUrl = await ensureSharedJsonBlob(payload);
-        if (blobUrl) {
-          try {
-            const resp = await fetch(blobUrl, {
-              method: "PUT",
-              headers: {
-                "Content-Type": "application/json",
-                "Accept": "application/json"
-              },
-              body: JSON.stringify(payload),
-              cache: "no-store"
-            });
-            if (resp && resp.ok) {
-              anySuccess = true;
-            }
-          } catch (_) {}
-        }
-
-        for (const url of CLOUD_STATE_ENDPOINTS) {
-          try {
-            const resp = await fetch(url, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(payload),
-              cache: "no-store"
-            });
-            if (resp && resp.ok) {
-              anySuccess = true;
-            }
-          } catch (_) {
-            // Try next endpoint
-          }
-        }
-
-        publishRealtimeNotification(payload);
-        return anySuccess;
+        const saved = await pushStateToSupabase(payload);
+        if (saved) publishRealtimeNotification(payload);
+        else console.warn("ApnaKaam cloud save failed. Local data is retained; retry after connection is restored.");
+        return saved;
       }
 
       function scheduleCloudStateSync(updatedAtTs) {
-        if (isApplyingCloudState) return;
+        if (isApplyingCloudState || !cloudReady) return;
         const ts = Number(updatedAtTs) || Date.now();
         if (ts > lastSyncedUpdatedAt) {
           lastSyncedUpdatedAt = ts;
@@ -2136,13 +2086,10 @@
         if (!Array.isArray(data.workers)) {
           return false;
         }
-        if (remoteUpdatedAt > 0 && remoteUpdatedAt < lastSyncedUpdatedAt) {
-          return false;
-        }
         if (
           remoteUpdatedAt > 0 &&
           remoteUpdatedAt === lastSyncedUpdatedAt &&
-          JSON.stringify(data.workers) === JSON.stringify(workers)
+          JSON.stringify(data) === JSON.stringify(buildCloudPayload(lastSyncedUpdatedAt))
         ) {
           return false;
         }
@@ -2197,52 +2144,22 @@
       }
 
       async function pullStateFromCloud() {
-        if (isApplyingCloudState) return false;
-        let bestRemote = null;
-
-        const considerCandidate = (candidate) => {
-          if (!candidate || typeof candidate !== "object" || !Array.isArray(candidate.workers)) return;
-          const ts = Number(candidate.updatedAt) || 0;
-          if (!bestRemote || ts > (Number(bestRemote.updatedAt) || 0)) {
-            bestRemote = candidate;
-          }
-        };
-
-        if (isSupabaseConfigured()) {
-          considerCandidate(await pullStateFromSupabase());
+        if (isApplyingCloudState || !isSupabaseConfigured()) return false;
+        const result = await pullStateFromSupabase();
+        if (!result || !result.ok) {
+          // Never upload local/device-specific data when the cloud read failed.
+          cloudReady = false;
+          return false;
         }
 
-        const binUrl = await ensureJsonStorageBin(null);
-        if (binUrl) {
-          try {
-            const resp = await fetch(binUrl, { cache: "no-store" });
-            if (resp && resp.ok) {
-              considerCandidate(await resp.json());
-            }
-          } catch (_) {}
+        cloudReady = true;
+        if (result.payload) {
+          return applyRemoteStateData(result.payload);
         }
 
-        const blobUrl = await ensureSharedJsonBlob(null);
-        if (blobUrl) {
-          try {
-            const resp = await fetch(blobUrl, { cache: "no-store" });
-            if (resp && resp.ok) {
-              considerCandidate(await resp.json());
-            }
-          } catch (_) {}
-        }
-
-        for (const url of CLOUD_STATE_ENDPOINTS) {
-          try {
-            const resp = await fetch(url, { cache: "no-store" });
-            if (!resp || !resp.ok) continue;
-            considerCandidate(await resp.json());
-          } catch (_) {}
-        }
-
-        if (bestRemote) {
-          return applyRemoteStateData(bestRemote);
-        }
+        // Cloud was reachable and the shared row does not exist yet. Seed it once
+        // from the current local state; subsequent devices will pull this same row.
+        await pushStateToCloud(Date.now());
         return false;
       }
 
@@ -3834,11 +3751,9 @@
 
         subscribeRealtimeChannel();
 
-        pullStateFromCloud().then((pulled) => {
-          if (!pulled && isSupabaseConfigured() && workers.length > 0) {
-            pushStateToCloud(lastSyncedUpdatedAt || Date.now());
-          }
-        });
+        // Cloud pull controls when writes are enabled. A failed read must never
+        // cause this device's local records to overwrite the shared database.
+        pullStateFromCloud();
         setInterval(() => {
           if (!isApplyingCloudState) {
             pullStateFromCloud();
