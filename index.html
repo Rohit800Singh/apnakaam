@@ -64,7 +64,7 @@
           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700 active:scale-[0.99] transition shadow-sm"
         >
           <span>+</span>
-          <span>कारीगर रजिस्टर करें</span>
+          <span>मजदूर / कारीगर रजिस्टर करें</span>
         </button>
       </div>
     </div>
@@ -1019,10 +1019,13 @@
       let regPlanPermission = { allowPlanSelection: true };
       let impactStats = { extraWorkersHired: 14, extraCustomersServed: 27 };
       let visitStats = { totalOpens: 1, uniqueVisitors: 1 };
+      let lastSyncedUpdatedAt = 0;
       const COUNTER_API_BASE = "https://api.counterapi.dev/v1";
       const COUNTER_NAMESPACE = "rohit800singh-apnakaam";
-      const CLOUD_STATE_API_URL = "https://jsonblob.com/api/jsonBlob";
-      const CLOUD_STATE_BLOB_ID = "1319325987639181312";
+      const CLOUD_STATE_ENDPOINTS = [
+        "https://api.npoint.io/4e7f2b9a8c1d6f3e5a20",
+        "https://jsonblob.com/api/jsonBlob/1319325987639181312"
+      ];
       let adminUnlocked = false;
       let adminIdleTimer = null;
       let adminLockoutInterval = null;
@@ -1273,7 +1276,9 @@
         } catch (err) {
           console.error("Error saving workers:", err);
         }
-        scheduleCloudStateSync();
+        if (isApplyingCloudState) return;
+        lastSyncedUpdatedAt = Date.now();
+        scheduleCloudStateSync(lastSyncedUpdatedAt);
       }
 
       function loadImpactStats() {
@@ -1300,385 +1305,407 @@
         }
       }
 
+      function loadLocalVisitStats() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.VISIT_STATS);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              totalOpens: Math.max(1, Number(parsed.totalOpens) || 1),
+              uniqueVisitors: Math.max(1, Number(parsed.uniqueVisitors) || 1)
+            };
+          }
+        } catch (err) {
+          console.error("Error loading visit stats:", err);
+        }
+        return { totalOpens: 1, uniqueVisitors: 1 };
+      }
+
+      function saveLocalVisitStats(statsObj) {
+        try {
+          localStorage.setItem(STORAGE_KEYS.VISIT_STATS, JSON.stringify({
+            totalOpens: Math.max(1, Number(statsObj.totalOpens) || 1),
+            uniqueVisitors: Math.max(1, Number(statsObj.uniqueVisitors) || 1)
+          }));
+        } catch (err) {
+          console.error("Error saving visit stats:", err);
+        }
+      }
+
+      function renderVisitStats() {
+        const opens = Math.max(1, Number(visitStats.totalOpens) || 1);
+        const unique = Math.max(1, Number(visitStats.uniqueVisitors) || 1);
+        if (dom.heroVisitText) {
+          dom.heroVisitText.textContent = `${opens} ओपन (${unique} विज़िटर)`;
+        }
+        if (adminUnlocked) {
+          renderAdminStats();
+        }
+      }
+
+      async function syncSharedVisitStatsWithCloud(isNewSessionVisitor) {
+        const opensKey = `${COUNTER_NAMESPACE}-opens`;
+        const uniqueKey = `${COUNTER_NAMESPACE}-unique`;
+        const opensAction = isNewSessionVisitor ? "up" : "get";
+        const uniqueAction = isNewSessionVisitor ? "up" : "get";
+
+        try {
+          const [opensResp, uniqueResp] = await Promise.all([
+            fetch(`${COUNTER_API_BASE}/${encodeURIComponent(COUNTER_NAMESPACE)}/${encodeURIComponent(opensKey)}/${opensAction}`, {
+              cache: "no-store"
+            }),
+            fetch(`${COUNTER_API_BASE}/${encodeURIComponent(COUNTER_NAMESPACE)}/${encodeURIComponent(uniqueKey)}/${uniqueAction}`, {
+              cache: "no-store"
+            })
+          ]);
+
+          let updated = false;
+          if (opensResp && opensResp.ok) {
+            const opensData = await opensResp.json();
+            const cloudOpens = Number(opensData?.count);
+            if (Number.isFinite(cloudOpens) && cloudOpens >= 1) {
+              visitStats.totalOpens = cloudOpens;
+              updated = true;
+            }
+          }
+          if (uniqueResp && uniqueResp.ok) {
+            const uniqueData = await uniqueResp.json();
+            const cloudUnique = Number(uniqueData?.count);
+            if (Number.isFinite(cloudUnique) && cloudUnique >= 1) {
+              visitStats.uniqueVisitors = cloudUnique;
+              updated = true;
+            }
+          }
+
+          if (updated) {
+            saveLocalVisitStats(visitStats);
+            renderVisitStats();
+          }
+        } catch (_) {
+          // Keep local visit stats when offline or blocked
+        }
+      }
+
+      function recordAndLoadVisitStats() {
+        const current = loadLocalVisitStats();
+        let isNewSession = false;
+        try {
+          isNewSession = !sessionStorage.getItem(STORAGE_KEYS.SESSION_MARKED);
+          if (isNewSession) {
+            sessionStorage.setItem(STORAGE_KEYS.SESSION_MARKED, "1");
+          }
+        } catch (_) {
+          isNewSession = true;
+        }
+
+        if (isNewSession) {
+          current.totalOpens = (Number(current.totalOpens) || 0) + 1;
+          current.uniqueVisitors = (Number(current.uniqueVisitors) || 0) + 1;
+        }
+
+        visitStats = current;
+        saveLocalVisitStats(visitStats);
+        syncSharedVisitStatsWithCloud(isNewSession);
+        return visitStats;
+      }
+
+      function computeWorkImpact() {
+        const activeEngagedWorkers = workers.filter(
+          (w) =>
+            (Number(w.callCount) || 0) > 0 ||
+            (Number(w.dealFixCount) || 0) > 0 ||
+            (Number(w.completedJobs) || 0) > 0
+        ).length;
+        const totalRecordedDealsAndCalls = workers.reduce(
+          (sum, w) =>
+            sum +
+            (Number(w.callCount) || 0) +
+            (Number(w.dealFixCount) || 0) +
+            (Number(w.completedJobs) || 0),
+          0
+        );
+
+        const workersGotWorkCount =
+          (Number(impactStats.extraWorkersHired) || 0) + activeEngagedWorkers;
+        const customersServedCount =
+          (Number(impactStats.extraCustomersServed) || 0) + totalRecordedDealsAndCalls;
+
+        return {
+          workersGotWorkCount,
+          customersServedCount,
+          activeEngagedWorkers,
+          totalRecordedDealsAndCalls
+        };
+      }
+
+      function renderWorkImpact() {
+        const { workersGotWorkCount, customersServedCount, activeEngagedWorkers } = computeWorkImpact();
+        if (dom.heroImpactText) {
+          dom.heroImpactText.textContent = `${workersGotWorkCount} कारीगरों को काम मिला • ${customersServedCount} ग्राहकों ने काम करवाया`;
+        }
+        if (dom.directoryImpactSummary) {
+          dom.directoryImpactSummary.textContent = `काम मिला: ${activeEngagedWorkers}/${workers.length} कारीगरों को • ${customersServedCount} ग्राहकों ने काम करवाया`;
+        }
+      }
+
+      let cloudSyncTimer = null;
+      let isApplyingCloudState = false;
+
       function loadPlans() {
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.PLANS);
           if (raw) {
             const parsed = JSON.parse(raw);
             if (Array.isArray(parsed) && parsed.length > 0) {
-              return parsed;
+              return parsed.map((p) => ({
+                ...p,
+                showOnRegistration: p.showOnRegistration !== false
+              }));
             }
           }
         } catch (err) {
           console.error("Error loading plans:", err);
         }
-        const initialPlans = JSON.parse(JSON.stringify(DEFAULT_PLANS));
-        savePlans(initialPlans);
-        return initialPlans;
+        return JSON.parse(JSON.stringify(DEFAULT_PLANS));
       }
 
-      function savePlans(planList) {
+      function savePlans(plansList) {
         try {
-          localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(planList));
+          localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(plansList));
         } catch (err) {
           console.error("Error saving plans:", err);
         }
-        scheduleCloudStateSync();
+        if (isApplyingCloudState) return;
+        lastSyncedUpdatedAt = Date.now();
+        scheduleCloudStateSync(lastSyncedUpdatedAt);
+      }
+
+      function getPlanById(planId) {
+        const found = ownerPlans.find((p) => p.id === planId);
+        if (found) return found;
+        return ownerPlans[0] || DEFAULT_PLANS[0];
       }
 
       function loadRegPlanPermission() {
         try {
-          const raw = localStorage.getItem("apnakaam_reg_plan_permission_v1");
+          const raw = localStorage.getItem("apnakaam_reg_plan_perm_v1");
           if (raw) {
             const parsed = JSON.parse(raw);
             return {
-              allowPlanSelection: parsed && parsed.allowPlanSelection !== false
+              allowPlanSelection: parsed.allowPlanSelection !== false
             };
           }
-        } catch (err) {
-          console.error("Error loading registration plan permission:", err);
-        }
+        } catch (_) {}
         return { ...DEFAULT_REG_PLAN_PERMISSION };
       }
 
       function saveRegPlanPermission(permObj) {
         try {
           localStorage.setItem(
-            "apnakaam_reg_plan_permission_v1",
-            JSON.stringify({
-              allowPlanSelection: Boolean(permObj && permObj.allowPlanSelection !== false)
-            })
+            "apnakaam_reg_plan_perm_v1",
+            JSON.stringify({ allowPlanSelection: permObj.allowPlanSelection !== false })
           );
-        } catch (err) {
-          console.error("Error saving registration plan permission:", err);
-        }
-        scheduleCloudStateSync();
-      }
-
-      function getPlanById(planId) {
-        const list = Array.isArray(ownerPlans) && ownerPlans.length > 0 ? ownerPlans : DEFAULT_PLANS;
-        return list.find((p) => p.id === planId) || list[0];
+        } catch (_) {}
+        if (isApplyingCloudState) return;
+        lastSyncedUpdatedAt = Date.now();
+        scheduleCloudStateSync(lastSyncedUpdatedAt);
       }
 
       function getVisibleRegistrationPlans() {
-        const list = Array.isArray(ownerPlans) && ownerPlans.length > 0 ? ownerPlans : DEFAULT_PLANS;
-        const visible = list.filter((p) => p.showOnRegistration !== false);
-        return visible.length > 0 ? visible : [list[0]];
+        const visible = ownerPlans.filter((p) => p.showOnRegistration !== false);
+        if (visible.length > 0) return visible;
+        return ownerPlans.length > 0 ? [ownerPlans[0]] : JSON.parse(JSON.stringify(DEFAULT_PLANS));
       }
 
       function syncPlanUI() {
-        const list = Array.isArray(ownerPlans) && ownerPlans.length > 0 ? ownerPlans : DEFAULT_PLANS;
-        const visibleRegPlans = getVisibleRegistrationPlans();
-
-        if (dom.activePlansSummary) {
-          const cheapest = list
-            .slice()
-            .sort((a, b) => (Number(a.price) || 0) - (Number(b.price) || 0))[0];
-          if (cheapest) {
-            dom.activePlansSummary.textContent =
-              Number(cheapest.price) === 0
-                ? `${cheapest.name} ₹0 से`
-                : `${cheapest.name} ₹${cheapest.price} से`;
-          }
-        }
+        const visiblePlans = getVisibleRegistrationPlans();
+        const allowSelect = Boolean(regPlanPermission && regPlanPermission.allowPlanSelection !== false);
 
         if (dom.regPlanSelect) {
-          const regGroup = dom.regPlanSelect.closest("div");
-          const allowSelection = !(regPlanPermission && regPlanPermission.allowPlanSelection === false);
-          if (regGroup) {
-            regGroup.classList.toggle("hidden", !allowSelection);
+          const wrapper = dom.regPlanSelect.closest("div");
+          if (wrapper) {
+            wrapper.classList.toggle("hidden", !allowSelect);
           }
-
-          dom.regPlanSelect.innerHTML = visibleRegPlans
+          dom.regPlanSelect.innerHTML = visiblePlans
             .map((p) => {
-              const priceLabel = Number(p.price) === 0 ? "फ़्री (₹0)" : `₹${escapeHtml(p.price)}`;
-              return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} — ${priceLabel} (${escapeHtml(p.duration)})</option>`;
+              const priceLabel = Number(p.price) === 0 ? "फ़्री ₹0" : `₹${escapeHtml(p.price)}`;
+              return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} — ${priceLabel} (${escapeHtml(p.duration || "")})</option>`;
             })
             .join("");
         }
 
         if (dom.subPlanChoice) {
-          dom.subPlanChoice.innerHTML = list
+          dom.subPlanChoice.innerHTML = ownerPlans
             .map((p) => {
-              const priceLabel = Number(p.price) === 0 ? "फ़्री (₹0)" : `₹${escapeHtml(p.price)}`;
-              return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} — ${priceLabel} (${escapeHtml(p.duration)})</option>`;
+              const priceLabel = Number(p.price) === 0 ? "फ़्री ₹0" : `₹${escapeHtml(p.price)}`;
+              return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} — ${priceLabel} (${escapeHtml(p.duration || "")})</option>`;
             })
             .join("");
         }
-      }
 
-      function getCloudStateEndpoint() {
-        const cleanId = String(CLOUD_STATE_BLOB_ID || "").trim();
-        return cleanId ? `${CLOUD_STATE_API_URL}/${encodeURIComponent(cleanId)}` : "";
-      }
-
-      let cloudSyncTimer = null;
-      let isApplyingCloudState = false;
-
-      function buildCloudPayload() {
-        return {
-          updatedAt: Date.now(),
-          workers: Array.isArray(workers) ? workers : [],
-          ownerPlans: Array.isArray(ownerPlans) ? ownerPlans : [],
-          regPlanPermission: {
-            allowPlanSelection: Boolean(regPlanPermission && regPlanPermission.allowPlanSelection !== false)
-          }
-        };
-      }
-
-      async function pushStateToCloud() {
-        const endpoint = getCloudStateEndpoint();
-        if (!endpoint || isApplyingCloudState) return;
-        try {
-          const resp = await fetch(endpoint, {
-            method: "PUT",
-            headers: {
-              "Content-Type": "application/json",
-              Accept: "application/json"
-            },
-            body: JSON.stringify(buildCloudPayload())
-          });
-          if (!resp.ok) {
-            throw new Error("Cloud state PUT HTTP " + resp.status);
-          }
-        } catch (_) {
-          // Keep localStorage state active offline or when rate-limited
+        if (dom.activePlansSummary) {
+          const lowest = ownerPlans.reduce((minP, p) => {
+            const curPrice = Number(p.price) || 0;
+            const minPrice = Number(minP.price) || 0;
+            return curPrice < minPrice ? p : minP;
+          }, ownerPlans[0] || DEFAULT_PLANS[0]);
+          const lowestLabel = Number(lowest.price) === 0 ? "फ़्री प्लान ₹0 से" : `${escapeHtml(lowest.name)} ₹${escapeHtml(lowest.price)} से`;
+          dom.activePlansSummary.textContent = lowestLabel;
         }
       }
 
-      function scheduleCloudStateSync() {
+      function buildCloudPayload(updatedAtTs) {
+        return {
+          updatedAt: Number(updatedAtTs) || Date.now(),
+          workers,
+          ownerPlans,
+          regPlanPermission
+        };
+      }
+
+      async function pushStateToCloud(updatedAtTs) {
+        if (isApplyingCloudState) return;
+        const payload = buildCloudPayload(updatedAtTs);
+        for (const url of CLOUD_STATE_ENDPOINTS) {
+          try {
+            const isJsonBlob = url.includes("jsonblob.com");
+            const resp = await fetch(url, {
+              method: isJsonBlob ? "PUT" : "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+              cache: "no-store"
+            });
+            if (resp && resp.ok) {
+              break;
+            }
+          } catch (_) {
+            // Try next endpoint
+          }
+        }
+      }
+
+      function scheduleCloudStateSync(updatedAtTs) {
         if (isApplyingCloudState) return;
         if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
         cloudSyncTimer = setTimeout(() => {
-          pushStateToCloud();
-        }, 450);
+          pushStateToCloud(updatedAtTs);
+        }, 350);
       }
 
       async function pullStateFromCloud() {
-        const endpoint = getCloudStateEndpoint();
-        if (!endpoint) return false;
-        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timeoutId = controller ? setTimeout(() => controller.abort(), 4000) : null;
-        try {
-          const resp = await fetch(endpoint, {
-            method: "GET",
-            cache: "no-store",
-            headers: { Accept: "application/json" },
-            signal: controller ? controller.signal : undefined
-          });
-          if (!resp.ok) return false;
-          const data = await resp.json();
-          if (!data || typeof data !== "object") return false;
+        if (isApplyingCloudState) return;
+        for (const url of CLOUD_STATE_ENDPOINTS) {
+          try {
+            const resp = await fetch(url, { cache: "no-store" });
+            if (!resp || !resp.ok) continue;
+            const data = await resp.json();
+            if (!data || typeof data !== "object") continue;
 
-          let changed = false;
-          isApplyingCloudState = true;
-
-          if (Array.isArray(data.workers) && data.workers.length > 0) {
-            workers = data.workers;
-            localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
-            changed = true;
-          }
-
-          if (Array.isArray(data.ownerPlans) && data.ownerPlans.length > 0) {
-            ownerPlans = data.ownerPlans;
-            localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(ownerPlans));
-            changed = true;
-          }
-
-          if (data.regPlanPermission && typeof data.regPlanPermission.allowPlanSelection === "boolean") {
-            regPlanPermission = { allowPlanSelection: data.regPlanPermission.allowPlanSelection };
-            localStorage.setItem("apnakaam_reg_plan_permission_v1", JSON.stringify(regPlanPermission));
-            changed = true;
-          }
-
-          if (changed) {
-            syncPlanUI();
-            renderCityDropdown(dom.citySearchInput.value);
-            renderQueryDropdown(dom.querySearchInput.value);
-            renderWorkers();
-            if (adminUnlocked) {
-              renderAdminAll();
+            const remoteUpdatedAt = Number(data.updatedAt) || 0;
+            if (!Array.isArray(data.workers) || remoteUpdatedAt <= lastSyncedUpdatedAt) {
+              continue;
             }
+
+            isApplyingCloudState = true;
+            try {
+              lastSyncedUpdatedAt = remoteUpdatedAt;
+              workers = data.workers;
+              try {
+                localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
+              } catch (_) {}
+
+              if (Array.isArray(data.ownerPlans) && data.ownerPlans.length > 0) {
+                ownerPlans = data.ownerPlans.map((p) => ({
+                  ...p,
+                  showOnRegistration: p.showOnRegistration !== false
+                }));
+                try {
+                  localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(ownerPlans));
+                } catch (_) {}
+              }
+
+              if (data.regPlanPermission && typeof data.regPlanPermission === "object") {
+                regPlanPermission = {
+                  allowPlanSelection: data.regPlanPermission.allowPlanSelection !== false
+                };
+                try {
+                  localStorage.setItem("apnakaam_reg_plan_perm_v1", JSON.stringify(regPlanPermission));
+                } catch (_) {}
+              }
+
+              syncPlanUI();
+              renderCityDropdown(dom.citySearchInput ? dom.citySearchInput.value : "");
+              renderQueryDropdown(dom.querySearchInput ? dom.querySearchInput.value : "");
+              renderWorkers();
+              if (adminUnlocked) {
+                renderAdminAll();
+              }
+            } finally {
+              isApplyingCloudState = false;
+            }
+            return;
+          } catch (_) {
+            isApplyingCloudState = false;
           }
-          return changed;
+        }
+      }
+
+      function getAdminUsername() {
+        try {
+          return (localStorage.getItem(STORAGE_KEYS.ADMIN_USERNAME) || "owner").trim().toLowerCase() || "owner";
+        } catch (_) {
+          return "owner";
+        }
+      }
+
+      function setAdminUsername(newUsername) {
+        const clean = String(newUsername || "").trim().toLowerCase();
+        if (clean.length < 3) return false;
+        try {
+          localStorage.setItem(STORAGE_KEYS.ADMIN_USERNAME, clean);
+          return true;
         } catch (_) {
           return false;
-        } finally {
-          isApplyingCloudState = false;
-          if (timeoutId) clearTimeout(timeoutId);
-        }
-      }
-
-      // Track & Render Website Opens (Total Opens & Unique Browser Visitors + Shared Cloud Sync)
-      function readLocalVisitStats() {
-        const stats = { totalOpens: 0, uniqueVisitors: 0 };
-        try {
-          const raw = localStorage.getItem(STORAGE_KEYS.VISIT_STATS);
-          if (raw) {
-            const parsed = JSON.parse(raw);
-            stats.totalOpens = Math.max(0, Number(parsed.totalOpens) || 0);
-            stats.uniqueVisitors = Math.max(0, Number(parsed.uniqueVisitors) || 0);
-          }
-        } catch (err) {
-          console.error("Error loading visit stats:", err);
-        }
-        return stats;
-      }
-
-      function writeLocalVisitStats(stats) {
-        try {
-          localStorage.setItem(
-            STORAGE_KEYS.VISIT_STATS,
-            JSON.stringify({
-              totalOpens: Math.max(0, Number(stats.totalOpens) || 0),
-              uniqueVisitors: Math.max(0, Number(stats.uniqueVisitors) || 0)
-            })
-          );
-        } catch (err) {
-          console.error("Error saving visit stats:", err);
-        }
-      }
-
-      async function incrementCloudCounter(keyName) {
-        const endpoint = `${COUNTER_API_BASE}/${encodeURIComponent(COUNTER_NAMESPACE)}/${encodeURIComponent(keyName)}/up`;
-        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
-        const timeoutId = controller ? setTimeout(() => controller.abort(), 3500) : null;
-        try {
-          const resp = await fetch(endpoint, {
-            method: "GET",
-            cache: "no-store",
-            signal: controller ? controller.signal : undefined
-          });
-          if (!resp.ok) throw new Error("Counter API HTTP " + resp.status);
-          const data = await resp.json();
-          const val = Number(data?.count ?? data?.value);
-          return Number.isFinite(val) && val > 0 ? val : null;
-        } finally {
-          if (timeoutId) clearTimeout(timeoutId);
-        }
-      }
-
-      async function syncSharedVisitStatsWithCloud(isNewSession) {
-        try {
-          const cloudOpens = await incrementCloudCounter("total-opens");
-          let cloudUnique = null;
-          if (isNewSession) {
-            cloudUnique = await incrementCloudCounter("unique-visitors");
-          } else {
-            const resp = await fetch(
-              `${COUNTER_API_BASE}/${encodeURIComponent(COUNTER_NAMESPACE)}/unique-visitors`,
-              { method: "GET", cache: "no-store" }
-            );
-            if (resp.ok) {
-              const data = await resp.json();
-              const val = Number(data?.count ?? data?.value);
-              if (Number.isFinite(val) && val > 0) cloudUnique = val;
-            }
-          }
-
-          if (cloudOpens !== null) {
-            visitStats.totalOpens = Math.max(visitStats.totalOpens, cloudOpens);
-          }
-          if (cloudUnique !== null) {
-            visitStats.uniqueVisitors = Math.max(visitStats.uniqueVisitors, cloudUnique);
-          }
-          writeLocalVisitStats(visitStats);
-          renderVisitStats();
-          if (adminUnlocked) renderAdminStats();
-        } catch (_) {
-          // Keep local counter seamlessly if offline or blocked by browser extension
-        }
-      }
-
-      function recordAndLoadVisitStats() {
-        const stats = readLocalVisitStats();
-        stats.totalOpens += 1;
-
-        let isNewSession = true;
-        try {
-          isNewSession = sessionStorage.getItem(STORAGE_KEYS.SESSION_MARKED) !== "1";
-          if (isNewSession) {
-            sessionStorage.setItem(STORAGE_KEYS.SESSION_MARKED, "1");
-            stats.uniqueVisitors += 1;
-          } else if (stats.uniqueVisitors < 1) {
-            stats.uniqueVisitors = 1;
-          }
-        } catch (_) {
-          stats.uniqueVisitors = Math.max(stats.uniqueVisitors, 1);
-        }
-
-        writeLocalVisitStats(stats);
-        syncSharedVisitStatsWithCloud(isNewSession);
-        return stats;
-      }
-
-      function renderVisitStats() {
-        if (dom.heroVisitText) {
-          dom.heroVisitText.textContent = `${visitStats.totalOpens} ओपन (${visitStats.uniqueVisitors} विज़िटर)`;
-        }
-      }
-
-      // Calculate how many workers got work and how many customers got work done (Call + Deal Fix)
-      function computeWorkImpact() {
-        const workersWhoGotWorkSet = new Set();
-        let totalCustomerJobs = impactStats.extraCustomersServed;
-
-        workers.forEach((w) => {
-          const callCount = Number(w.callCount) || 0;
-          const dealFixCount = Number(w.dealFixCount) || 0;
-          const jobCount = Number(w.completedJobs) || 0;
-          const totalWorkerInteractions = callCount + dealFixCount + jobCount;
-
-          if (totalWorkerInteractions > 0) {
-            workersWhoGotWorkSet.add(w.id);
-          }
-          totalCustomerJobs += totalWorkerInteractions;
-        });
-
-        const workersGotWorkCount = Math.min(
-          workers.length,
-          Math.max(workersWhoGotWorkSet.size, Math.min(workers.length, impactStats.extraWorkersHired))
-        );
-
-        return {
-          workersGotWorkCount,
-          totalWorkersCount: workers.length,
-          customersServedCount: totalCustomerJobs
-        };
-      }
-
-      function renderWorkImpact() {
-        const { workersGotWorkCount, totalWorkersCount, customersServedCount } = computeWorkImpact();
-        if (dom.heroImpactText) {
-          dom.heroImpactText.textContent = `${workersGotWorkCount} कारीगरों को काम मिला • ${customersServedCount} ग्राहकों ने काम करवाया`;
-        }
-        if (dom.directoryImpactSummary) {
-          dom.directoryImpactSummary.innerHTML = `काम मिला: <span class="text-emerald-700 font-extrabold">${workersGotWorkCount}/${totalWorkersCount} कारीगरों</span> को • <span class="text-orange-700 font-extrabold">${customersServedCount} ग्राहकों</span> ने काम करवाया`;
         }
       }
 
       function getAdminPin() {
         try {
-          return localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || "1234";
+          return (localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || "").trim();
         } catch (_) {
-          return "1234";
+          return "";
         }
       }
 
+      async function hashPinValue(rawPin) {
+        const text = String(rawPin || "").trim();
+        if (typeof crypto !== "undefined" && crypto.subtle && typeof TextEncoder !== "undefined") {
+          const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
+          return Array.from(new Uint8Array(buf))
+            .map((b) => b.toString(16).padStart(2, "0"))
+            .join("");
+        }
+        let h = 2166136261;
+        for (let i = 0; i < text.length; i += 1) {
+          h ^= text.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return "fnv1a_" + (h >>> 0).toString(16);
+      }
+
       function loadAdminSecurityState() {
-        const fallback = { failedAttempts: 0, lockUntil: 0, auditLogs: [] };
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.ADMIN_SECURITY);
-          if (!raw) return fallback;
-          const parsed = JSON.parse(raw);
-          return {
-            failedAttempts: Math.max(0, Number(parsed.failedAttempts) || 0),
-            lockUntil: Math.max(0, Number(parsed.lockUntil) || 0),
-            auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs.slice(-25) : []
-          };
-        } catch (_) {
-          return fallback;
-        }
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              failedAttempts: Math.max(0, Number(parsed.failedAttempts) || 0),
+              lockUntil: Math.max(0, Number(parsed.lockUntil) || 0),
+              auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs.slice(0, 25) : []
+            };
+          }
+        } catch (_) {}
+        return { failedAttempts: 0, lockUntil: 0, auditLogs: [] };
       }
 
       function saveAdminSecurityState(stateObj) {
@@ -1686,59 +1713,45 @@
           localStorage.setItem(
             STORAGE_KEYS.ADMIN_SECURITY,
             JSON.stringify({
-              failedAttempts: Math.max(0, Number(stateObj?.failedAttempts) || 0),
-              lockUntil: Math.max(0, Number(stateObj?.lockUntil) || 0),
-              auditLogs: Array.isArray(stateObj?.auditLogs) ? stateObj.auditLogs.slice(-25) : []
+              failedAttempts: Math.max(0, Number(stateObj.failedAttempts) || 0),
+              lockUntil: Math.max(0, Number(stateObj.lockUntil) || 0),
+              auditLogs: Array.isArray(stateObj.auditLogs) ? stateObj.auditLogs.slice(0, 25) : []
             })
           );
-        } catch (err) {
-          console.error("Failed to save admin security state:", err);
-        }
+        } catch (_) {}
       }
 
-      async function hashPinValue(rawValue) {
-        const text = String(rawValue || "");
-        if (window.crypto && window.crypto.subtle && window.TextEncoder) {
-          const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(text));
-          return Array.from(new Uint8Array(buf))
-            .map((b) => b.toString(16).padStart(2, "0"))
-            .join("");
+      function appendAdminAudit(actionText) {
+        const sec = loadAdminSecurityState();
+        const now = new Date();
+        const timeStr = now.toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+        sec.auditLogs.unshift({
+          time: timeStr,
+          action: String(actionText || "")
+        });
+        sec.auditLogs = sec.auditLogs.slice(0, 25);
+        saveAdminSecurityState(sec);
+        if (adminUnlocked) {
+          renderAdminAuditLog();
         }
-        return text;
-      }
-
-      function setAdminUsername(newUsername) {
-        const cleanUser = String(newUsername || "").trim().toLowerCase();
-        if (!cleanUser) return false;
-        try {
-          localStorage.setItem(STORAGE_KEYS.ADMIN_USERNAME, cleanUser);
-          return true;
-        } catch (err) {
-          console.error("Failed to save admin username:", err);
-          return false;
-        }
-      }
-
-      function appendAdminAudit(message) {
-        const secState = loadAdminSecurityState();
-        const timeLabel = new Date().toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        secState.auditLogs.push(`[${timeLabel}] ${message}`);
-        secState.auditLogs = secState.auditLogs.slice(-25);
-        saveAdminSecurityState(secState);
-        renderAdminAuditLog();
       }
 
       function renderAdminAuditLog() {
         if (!dom.adminAuditLogList) return;
-        const secState = loadAdminSecurityState();
-        if (!secState.auditLogs || secState.auditLogs.length === 0) {
-          dom.adminAuditLogList.innerHTML = `<div class="text-slate-400">अभी कोई सुरक्षा गतिविधि दर्ज नहीं है।</div>`;
+        const sec = loadAdminSecurityState();
+        if (!sec.auditLogs || sec.auditLogs.length === 0) {
+          dom.adminAuditLogList.innerHTML = `<div class="text-slate-400">अभी कोई सुरक्षा लॉग दर्ज नहीं है।</div>`;
           return;
         }
-        dom.adminAuditLogList.innerHTML = secState.auditLogs
-          .slice()
-          .reverse()
-          .map((entry) => `<div class="py-1 border-b border-slate-100 last:border-b-0 text-slate-700">${escapeHtml(entry)}</div>`)
+        dom.adminAuditLogList.innerHTML = sec.auditLogs
+          .map(
+            (entry) => `
+            <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-b-0">
+              <span class="text-slate-700 font-medium">${escapeHtml(entry.action)}</span>
+              <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(entry.time)}</span>
+            </div>
+          `
+          )
           .join("");
       }
 
@@ -1750,32 +1763,30 @@
       }
 
       function syncAdminLockoutUI() {
-        const secState = loadAdminSecurityState();
+        const sec = loadAdminSecurityState();
         const now = Date.now();
-        if (secState.lockUntil > now) {
-          const remSec = Math.ceil((secState.lockUntil - now) / 1000);
+        const remainingMs = Math.max(0, (Number(sec.lockUntil) || 0) - now);
+        if (remainingMs > 0) {
+          const secs = Math.ceil(remainingMs / 1000);
           if (dom.adminLockoutNotice) {
-            dom.adminLockoutNotice.textContent = `3 गलत PIN प्रयासों के कारण एडमिन ${remSec} सेकंड के लिए लॉक है।`;
+            dom.adminLockoutNotice.textContent = `3 गलत प्रयासों के कारण लॉगिन ${secs} सेकंड के लिए लॉक है।`;
             dom.adminLockoutNotice.classList.remove("hidden");
           }
-          if (dom.adminPinInput) dom.adminPinInput.disabled = true;
           if (dom.adminUnlockSubmitBtn) dom.adminUnlockSubmitBtn.disabled = true;
+          if (dom.adminPinInput) dom.adminPinInput.disabled = true;
+          if (dom.adminUsernameInput) dom.adminUsernameInput.disabled = true;
           return true;
         }
 
-        if (secState.lockUntil > 0 && secState.lockUntil <= now) {
-          secState.lockUntil = 0;
-          secState.failedAttempts = 0;
-          saveAdminSecurityState(secState);
+        if (sec.lockUntil > 0) {
+          sec.lockUntil = 0;
+          sec.failedAttempts = 0;
+          saveAdminSecurityState(sec);
         }
-
-        if (dom.adminLockoutNotice) {
-          dom.adminLockoutNotice.classList.add("hidden");
-          dom.adminLockoutNotice.textContent = "";
-        }
-        if (dom.adminPinInput) dom.adminPinInput.disabled = false;
+        if (dom.adminLockoutNotice) dom.adminLockoutNotice.classList.add("hidden");
         if (dom.adminUnlockSubmitBtn) dom.adminUnlockSubmitBtn.disabled = false;
-        stopAdminLockoutCountdown();
+        if (dom.adminPinInput) dom.adminPinInput.disabled = false;
+        if (dom.adminUsernameInput) dom.adminUsernameInput.disabled = false;
         return false;
       }
 
@@ -3325,6 +3336,11 @@
         renderQueryDropdown("");
         renderWorkers();
         pullStateFromCloud();
+        setInterval(() => {
+          if (!isApplyingCloudState) {
+            pullStateFromCloud();
+          }
+        }, 8000);
       }
 
       if (document.readyState === "loading") {
