@@ -833,6 +833,18 @@
         SESSION_MARKED: "apnakaam_session_counted_v1"
       };
 
+      // Counter API Constants
+      const COUNTER_NAMESPACE = "apnakaam-rohit800singh-v1";
+      const COUNTER_API_BASE = "https://api.counterapi.dev/v1";
+
+      // Optional Supabase REST Sync Config (Fill url & anonKey to use Supabase as primary cloud store)
+      const SUPABASE_CONFIG = {
+        url: "",
+        anonKey: "",
+        table: "apnakaam_state",
+        rowId: "shared_state_v1"
+      };
+
       const DEFAULT_IMPACT_STATS = {
         extraWorkersHired: 14,
         extraCustomersServed: 27
@@ -1219,6 +1231,147 @@
         });
       }
 
+      // Admin Security & Credential Helpers
+      async function hashPinValue(rawValue) {
+        const text = String(rawValue || "").trim();
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+          try {
+            const encoded = new TextEncoder().encode(`apnakaam_salt_v1:${text}`);
+            const digest = await window.crypto.subtle.digest("SHA-256", encoded);
+            return Array.from(new Uint8Array(digest))
+              .map((b) => b.toString(16).padStart(2, "0"))
+              .join("");
+          } catch (_) {}
+        }
+        let h = 2166136261;
+        const salted = `apnakaam_salt_v1:${text}`;
+        for (let i = 0; i < salted.length; i++) {
+          h ^= salted.charCodeAt(i);
+          h = Math.imul(h, 16777619);
+        }
+        return "fnv1a_" + (h >>> 0).toString(16);
+      }
+
+      function getAdminPin() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEYS.ADMIN_PIN);
+          if (saved && saved.trim()) return saved.trim();
+        } catch (_) {}
+        return "";
+      }
+
+      function setAdminUsername(newUsername) {
+        const clean = String(newUsername || "").trim().toLowerCase();
+        if (clean.length < 3) return false;
+        try {
+          localStorage.setItem(STORAGE_KEYS.ADMIN_USERNAME, clean);
+          return true;
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function loadAdminSecurityState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEYS.ADMIN_SECURITY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              failedAttempts: Math.max(0, Number(parsed.failedAttempts) || 0),
+              lockUntil: Math.max(0, Number(parsed.lockUntil) || 0),
+              auditLogs: Array.isArray(parsed.auditLogs) ? parsed.auditLogs.slice(0, 30) : []
+            };
+          }
+        } catch (_) {}
+        return { failedAttempts: 0, lockUntil: 0, auditLogs: [] };
+      }
+
+      function saveAdminSecurityState(secObj) {
+        try {
+          localStorage.setItem(
+            STORAGE_KEYS.ADMIN_SECURITY,
+            JSON.stringify({
+              failedAttempts: Math.max(0, Number(secObj.failedAttempts) || 0),
+              lockUntil: Math.max(0, Number(secObj.lockUntil) || 0),
+              auditLogs: Array.isArray(secObj.auditLogs) ? secObj.auditLogs.slice(0, 30) : []
+            })
+          );
+        } catch (_) {}
+      }
+
+      function appendAdminAudit(actionText) {
+        const sec = loadAdminSecurityState();
+        const now = new Date();
+        const timeLabel = now.toLocaleString("hi-IN", {
+          day: "2-digit",
+          month: "short",
+          hour: "2-digit",
+          minute: "2-digit"
+        });
+        sec.auditLogs.unshift({
+          time: timeLabel,
+          action: String(actionText || "")
+        });
+        sec.auditLogs = sec.auditLogs.slice(0, 30);
+        saveAdminSecurityState(sec);
+        renderAdminAuditLog();
+      }
+
+      function renderAdminAuditLog() {
+        if (!dom.adminAuditLogList) return;
+        const sec = loadAdminSecurityState();
+        if (!sec.auditLogs || sec.auditLogs.length === 0) {
+          dom.adminAuditLogList.innerHTML = `<div class="text-slate-400">अभी कोई सुरक्षा गतिविधि दर्ज नहीं है।</div>`;
+          return;
+        }
+        dom.adminAuditLogList.innerHTML = sec.auditLogs
+          .map(
+            (item) => `
+            <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-b-0">
+              <span class="text-slate-700 font-medium">${escapeHtml(item.action)}</span>
+              <span class="text-[11px] text-slate-400 shrink-0">${escapeHtml(item.time)}</span>
+            </div>
+          `
+          )
+          .join("");
+      }
+
+      function stopAdminLockoutCountdown() {
+        if (adminLockoutInterval) {
+          clearInterval(adminLockoutInterval);
+          adminLockoutInterval = null;
+        }
+      }
+
+      function syncAdminLockoutUI() {
+        const sec = loadAdminSecurityState();
+        const now = Date.now();
+        const remainingMs = Math.max(0, (Number(sec.lockUntil) || 0) - now);
+
+        if (remainingMs > 0) {
+          const secsLeft = Math.ceil(remainingMs / 1000);
+          if (dom.adminLockoutNotice) {
+            dom.adminLockoutNotice.textContent = `अस्थायी लॉक सक्रिय: ${secsLeft} सेकंड बाद दोबारा प्रयास करें।`;
+            dom.adminLockoutNotice.classList.remove("hidden");
+          }
+          if (dom.adminPinInput) dom.adminPinInput.disabled = true;
+          if (dom.adminUnlockSubmitBtn) dom.adminUnlockSubmitBtn.disabled = true;
+          return true;
+        }
+
+        if (Number(sec.lockUntil) > 0) {
+          sec.lockUntil = 0;
+          sec.failedAttempts = 0;
+          saveAdminSecurityState(sec);
+        }
+        if (dom.adminLockoutNotice) {
+          dom.adminLockoutNotice.classList.add("hidden");
+        }
+        if (dom.adminPinInput) dom.adminPinInput.disabled = false;
+        if (dom.adminUnlockSubmitBtn) dom.adminUnlockSubmitBtn.disabled = false;
+        return false;
+      }
+
       function hasConfiguredAdminCredentials() {
         try {
           const pinHash = localStorage.getItem(STORAGE_KEYS.ADMIN_PIN_HASH);
@@ -1569,6 +1722,69 @@
         };
       }
 
+      function isSupabaseConfigured() {
+        return Boolean(
+          SUPABASE_CONFIG &&
+          String(SUPABASE_CONFIG.url || "").trim() &&
+          String(SUPABASE_CONFIG.anonKey || "").trim()
+        );
+      }
+
+      function getSupabaseHeaders() {
+        const key = String(SUPABASE_CONFIG.anonKey || "").trim();
+        return {
+          "Content-Type": "application/json",
+          "apikey": key,
+          "Authorization": `Bearer ${key}`,
+          "Prefer": "resolution=merge-duplicates,return=representation"
+        };
+      }
+
+      async function pushStateToSupabase(payload) {
+        if (!isSupabaseConfigured()) return false;
+        const baseUrl = String(SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "");
+        const table = String(SUPABASE_CONFIG.table || "apnakaam_state").trim();
+        const rowId = String(SUPABASE_CONFIG.rowId || "shared_state_v1").trim();
+        const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?on_conflict=id`;
+
+        try {
+          const resp = await fetch(endpoint, {
+            method: "POST",
+            headers: getSupabaseHeaders(),
+            body: JSON.stringify([{
+              id: rowId,
+              updated_at: Number(payload.updatedAt) || Date.now(),
+              payload
+            }]),
+            cache: "no-store"
+          });
+          return Boolean(resp && resp.ok);
+        } catch (_) {
+          return false;
+        }
+      }
+
+      async function pullStateFromSupabase() {
+        if (!isSupabaseConfigured()) return null;
+        const baseUrl = String(SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "");
+        const table = String(SUPABASE_CONFIG.table || "apnakaam_state").trim();
+        const rowId = String(SUPABASE_CONFIG.rowId || "shared_state_v1").trim();
+        const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?id=eq.${encodeURIComponent(rowId)}&select=payload,updated_at`;
+
+        try {
+          const resp = await fetch(endpoint, {
+            headers: getSupabaseHeaders(),
+            cache: "no-store"
+          });
+          if (!resp || !resp.ok) return null;
+          const rows = await resp.json();
+          if (Array.isArray(rows) && rows.length > 0 && rows[0]?.payload) {
+            return rows[0].payload;
+          }
+        } catch (_) {}
+        return null;
+      }
+
       function broadcastLocalStateUpdate(payload) {
         if (!payload || typeof payload !== "object") return;
         try {
@@ -1649,6 +1865,11 @@
         broadcastLocalStateUpdate(payload);
         let anySuccess = false;
 
+        if (isSupabaseConfigured()) {
+          const sbOk = await pushStateToSupabase(payload);
+          if (sbOk) anySuccess = true;
+        }
+
         const binUrl = await ensureJsonStorageBin(payload);
         if (binUrl) {
           try {
@@ -1698,7 +1919,6 @@
         if (!Array.isArray(data.workers)) {
           return false;
         }
-        // Always accept remote state if remoteUpdatedAt is newer, OR if local hasn't pushed anything yet and remote has workers
         if (remoteUpdatedAt > 0 && remoteUpdatedAt <= lastSyncedUpdatedAt) {
           return false;
         }
@@ -1765,6 +1985,10 @@
             bestRemote = candidate;
           }
         };
+
+        if (isSupabaseConfigured()) {
+          considerCandidate(await pullStateFromSupabase());
+        }
 
         const binUrl = await ensureJsonStorageBin(null);
         if (binUrl) {
