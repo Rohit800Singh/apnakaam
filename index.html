@@ -846,7 +846,7 @@
         anonKey: "sb_publishable_BQP895cOeDzsIcvP5mV6iQ_WER1L2an",
         table: "apnakaam_state",
         rowId: "shared_state_v1",
-        idColumn: "Id" // Supabase column is case-sensitive because it was created as quoted "Id"
+        idColumn: "id" // Must match the actual lowercase Supabase column name
       };
 
       const DEFAULT_IMPACT_STATS = {
@@ -1799,14 +1799,14 @@
         const baseUrl = String(SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "");
         const table = String(SUPABASE_CONFIG.table || "apnakaam_state").trim();
         const rowId = String(SUPABASE_CONFIG.rowId || "shared_state_v1").trim();
-        const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?on_conflict=${encodeURIComponent(SUPABASE_CONFIG.idColumn || "Id")}`;
+        const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?on_conflict=${encodeURIComponent(SUPABASE_CONFIG.idColumn || "id")}`;
 
         try {
           const resp = await fetch(endpoint, {
             method: "POST",
             headers: getSupabaseHeaders(),
             body: JSON.stringify([{
-              [SUPABASE_CONFIG.idColumn || "Id"]: rowId,
+              [SUPABASE_CONFIG.idColumn || "id"]: rowId,
               updated_at: Number(payload.updatedAt) || Date.now(),
               payload
             }]),
@@ -1819,7 +1819,7 @@
           const patchHeaders = getSupabaseHeaders();
           delete patchHeaders.Prefer;
           const patchResp = await fetch(
-            `${baseUrl}/rest/v1/${encodeURIComponent(table)}?${encodeURIComponent(SUPABASE_CONFIG.idColumn || "Id")}=eq.${encodeURIComponent(rowId)}`,
+            `${baseUrl}/rest/v1/${encodeURIComponent(table)}?${encodeURIComponent(SUPABASE_CONFIG.idColumn || "id")}=eq.${encodeURIComponent(rowId)}`,
             {
               method: "PATCH",
               headers: patchHeaders,
@@ -1842,7 +1842,7 @@
         const baseUrl = String(SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "");
         const table = String(SUPABASE_CONFIG.table || "apnakaam_state").trim();
         const rowId = String(SUPABASE_CONFIG.rowId || "shared_state_v1").trim();
-        const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?${encodeURIComponent(SUPABASE_CONFIG.idColumn || "Id")}=eq.${encodeURIComponent(rowId)}&select=payload,updated_at`;
+        const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?${encodeURIComponent(SUPABASE_CONFIG.idColumn || "id")}=eq.${encodeURIComponent(rowId)}&select=payload,updated_at`;
 
         try {
           const resp = await fetch(endpoint, {
