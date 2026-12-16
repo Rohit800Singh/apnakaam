@@ -1020,8 +1020,9 @@
       let impactStats = { extraWorkersHired: 14, extraCustomersServed: 27 };
       let visitStats = { totalOpens: 1, uniqueVisitors: 1 };
       let lastSyncedUpdatedAt = 0;
-      const COUNTER_API_BASE = "https://api.counterapi.dev/v1";
-      const COUNTER_NAMESPACE = "rohit800singh-apnakaam";
+      let sharedCloudBinId = "";
+      const SHARED_BIN_POINTER_URL = "https://kvdb.io/Rohit800SinghApnaKaamSyncV1/bin_id";
+      const JSONSTORAGE_API_BASE = "https://api.jsonstorage.net/v1/json";
       const KVDB_BUCKET_URL = "https://kvdb.io/Rohit800SinghApnaKaamSyncV1/state";
       const CLOUD_STATE_ENDPOINTS = [
         KVDB_BUCKET_URL,
@@ -1564,9 +1565,82 @@
         };
       }
 
+      function getJsonStorageUrl(binId) {
+        if (!binId) return "";
+        return `${JSONSTORAGE_API_BASE}/${encodeURIComponent(binId)}`;
+      }
+
+      async function ensureJsonStorageBin(initialPayload) {
+        if (sharedCloudBinId) {
+          return getJsonStorageUrl(sharedCloudBinId);
+        }
+
+        try {
+          const ptrResp = await fetch(SHARED_BIN_POINTER_URL, { cache: "no-store" });
+          if (ptrResp && ptrResp.ok) {
+            const rawPtr = (await ptrResp.text()).trim();
+            let parsedId = "";
+            try {
+              const asJson = JSON.parse(rawPtr);
+              parsedId = typeof asJson === "string" ? asJson : (asJson?.binId || asJson?.id || "");
+            } catch (_) {
+              parsedId = rawPtr.replace(/^"+|"+$/g, "");
+            }
+            if (parsedId && parsedId.length >= 6) {
+              sharedCloudBinId = parsedId;
+              return getJsonStorageUrl(sharedCloudBinId);
+            }
+          }
+        } catch (_) {}
+
+        try {
+          const createResp = await fetch(JSONSTORAGE_API_BASE, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(initialPayload || buildCloudPayload(Date.now())),
+            cache: "no-store"
+          });
+          if (createResp && createResp.ok) {
+            const created = await createResp.json();
+            const uri = String(created?.uri || "");
+            const newId = uri.split("/").filter(Boolean).pop() || String(created?.id || "").trim();
+            if (newId) {
+              sharedCloudBinId = newId;
+              try {
+                await fetch(SHARED_BIN_POINTER_URL, {
+                  method: "POST",
+                  headers: { "Content-Type": "application/json" },
+                  body: JSON.stringify({ binId: newId }),
+                  cache: "no-store"
+                });
+              } catch (_) {}
+              return getJsonStorageUrl(sharedCloudBinId);
+            }
+          }
+        } catch (_) {}
+
+        return "";
+      }
+
       async function pushStateToCloud(updatedAtTs) {
         if (isApplyingCloudState) return;
         const payload = buildCloudPayload(updatedAtTs);
+
+        const binUrl = await ensureJsonStorageBin(payload);
+        if (binUrl) {
+          try {
+            const resp = await fetch(binUrl, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(payload),
+              cache: "no-store"
+            });
+            if (resp && resp.ok) {
+              return;
+            }
+          } catch (_) {}
+        }
+
         for (const url of CLOUD_STATE_ENDPOINTS) {
           try {
             const isJsonBlob = url.includes("jsonblob.com");
@@ -1593,58 +1667,76 @@
         }, 350);
       }
 
+      function applyRemoteStateData(data) {
+        if (!data || typeof data !== "object") return false;
+        const remoteUpdatedAt = Number(data.updatedAt) || 0;
+        if (!Array.isArray(data.workers) || remoteUpdatedAt <= lastSyncedUpdatedAt) {
+          return false;
+        }
+
+        isApplyingCloudState = true;
+        try {
+          lastSyncedUpdatedAt = remoteUpdatedAt;
+          workers = data.workers;
+          try {
+            localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
+          } catch (_) {}
+
+          if (Array.isArray(data.ownerPlans) && data.ownerPlans.length > 0) {
+            ownerPlans = data.ownerPlans.map((p) => ({
+              ...p,
+              showOnRegistration: p.showOnRegistration !== false
+            }));
+            try {
+              localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(ownerPlans));
+            } catch (_) {}
+          }
+
+          if (data.regPlanPermission && typeof data.regPlanPermission === "object") {
+            regPlanPermission = {
+              allowPlanSelection: data.regPlanPermission.allowPlanSelection !== false
+            };
+            try {
+              localStorage.setItem("apnakaam_reg_plan_perm_v1", JSON.stringify(regPlanPermission));
+            } catch (_) {}
+          }
+
+          syncPlanUI();
+          renderCityDropdown(dom.citySearchInput ? dom.citySearchInput.value : "");
+          renderQueryDropdown(dom.querySearchInput ? dom.querySearchInput.value : "");
+          renderWorkers();
+          if (adminUnlocked) {
+            renderAdminAll();
+          }
+          return true;
+        } finally {
+          isApplyingCloudState = false;
+        }
+      }
+
       async function pullStateFromCloud() {
         if (isApplyingCloudState) return;
+        const binUrl = await ensureJsonStorageBin(null);
+        if (binUrl) {
+          try {
+            const resp = await fetch(binUrl, { cache: "no-store" });
+            if (resp && resp.ok) {
+              const data = await resp.json();
+              if (applyRemoteStateData(data)) {
+                return;
+              }
+            }
+          } catch (_) {}
+        }
+
         for (const url of CLOUD_STATE_ENDPOINTS) {
           try {
             const resp = await fetch(url, { cache: "no-store" });
             if (!resp || !resp.ok) continue;
             const data = await resp.json();
-            if (!data || typeof data !== "object") continue;
-
-            const remoteUpdatedAt = Number(data.updatedAt) || 0;
-            if (!Array.isArray(data.workers) || remoteUpdatedAt <= lastSyncedUpdatedAt) {
-              continue;
+            if (applyRemoteStateData(data)) {
+              return;
             }
-
-            isApplyingCloudState = true;
-            try {
-              lastSyncedUpdatedAt = remoteUpdatedAt;
-              workers = data.workers;
-              try {
-                localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
-              } catch (_) {}
-
-              if (Array.isArray(data.ownerPlans) && data.ownerPlans.length > 0) {
-                ownerPlans = data.ownerPlans.map((p) => ({
-                  ...p,
-                  showOnRegistration: p.showOnRegistration !== false
-                }));
-                try {
-                  localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(ownerPlans));
-                } catch (_) {}
-              }
-
-              if (data.regPlanPermission && typeof data.regPlanPermission === "object") {
-                regPlanPermission = {
-                  allowPlanSelection: data.regPlanPermission.allowPlanSelection !== false
-                };
-                try {
-                  localStorage.setItem("apnakaam_reg_plan_perm_v1", JSON.stringify(regPlanPermission));
-                } catch (_) {}
-              }
-
-              syncPlanUI();
-              renderCityDropdown(dom.citySearchInput ? dom.citySearchInput.value : "");
-              renderQueryDropdown(dom.querySearchInput ? dom.querySearchInput.value : "");
-              renderWorkers();
-              if (adminUnlocked) {
-                renderAdminAll();
-              }
-            } finally {
-              isApplyingCloudState = false;
-            }
-            return;
           } catch (_) {
             isApplyingCloudState = false;
           }
