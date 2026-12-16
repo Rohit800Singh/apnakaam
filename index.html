@@ -1782,12 +1782,16 @@
 
       function getSupabaseHeaders() {
         const key = String(SUPABASE_CONFIG.anonKey || "").trim();
-        return {
+        const headers = {
           "Content-Type": "application/json",
           "apikey": key,
-          "Authorization": `Bearer ${key}`,
           "Prefer": "resolution=merge-duplicates,return=minimal"
         };
+        // Standard JWT anon keys start with "eyJ"; publishable keys (sb_publishable_) work best with apikey header
+        if (key.startsWith("eyJ")) {
+          headers["Authorization"] = `Bearer ${key}`;
+        }
+        return headers;
       }
 
       async function pushStateToSupabase(payload) {
@@ -1812,11 +1816,13 @@
             return true;
           }
           // Fallback PATCH if POST upsert is rejected by RLS/headers
+          const patchHeaders = getSupabaseHeaders();
+          delete patchHeaders.Prefer;
           const patchResp = await fetch(
             `${baseUrl}/rest/v1/${encodeURIComponent(table)}?id=eq.${encodeURIComponent(rowId)}`,
             {
               method: "PATCH",
-              headers: getSupabaseHeaders(),
+              headers: patchHeaders,
               body: JSON.stringify({
                 updated_at: Number(payload.updatedAt) || Date.now(),
                 payload
@@ -1825,7 +1831,8 @@
             }
           );
           return Boolean(patchResp && patchResp.ok);
-        } catch (_) {
+        } catch (err) {
+          console.warn("Supabase push failed:", err);
           return false;
         }
       }
@@ -1847,7 +1854,9 @@
           if (Array.isArray(rows) && rows.length > 0 && rows[0]?.payload) {
             return rows[0].payload;
           }
-        } catch (_) {}
+        } catch (err) {
+          console.warn("Supabase pull failed:", err);
+        }
         return null;
       }
 
