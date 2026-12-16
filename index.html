@@ -35,7 +35,7 @@
   <header class="sticky top-0 z-30 bg-[#fffdf9]/95 backdrop-blur border-b border-amber-200/70 shadow-2xs">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-600 text-white font-bold text-lg flex items-center justify-center shadow-sm">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white font-black text-lg flex items-center justify-center shadow-sm shrink-0">
           AK
         </div>
         <div>
@@ -79,7 +79,11 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Hero & 3-Field Search / Filter Card -->
+    <!-- Hero & Search / Filter Card -->
+    <section class="bg-[#fffdf9] rounded-2xl border border-amber-200/80 p-4 sm:p-6 shadow-xs space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">अपने शहर के भरोसेमंद कारीगर खोजें</h1>
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
             प्लंबर, इलेक्ट्रीशियन, कारपेंटर, पेंटर, मिस्त्री और अन्य लोकल कारीगरों की सीधी लिस्ट
           </p>
@@ -647,7 +651,6 @@
                     <th class="py-2.5 px-3">कारीगर</th>
                     <th class="py-2.5 px-3">काम व शहर</th>
                     <th class="py-2.5 px-3">प्लान</th>
-                    <th class="py-2.5 px-3">स्टेटस</th>
                     <th class="py-2.5 px-3">Featured</th>
                     <th class="py-2.5 px-3 text-right">एक्शन</th>
                   </tr>
@@ -661,10 +664,10 @@
           <div id="adminTab-plans" class="admin-tab-panel hidden space-y-5">
             <div>
               <h4 class="text-base font-bold text-slate-900">ओनर सब्सक्रिप्शन प्लान सेटिंग्स</h4>
-              <p class="text-xs text-slate-500">यहाँ से कारीगरों के प्लान नाम, रेट (₹) और अवधि बदलें — यह तुरंत रजिस्ट्रेशन और प्लान मोडल में अपडेट होगा।</p>
+              <p class="text-xs text-slate-500">यहाँ से कारीगरों के प्लान नाम, रेट (₹), अवधि और रजिस्ट्रेशन पेज पर दिखने वाले प्लान तय करें।</p>
             </div>
             <form id="ownerPlansForm" class="space-y-4">
-              <div id="ownerPlansEditorList" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+              <div id="ownerPlansEditorList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-slate-100">
                 <div>
                   <label for="newAdminUsernameField" class="block text-xs font-bold text-slate-700 mb-1">नया एडमिन Username</label>
@@ -799,14 +802,24 @@
         extraCustomersServed: 27
       };
 
-      // Default Owner Subscription Plans
+      // Default Owner Subscription Plans (Includes Free ₹0 Option + Admin Visibility Control)
       const DEFAULT_PLANS = [
+        {
+          id: "free_trial",
+          name: "फ़्री प्लान",
+          price: 0,
+          duration: "फ़्री / ट्रायल",
+          badge: "फ़्री ₹0",
+          showOnRegistration: true,
+          description: "बिना किसी शुल्क के प्रोफाइल बनाएं और लोकल लिस्टिंग शुरू करें"
+        },
         {
           id: "starter",
           name: "स्टार्टर प्लान",
           price: 1,
           duration: "पहला महीना",
           badge: "₹1 स्टार्टर",
+          showOnRegistration: true,
           description: "नई प्रोफाइल लिस्टिंग और डायरेक्ट कॉल/WhatsApp लीड्स"
         },
         {
@@ -815,6 +828,7 @@
           price: 99,
           duration: "1 महीना",
           badge: "लोकप्रिय",
+          showOnRegistration: true,
           description: "बेहतर विजिबिलिटी और नियमित लोकल ग्राहकों तक पहुँच"
         },
         {
@@ -823,6 +837,7 @@
           price: 199,
           duration: "1 महीना",
           badge: "Top Priority",
+          showOnRegistration: true,
           description: "सर्च में प्राथमिकता और Featured बैज का लाभ"
         }
       ];
@@ -1086,7 +1101,6 @@
         newAdminPinField: document.getElementById("newAdminPinField")
       };
 
-      // Safe HTML Escaper
       const WEAK_PASSWORDS = new Set([
         "1234", "12345", "123456", "1234567", "12345678", "123456789", "1234567890",
         "0000", "1111", "2222", "9999", "4321", "admin", "admin123", "admin@123",
@@ -1098,7 +1112,6 @@
           const pinHash = localStorage.getItem(STORAGE_KEYS.ADMIN_PIN_HASH);
           const legacyPin = localStorage.getItem(STORAGE_KEYS.ADMIN_PIN);
           if (pinHash) return true;
-          // Reject legacy default "1234" so anyone cannot guess 1234
           if (legacyPin && legacyPin.trim() !== "1234" && !WEAK_PASSWORDS.has(legacyPin.trim().toLowerCase())) {
             return true;
           }
@@ -1212,30 +1225,53 @@
         return list.find((p) => p.id === planId) || list[0];
       }
 
-      function syncPlanUI() {
+      function getVisibleRegistrationPlans() {
         const list = Array.isArray(ownerPlans) && ownerPlans.length > 0 ? ownerPlans : DEFAULT_PLANS;
-        const optionsHtml = list
-          .map((p) => `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} — ₹${escapeHtml(p.price)} (${escapeHtml(p.duration)})</option>`)
+        const visible = list.filter((p) => p.showOnRegistration !== false);
+        // Ensure at least one plan is always available on the registration page
+        return visible.length > 0 ? visible : [list[0]];
+      }
+
+      function syncPlanUI() {
+        const allPlans = Array.isArray(ownerPlans) && ownerPlans.length > 0 ? ownerPlans : DEFAULT_PLANS;
+        const regVisiblePlans = getVisibleRegistrationPlans();
+
+        const regOptionsHtml = regVisiblePlans
+          .map((p) => {
+            const priceLabel = Number(p.price) === 0 ? "फ़्री (₹0)" : `₹${escapeHtml(p.price)}`;
+            return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} — ${priceLabel} (${escapeHtml(p.duration)})</option>`;
+          })
+          .join("");
+
+        const subOptionsHtml = allPlans
+          .map((p) => {
+            const priceLabel = Number(p.price) === 0 ? "फ़्री (₹0)" : `₹${escapeHtml(p.price)}`;
+            return `<option value="${escapeHtml(p.id)}">${escapeHtml(p.name)} — ${priceLabel} (${escapeHtml(p.duration)})</option>`;
+          })
           .join("");
 
         if (dom.regPlanSelect) {
           const prevReg = dom.regPlanSelect.value;
-          dom.regPlanSelect.innerHTML = optionsHtml;
-          if (prevReg && list.some((p) => p.id === prevReg)) {
+          dom.regPlanSelect.innerHTML = regOptionsHtml;
+          if (prevReg && regVisiblePlans.some((p) => p.id === prevReg)) {
             dom.regPlanSelect.value = prevReg;
           }
         }
 
         if (dom.subPlanChoice) {
           const prevSub = dom.subPlanChoice.value;
-          dom.subPlanChoice.innerHTML = optionsHtml;
-          if (prevSub && list.some((p) => p.id === prevSub)) {
+          dom.subPlanChoice.innerHTML = subOptionsHtml;
+          if (prevSub && allPlans.some((p) => p.id === prevSub)) {
             dom.subPlanChoice.value = prevSub;
           }
         }
 
-        if (dom.activePlansSummary && list[0]) {
-          dom.activePlansSummary.textContent = `${list[0].name} ₹${list[0].price} से`;
+        if (dom.activePlansSummary) {
+          const firstRegPlan = regVisiblePlans[0] || allPlans[0];
+          if (firstRegPlan) {
+            const firstPriceText = Number(firstRegPlan.price) === 0 ? "फ़्री ₹0" : `₹${firstRegPlan.price}`;
+            dom.activePlansSummary.textContent = `${firstRegPlan.name} ${firstPriceText} से`;
+          }
         }
       }
 
@@ -1387,14 +1423,6 @@
           return localStorage.getItem(STORAGE_KEYS.ADMIN_PIN) || "1234";
         } catch (_) {
           return "1234";
-        }
-      }
-
-      function getAdminUsername() {
-        try {
-          return (localStorage.getItem(STORAGE_KEYS.ADMIN_USERNAME) || "admin").trim().toLowerCase() || "admin";
-        } catch (_) {
-          return "admin";
         }
       }
 
@@ -1625,7 +1653,6 @@
         const cities = getUniqueCities();
         const currentSelected = dom.cityFilterSelect.value || "";
 
-        // Sync hidden <select>
         dom.cityFilterSelect.innerHTML =
           `<option value="">सभी शहर</option>` +
           cities
@@ -1774,7 +1801,6 @@
         const minRating = parseFloat(dom.minRatingSelect.value || "0") || 0;
         const sortBy = dom.sortBySelect.value || "featured";
 
-        // Support experience shortcuts like "5+ साल अनुभव"
         let minExpFromQuery = 0;
         let queryText = rawQuery;
         const expMatch = rawQuery.match(/(\d+)\s*\+\s*साल/);
@@ -1793,20 +1819,16 @@
           const wExp = Number(w.experience) || 0;
           const wRating = getAverageRating(w);
 
-          // City filter: if select has exact city, match it; else if typed text exists, match city or area
           if (selectedCity) {
             if (wCity !== selectedCity && !wArea.includes(selectedCity)) return false;
           } else if (cityTyped) {
             if (!wCity.includes(cityTyped) && !wArea.includes(cityTyped)) return false;
           }
 
-          // Minimum rating filter
           if (wRating < minRating) return false;
 
-          // Experience shortcut filter
           if (minExpFromQuery > 0 && wExp < minExpFromQuery) return false;
 
-          // Search query filter
           if (queryText) {
             const haystack = `${wName} ${wCat} ${wSkills} ${wBio} ${wCity} ${wArea} ${wExp} साल`;
             if (!haystack.includes(queryText)) return false;
@@ -1815,7 +1837,6 @@
           return true;
         });
 
-        // Sort results
         filtered.sort((a, b) => {
           if (sortBy === "rating_desc") {
             return getAverageRating(b) - getAverageRating(a);
@@ -1826,7 +1847,6 @@
           if (sortBy === "newest") {
             return (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0);
           }
-          // Default: Featured first, then rating
           const featDiff = (b.featured ? 1 : 0) - (a.featured ? 1 : 0);
           if (featDiff !== 0) return featDiff;
           return getAverageRating(b) - getAverageRating(a);
@@ -1842,7 +1862,6 @@
       function renderWorkers() {
         const { list, hasActiveQuery } = getFilteredWorkers();
 
-        // Update filter summary & clear buttons
         dom.clearCityBtn.classList.toggle("hidden", !(dom.citySearchInput.value || dom.cityFilterSelect.value));
         dom.clearQueryBtn.classList.toggle("hidden", !dom.querySearchInput.value);
 
@@ -1879,7 +1898,6 @@
             const avgRating = getAverageRating(w);
             const reviewCount = Array.isArray(w.reviews) ? w.reviews.length : 0;
             const plan = getPlanById(w.planId);
-            const isAvailable = Boolean(w.available);
             const cleanPhone = String(w.phone || "").replace(/\D/g, "").slice(-10);
             const waText = encodeURIComponent(
               `नमस्ते ${w.name} जी, मैंने आपकी प्रोफाइल ApnaKaam पर देखी है। मुझे ${w.category} के काम के लिए संपर्क करना है।`
@@ -2125,7 +2143,17 @@
           document.getElementById("regCity").value = workerToEdit.city || "";
           document.getElementById("regArea").value = workerToEdit.area || "";
           document.getElementById("regRate").value = workerToEdit.rate || "";
-          dom.regPlanSelect.value = workerToEdit.planId || "starter";
+          const regVisiblePlans = getVisibleRegistrationPlans();
+          const editPlanId = workerToEdit.planId || regVisiblePlans[0]?.id || "free_trial";
+          if (!regVisiblePlans.some((p) => p.id === editPlanId)) {
+            const currentPlanObj = getPlanById(editPlanId);
+            const priceLabel = Number(currentPlanObj.price) === 0 ? "फ़्री (₹0)" : `₹${escapeHtml(currentPlanObj.price)}`;
+            const extraOpt = document.createElement("option");
+            extraOpt.value = currentPlanObj.id;
+            extraOpt.textContent = `${currentPlanObj.name} — ${priceLabel} (वर्तमान)`;
+            dom.regPlanSelect.prepend(extraOpt);
+          }
+          dom.regPlanSelect.value = editPlanId;
           document.getElementById("regSkills").value = workerToEdit.skills || "";
           document.getElementById("regBio").value = workerToEdit.bio || "";
           document.getElementById("regFeatured").checked = Boolean(workerToEdit.featured);
@@ -2158,7 +2186,8 @@
         const city = document.getElementById("regCity").value.trim();
         const area = document.getElementById("regArea").value.trim();
         const rate = document.getElementById("regRate").value.trim();
-        const planId = dom.regPlanSelect.value || "starter";
+        const regVisiblePlans = getVisibleRegistrationPlans();
+        const planId = dom.regPlanSelect.value || regVisiblePlans[0]?.id || "free_trial";
         const skills = document.getElementById("regSkills").value.trim();
         const bio = document.getElementById("regBio").value.trim();
         const featured = document.getElementById("regFeatured").checked;
@@ -2409,9 +2438,9 @@
 
         dom.subWorkerSummary.innerHTML = `
           <div><strong>कारीगर:</strong> ${escapeHtml(w.name)} (${escapeHtml(w.city)})</div>
-          <div><strong>वर्तमान प्लान:</strong> ${escapeHtml(currentPlan.name)} (₹${escapeHtml(currentPlan.price)})</div>
+          <div><strong>वर्तमान प्लान:</strong> ${escapeHtml(currentPlan.name)} (${Number(currentPlan.price) === 0 ? "फ़्री ₹0" : `₹${escapeHtml(currentPlan.price)}`})</div>
         `;
-        dom.subPlanChoice.value = w.planId || "starter";
+        dom.subPlanChoice.value = w.planId || getVisibleRegistrationPlans()[0]?.id || "free_trial";
         dom.subscriptionModal.classList.remove("hidden");
       }
 
@@ -2688,11 +2717,19 @@
         dom.adminWorkersTbody.innerHTML = rows
           .map((w) => {
             const plan = getPlanById(w.planId);
+            const planPriceText = Number(plan.price) === 0 ? "फ़्री ₹0" : `₹${escapeHtml(plan.price)}`;
             return `
               <tr class="hover:bg-slate-50/80">
                 <td class="py-2.5 px-3">
                   <div class="font-bold text-slate-900">${escapeHtml(w.name)}</div>
                   <div class="text-[11px] text-slate-500">+91 ${escapeHtml(w.phone)}</div>
+                </td>
+                <td class="py-2.5 px-3">
+                  <div class="font-semibold text-slate-800">${escapeHtml(w.category)}</div>
+                  <div class="text-[11px] text-slate-500">${escapeHtml(w.city)}</div>
+                </td>
+                <td class="py-2.5 px-3">
+                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(plan.name)} (${planPriceText})</span>
                 </td>
                 <td class="py-2.5 px-3">
                   <div class="font-semibold text-slate-800">${escapeHtml(w.category)}</div>
@@ -2879,6 +2916,15 @@
                   />
                 </div>
               </div>
+              <label class="flex items-center gap-2 pt-1 text-xs font-semibold text-slate-700 cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  data-plan-field="showOnRegistration"
+                  ${plan.showOnRegistration !== false ? "checked" : ""}
+                  class="rounded border-slate-300 text-orange-600 focus:ring-orange-500"
+                />
+                <span>रजिस्ट्रेशन पेज पर दिखाएं</span>
+              </label>
             </div>
           `
           )
@@ -2894,6 +2940,7 @@
           const nameInput = card.querySelector('[data-plan-field="name"]');
           const priceInput = card.querySelector('[data-plan-field="price"]');
           const durationInput = card.querySelector('[data-plan-field="duration"]');
+          const showRegInput = card.querySelector('[data-plan-field="showOnRegistration"]');
 
           if (nameInput && nameInput.value.trim()) {
             ownerPlans[idx].name = nameInput.value.trim();
@@ -2904,7 +2951,16 @@
           if (durationInput && durationInput.value.trim()) {
             ownerPlans[idx].duration = durationInput.value.trim();
           }
+          if (showRegInput) {
+            ownerPlans[idx].showOnRegistration = Boolean(showRegInput.checked);
+          }
         });
+
+        const visibleCount = ownerPlans.filter((p) => p.showOnRegistration !== false).length;
+        if (visibleCount === 0 && ownerPlans[0]) {
+          ownerPlans[0].showOnRegistration = true;
+          showToast("कम से कम 1 प्लान रजिस्ट्रेशन पेज पर दिखना ज़रूरी है; पहला प्लान चालू रखा गया है।");
+        }
 
         const newUser = dom.newAdminUsernameField ? dom.newAdminUsernameField.value.trim() : "";
         if (newUser) {
