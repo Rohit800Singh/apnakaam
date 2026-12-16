@@ -845,7 +845,8 @@
         url: "https://tazziwqrpnwvqjrsbvbk.supabase.co",
         anonKey: "sb_publishable_BQP895cOeDzsIcvP5mV6iQ_WER1L2an",
         table: "apnakaam_state",
-        rowId: "shared_state_v1"
+        rowId: "shared_state_v1",
+        idColumn: "Id" // Supabase column is case-sensitive because it was created as quoted "Id"
       };
 
       const DEFAULT_IMPACT_STATS = {
@@ -1798,14 +1799,14 @@
         const baseUrl = String(SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "");
         const table = String(SUPABASE_CONFIG.table || "apnakaam_state").trim();
         const rowId = String(SUPABASE_CONFIG.rowId || "shared_state_v1").trim();
-        const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?on_conflict=id`;
+        const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?on_conflict=${encodeURIComponent(SUPABASE_CONFIG.idColumn || "Id")}`;
 
         try {
           const resp = await fetch(endpoint, {
             method: "POST",
             headers: getSupabaseHeaders(),
             body: JSON.stringify([{
-              id: rowId,
+              [SUPABASE_CONFIG.idColumn || "Id"]: rowId,
               updated_at: Number(payload.updatedAt) || Date.now(),
               payload
             }]),
@@ -1818,7 +1819,7 @@
           const patchHeaders = getSupabaseHeaders();
           delete patchHeaders.Prefer;
           const patchResp = await fetch(
-            `${baseUrl}/rest/v1/${encodeURIComponent(table)}?id=eq.${encodeURIComponent(rowId)}`,
+            `${baseUrl}/rest/v1/${encodeURIComponent(table)}?${encodeURIComponent(SUPABASE_CONFIG.idColumn || "Id")}=eq.${encodeURIComponent(rowId)}`,
             {
               method: "PATCH",
               headers: patchHeaders,
@@ -1841,7 +1842,7 @@
         const baseUrl = String(SUPABASE_CONFIG.url || "").trim().replace(/\/+$/, "");
         const table = String(SUPABASE_CONFIG.table || "apnakaam_state").trim();
         const rowId = String(SUPABASE_CONFIG.rowId || "shared_state_v1").trim();
-        const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?id=eq.${encodeURIComponent(rowId)}&select=payload,updated_at`;
+        const endpoint = `${baseUrl}/rest/v1/${encodeURIComponent(table)}?${encodeURIComponent(SUPABASE_CONFIG.idColumn || "Id")}=eq.${encodeURIComponent(rowId)}&select=payload,updated_at`;
 
         try {
           const resp = await fetch(endpoint, {
@@ -2157,10 +2158,24 @@
           return applyRemoteStateData(result.payload);
         }
 
-        // Cloud was reachable and the shared row does not exist yet. Seed it once
-        // from the current local state; subsequent devices will pull this same row.
-        await pushStateToCloud(Date.now());
-        return false;
+        // Cloud is reachable but the shared row does not exist yet.
+        // Keep a small, consistent set of demo workers so the site is not empty.
+        // Do not upload arbitrary device-local records: every first device must
+        // initialize the shared row from the same built-in demo dataset.
+        if (!Array.isArray(workers) || workers.length === 0) {
+          workers = JSON.parse(JSON.stringify(SEED_WORKERS));
+        }
+        try {
+          localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
+        } catch (_) {}
+        const initialTs = Date.now();
+        lastSyncedUpdatedAt = initialTs;
+        persistLastSyncedUpdatedAt(initialTs);
+        await pushStateToCloud(initialTs);
+        renderCityDropdown(dom.citySearchInput ? dom.citySearchInput.value : "");
+        renderQueryDropdown(dom.querySearchInput ? dom.querySearchInput.value : "");
+        renderWorkers();
+        return true;
       }
 
       function startAdminLockoutCountdown() {
