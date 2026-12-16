@@ -1021,6 +1021,8 @@
       let visitStats = { totalOpens: 1, uniqueVisitors: 1 };
       let lastSyncedUpdatedAt = 0;
       let sharedCloudBinId = "";
+      const LIVE_SYNC_CHANNEL_NAME = "apnakaam_live_sync_channel_v1";
+      let liveSyncChannel = null;
       const SHARED_BIN_POINTER_URL = "https://kvdb.io/Rohit800SinghApnaKaamSyncV1/bin_id";
       const JSONSTORAGE_API_BASE = "https://api.jsonstorage.net/v1/json";
       const KVDB_BUCKET_URL = "https://kvdb.io/Rohit800SinghApnaKaamSyncV1/state";
@@ -1567,6 +1569,23 @@
         };
       }
 
+      function broadcastLocalStateUpdate(payload) {
+        if (!payload || typeof payload !== "object") return;
+        try {
+          if (!liveSyncChannel && typeof window.BroadcastChannel === "function") {
+            liveSyncChannel = new window.BroadcastChannel(LIVE_SYNC_CHANNEL_NAME);
+            liveSyncChannel.addEventListener("message", (event) => {
+              if (event && event.data && event.data.type === "STATE_UPDATED" && event.data.payload) {
+                applyRemoteStateData(event.data.payload);
+              }
+            });
+          }
+          if (liveSyncChannel) {
+            liveSyncChannel.postMessage({ type: "STATE_UPDATED", payload });
+          }
+        } catch (_) {}
+      }
+
       function getJsonStorageUrl(binId) {
         if (!binId) return "";
         return `${JSONSTORAGE_API_BASE}/${encodeURIComponent(binId)}`;
@@ -1627,6 +1646,7 @@
       async function pushStateToCloud(updatedAtTs) {
         if (isApplyingCloudState) return false;
         const payload = buildCloudPayload(updatedAtTs);
+        broadcastLocalStateUpdate(payload);
         let anySuccess = false;
 
         const binUrl = await ensureJsonStorageBin(payload);
@@ -1665,6 +1685,7 @@
 
       function scheduleCloudStateSync(updatedAtTs) {
         if (isApplyingCloudState) return;
+        broadcastLocalStateUpdate(buildCloudPayload(updatedAtTs));
         if (cloudSyncTimer) clearTimeout(cloudSyncTimer);
         cloudSyncTimer = setTimeout(() => {
           pushStateToCloud(updatedAtTs);
@@ -3314,6 +3335,30 @@
         renderCityDropdown("");
         renderQueryDropdown("");
         renderWorkers();
+
+        if (typeof window.BroadcastChannel === "function") {
+          try {
+            liveSyncChannel = new window.BroadcastChannel(LIVE_SYNC_CHANNEL_NAME);
+            liveSyncChannel.addEventListener("message", (event) => {
+              if (event && event.data && event.data.type === "STATE_UPDATED" && event.data.payload) {
+                applyRemoteStateData(event.data.payload);
+              }
+            });
+          } catch (_) {}
+        }
+
+        window.addEventListener("storage", (event) => {
+          if (!event || !event.key) return;
+          if (
+            event.key === STORAGE_KEYS.WORKERS ||
+            event.key === STORAGE_KEYS.PLANS ||
+            event.key === "apnakaam_reg_plan_perm_v1" ||
+            event.key === STORAGE_KEYS.IMPACT_STATS
+          ) {
+            pullStateFromCloud();
+          }
+        });
+
         pullStateFromCloud().then((pulled) => {
           if (!pulled && workers.length > 0) {
             pushStateToCloud(Date.now());
@@ -3323,9 +3368,7 @@
           if (!isApplyingCloudState) {
             pullStateFromCloud();
           }
-        }, 5000);
-      }
-        }, 8000);
+        }, 2500);
       }
 
       if (document.readyState === "loading") {
