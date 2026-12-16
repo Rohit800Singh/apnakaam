@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ApnaKaam — लोकल कारीगर और होम सर्विस मार्केटप्लेस</title>
+  <title>ApnaKaam — लोकल कारीगर और होम सर्विस</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -624,6 +624,9 @@
             <!-- Backup / Restore / Seed Toolbar -->
             <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
               <div class="flex flex-wrap items-center gap-2">
+                <button type="button" id="adminNewRegisterBtn" class="px-3 py-1.5 rounded-lg bg-orange-600 text-white font-semibold hover:bg-orange-700">
+                  + नया रजिस्ट्रेशन
+                </button>
                 <button type="button" id="exportJsonBtn" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-semibold hover:bg-slate-800">
                   ⬇️ JSON बैकअप
                 </button>
@@ -667,6 +670,39 @@
               <p class="text-xs text-slate-500">यहाँ से कारीगरों के प्लान नाम, रेट (₹), अवधि और रजिस्ट्रेशन पेज पर दिखने वाले प्लान तय करें।</p>
             </div>
             <form id="ownerPlansForm" class="space-y-4">
+              <div class="p-4 rounded-xl bg-amber-50/80 border border-amber-200 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                <div class="space-y-0.5">
+                  <div class="text-xs font-extrabold text-slate-900">🔐 रजिस्ट्रेशन पेज सब्सक्रिप्शन परमिशन</div>
+                  <p class="text-[11px] text-slate-600">
+                    तय करें कि कारीगर रजिस्ट्रेशन फॉर्म में सब्सक्रिप्शन प्लान चुनने का विकल्प दिखे या नहीं, और कौन-से प्लान दिखेंगे।
+                  </p>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                  <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-amber-300 text-xs font-bold text-slate-800 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      id="allowRegPlanSelectionCheckbox"
+                      checked
+                      class="rounded border-slate-300 text-orange-600 focus:ring-orange-500"
+                    />
+                    <span>रजिस्ट्रेशन पेज पर सब्सक्रिप्शन दिखाएं</span>
+                  </label>
+                  <button
+                    type="button"
+                    id="showAllPlansOnRegBtn"
+                    class="px-2.5 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-[11px] font-bold text-slate-700"
+                  >
+                    सभी दिखाएं
+                  </button>
+                  <button
+                    type="button"
+                    id="onlyFreePlanOnRegBtn"
+                    class="px-2.5 py-1.5 rounded-lg bg-emerald-50 border border-emerald-300 hover:bg-emerald-100 text-[11px] font-bold text-emerald-800"
+                  >
+                    सिर्फ फ़्री ₹0 दिखाएं
+                  </button>
+                </div>
+              </div>
               <div id="ownerPlansEditorList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4"></div>
               <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2 border-t border-slate-100">
                 <div>
@@ -800,6 +836,10 @@
       const DEFAULT_IMPACT_STATS = {
         extraWorkersHired: 14,
         extraCustomersServed: 27
+      };
+
+      const DEFAULT_REG_PLAN_PERMISSION = {
+        allowPlanSelection: true
       };
 
       // Default Owner Subscription Plans (Includes Free ₹0 Option + Admin Visibility Control)
@@ -976,8 +1016,11 @@
       // State Variables
       let workers = [];
       let ownerPlans = [];
+      let regPlanPermission = { allowPlanSelection: true };
       let impactStats = { extraWorkersHired: 14, extraCustomersServed: 27 };
       let visitStats = { totalOpens: 1, uniqueVisitors: 1 };
+      const COUNTER_API_BASE = "https://api.counterapi.dev/v1";
+      const COUNTER_NAMESPACE = "rohit800singh-apnakaam";
       let adminUnlocked = false;
       let adminIdleTimer = null;
       let adminLockoutInterval = null;
@@ -1091,10 +1134,14 @@
         adminStatsRow: document.getElementById("adminStatsRow"),
         adminWorkersTbody: document.getElementById("adminWorkersTbody"),
         adminSearchWorkersInput: document.getElementById("adminSearchWorkersInput"),
+        adminNewRegisterBtn: document.getElementById("adminNewRegisterBtn"),
         exportJsonBtn: document.getElementById("exportJsonBtn"),
         importJsonInput: document.getElementById("importJsonInput"),
         restoreSeedBtn: document.getElementById("restoreSeedBtn"),
         ownerPlansForm: document.getElementById("ownerPlansForm"),
+        allowRegPlanSelectionCheckbox: document.getElementById("allowRegPlanSelectionCheckbox"),
+        showAllPlansOnRegBtn: document.getElementById("showAllPlansOnRegBtn"),
+        onlyFreePlanOnRegBtn: document.getElementById("onlyFreePlanOnRegBtn"),
         ownerPlansEditorList: document.getElementById("ownerPlansEditorList"),
         newAdminUsernameField: document.getElementById("newAdminUsernameField"),
         currentAdminPinField: document.getElementById("currentAdminPinField"),
@@ -1220,6 +1267,34 @@
         }
       }
 
+      function loadRegPlanPermission() {
+        try {
+          const raw = localStorage.getItem("apnakaam_reg_plan_permission_v1");
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              allowPlanSelection: parsed && parsed.allowPlanSelection !== false
+            };
+          }
+        } catch (err) {
+          console.error("Error loading registration plan permission:", err);
+        }
+        return { ...DEFAULT_REG_PLAN_PERMISSION };
+      }
+
+      function saveRegPlanPermission(permObj) {
+        try {
+          localStorage.setItem(
+            "apnakaam_reg_plan_permission_v1",
+            JSON.stringify({
+              allowPlanSelection: Boolean(permObj && permObj.allowPlanSelection !== false)
+            })
+          );
+        } catch (err) {
+          console.error("Error saving registration plan permission:", err);
+        }
+      }
+
       function getPlanById(planId) {
         const list = Array.isArray(ownerPlans) && ownerPlans.length > 0 ? ownerPlans : DEFAULT_PLANS;
         return list.find((p) => p.id === planId) || list[0];
@@ -1228,13 +1303,13 @@
       function getVisibleRegistrationPlans() {
         const list = Array.isArray(ownerPlans) && ownerPlans.length > 0 ? ownerPlans : DEFAULT_PLANS;
         const visible = list.filter((p) => p.showOnRegistration !== false);
-        // Ensure at least one plan is always available on the registration page
         return visible.length > 0 ? visible : [list[0]];
       }
 
       function syncPlanUI() {
         const allPlans = Array.isArray(ownerPlans) && ownerPlans.length > 0 ? ownerPlans : DEFAULT_PLANS;
         const regVisiblePlans = getVisibleRegistrationPlans();
+        const allowSelection = Boolean(regPlanPermission && regPlanPermission.allowPlanSelection !== false);
 
         const regOptionsHtml = regVisiblePlans
           .map((p) => {
@@ -1256,6 +1331,10 @@
           if (prevReg && regVisiblePlans.some((p) => p.id === prevReg)) {
             dom.regPlanSelect.value = prevReg;
           }
+          const planFieldWrapper = dom.regPlanSelect.closest("div");
+          if (planFieldWrapper) {
+            planFieldWrapper.classList.toggle("hidden", !allowSelection);
+          }
         }
 
         if (dom.subPlanChoice) {
@@ -1270,76 +1349,9 @@
           const firstRegPlan = regVisiblePlans[0] || allPlans[0];
           if (firstRegPlan) {
             const firstPriceText = Number(firstRegPlan.price) === 0 ? "फ़्री ₹0" : `₹${firstRegPlan.price}`;
-            dom.activePlansSummary.textContent = `${firstRegPlan.name} ${firstPriceText} से`;
-          }
-        }
-      }
-
-      function escapeHtml(value) {
-        return String(value ?? "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      let toastTimer = null;
-      function showToast(msg) {
-        if (!dom.toastBanner || !dom.toastMessage) return;
-        dom.toastMessage.textContent = msg || "अपडेट हो गया";
-        dom.toastBanner.classList.remove("hidden");
-        if (toastTimer) clearTimeout(toastTimer);
-        toastTimer = setTimeout(() => {
-          dom.toastBanner.classList.add("hidden");
-        }, 3200);
-      }
-
-      const STAR_LABELS = {
-        1: "1 स्टार — बहुत खराब",
-        2: "2 स्टार — ठीक नहीं",
-        3: "3 स्टार — औसत",
-        4: "4 स्टार — अच्छा काम",
-        5: "5 स्टार — बेहतरीन काम चुना गया"
-      };
-
-      function renderStarPicker(initialStars = 5) {
-        selectedStarRating = Math.min(5, Math.max(1, Number(initialStars) || 5));
-        if (!dom.starPicker) return;
-
-        dom.starPicker.innerHTML = [1, 2, 3, 4, 5]
-          .map((starVal) => {
-            const active = starVal <= selectedStarRating;
-            return `
-              <button
-                type="button"
-                data-star-value="${starVal}"
-                class="w-9 h-9 rounded-xl border text-base font-bold transition flex items-center justify-center ${
-                  active
-                    ? "bg-amber-100 border-amber-300 text-amber-600"
-                    : "bg-slate-50 border-slate-200 text-slate-400 hover:bg-slate-100"
-                }"
-              >
-                ★
-              </button>
-            `;
-          })
-          .join("");
-
-        if (dom.starLabelText) {
-          dom.starLabelText.textContent = STAR_LABELS[selectedStarRating] || `${selectedStarRating} स्टार चुना गया`;
-        }
-
-        dom.starPicker.querySelectorAll("[data-star-value]").forEach((btn) => {
-          btn.addEventListener("click", () => {
-            renderStarPicker(Number(btn.getAttribute("data-star-value")) || 5);
-          });
-        });
-      }
-
-      // Track & Render Website Opens (Total Opens & Unique Browser Visitors)
-      function recordAndLoadVisitStats() {
-        let stats = { totalOpens: 0, uniqueVisitors: 0 };
+      // Track & Render Website Opens (Total Opens & Unique Browser Visitors + Shared Cloud Sync)
+      function readLocalVisitStats() {
+        const stats = { totalOpens: 0, uniqueVisitors: 0 };
         try {
           const raw = localStorage.getItem(STORAGE_KEYS.VISIT_STATS);
           if (raw) {
@@ -1350,26 +1362,93 @@
         } catch (err) {
           console.error("Error loading visit stats:", err);
         }
+        return stats;
+      }
 
+      function writeLocalVisitStats(stats) {
+        try {
+          localStorage.setItem(
+            STORAGE_KEYS.VISIT_STATS,
+            JSON.stringify({
+              totalOpens: Math.max(0, Number(stats.totalOpens) || 0),
+              uniqueVisitors: Math.max(0, Number(stats.uniqueVisitors) || 0)
+            })
+          );
+        } catch (err) {
+          console.error("Error saving visit stats:", err);
+        }
+      }
+
+      async function incrementCloudCounter(keyName) {
+        const endpoint = `${COUNTER_API_BASE}/${encodeURIComponent(COUNTER_NAMESPACE)}/${encodeURIComponent(keyName)}/up`;
+        const controller = typeof AbortController !== "undefined" ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(() => controller.abort(), 3500) : null;
+        try {
+          const resp = await fetch(endpoint, {
+            method: "GET",
+            cache: "no-store",
+            signal: controller ? controller.signal : undefined
+          });
+          if (!resp.ok) throw new Error("Counter API HTTP " + resp.status);
+          const data = await resp.json();
+          const val = Number(data?.count ?? data?.value);
+          return Number.isFinite(val) && val > 0 ? val : null;
+        } finally {
+          if (timeoutId) clearTimeout(timeoutId);
+        }
+      }
+
+      async function syncSharedVisitStatsWithCloud(isNewSession) {
+        try {
+          const cloudOpens = await incrementCloudCounter("total-opens");
+          let cloudUnique = null;
+          if (isNewSession) {
+            cloudUnique = await incrementCloudCounter("unique-visitors");
+          } else {
+            const resp = await fetch(
+              `${COUNTER_API_BASE}/${encodeURIComponent(COUNTER_NAMESPACE)}/unique-visitors`,
+              { method: "GET", cache: "no-store" }
+            );
+            if (resp.ok) {
+              const data = await resp.json();
+              const val = Number(data?.count ?? data?.value);
+              if (Number.isFinite(val) && val > 0) cloudUnique = val;
+            }
+          }
+
+          if (cloudOpens !== null) {
+            visitStats.totalOpens = Math.max(visitStats.totalOpens, cloudOpens);
+          }
+          if (cloudUnique !== null) {
+            visitStats.uniqueVisitors = Math.max(visitStats.uniqueVisitors, cloudUnique);
+          }
+          writeLocalVisitStats(visitStats);
+          renderVisitStats();
+          if (adminUnlocked) renderAdminStats();
+        } catch (_) {
+          // Keep local counter seamlessly if offline or blocked by browser extension
+        }
+      }
+
+      function recordAndLoadVisitStats() {
+        const stats = readLocalVisitStats();
         stats.totalOpens += 1;
 
-        let alreadyCountedSession = false;
+        let isNewSession = true;
         try {
-          alreadyCountedSession = sessionStorage.getItem(STORAGE_KEYS.SESSION_MARKED) === "1";
-          if (!alreadyCountedSession) {
+          isNewSession = sessionStorage.getItem(STORAGE_KEYS.SESSION_MARKED) !== "1";
+          if (isNewSession) {
             sessionStorage.setItem(STORAGE_KEYS.SESSION_MARKED, "1");
             stats.uniqueVisitors += 1;
+          } else if (stats.uniqueVisitors < 1) {
+            stats.uniqueVisitors = 1;
           }
         } catch (_) {
           stats.uniqueVisitors = Math.max(stats.uniqueVisitors, 1);
         }
 
-        try {
-          localStorage.setItem(STORAGE_KEYS.VISIT_STATS, JSON.stringify(stats));
-        } catch (err) {
-          console.error("Error saving visit stats:", err);
-        }
-
+        writeLocalVisitStats(stats);
+        syncSharedVisitStatsWithCloud(isNewSession);
         return stats;
       }
 
@@ -2187,7 +2266,14 @@
         const area = document.getElementById("regArea").value.trim();
         const rate = document.getElementById("regRate").value.trim();
         const regVisiblePlans = getVisibleRegistrationPlans();
-        const planId = dom.regPlanSelect.value || regVisiblePlans[0]?.id || "free_trial";
+        const defaultPlanId =
+          (regVisiblePlans.find((p) => Number(p.price) === 0)?.id) ||
+          regVisiblePlans[0]?.id ||
+          "free_trial";
+        const planId =
+          regPlanPermission && regPlanPermission.allowPlanSelection === false
+            ? defaultPlanId
+            : dom.regPlanSelect.value || defaultPlanId;
         const skills = document.getElementById("regSkills").value.trim();
         const bio = document.getElementById("regBio").value.trim();
         const featured = document.getElementById("regFeatured").checked;
@@ -2732,13 +2818,6 @@
                   <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(plan.name)} (${planPriceText})</span>
                 </td>
                 <td class="py-2.5 px-3">
-                  <div class="font-semibold text-slate-800">${escapeHtml(w.category)}</div>
-                  <div class="text-[11px] text-slate-500">${escapeHtml(w.city)}</div>
-                </td>
-                <td class="py-2.5 px-3">
-                  <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-700 font-semibold">${escapeHtml(plan.name)} (₹${escapeHtml(plan.price)})</span>
-                </td>
-                <td class="py-2.5 px-3">
                   <button
                     type="button"
                     data-admin-toggle-feat="${escapeHtml(w.id)}"
@@ -2769,6 +2848,13 @@
             `;
           })
           .join("");
+      }
+
+      if (dom.adminNewRegisterBtn) {
+        dom.adminNewRegisterBtn.addEventListener("click", () => {
+          closeAdminModal();
+          openRegisterModal(null);
+        });
       }
 
       dom.adminSearchWorkersInput.addEventListener("input", renderAdminWorkers);
@@ -2865,18 +2951,60 @@
       dom.restoreSeedBtn.addEventListener("click", () => {
         workers = JSON.parse(JSON.stringify(SEED_WORKERS));
         ownerPlans = JSON.parse(JSON.stringify(DEFAULT_PLANS));
+        regPlanPermission = { ...DEFAULT_REG_PLAN_PERMISSION };
         saveWorkers(workers);
         savePlans(ownerPlans);
+        saveRegPlanPermission(regPlanPermission);
         syncPlanUI();
         resetFilters();
         renderAdminAll();
         showToast("डिफ़ॉल्ट डेमो डेटा और प्लान रीसेट हो गए");
       });
 
+      if (dom.showAllPlansOnRegBtn) {
+        dom.showAllPlansOnRegBtn.addEventListener("click", () => {
+          ownerPlans.forEach((p) => {
+            p.showOnRegistration = true;
+          });
+          if (dom.allowRegPlanSelectionCheckbox) {
+            dom.allowRegPlanSelectionCheckbox.checked = true;
+          }
+          renderOwnerPlansEditor();
+          showToast("सभी प्लान रजिस्ट्रेशन पेज पर दिखाने के लिए चुने गए (सेव करें दबाएं)");
+        });
+      }
+
+      if (dom.onlyFreePlanOnRegBtn) {
+        dom.onlyFreePlanOnRegBtn.addEventListener("click", () => {
+          let freeMarked = false;
+          ownerPlans.forEach((p) => {
+            if (!freeMarked && Number(p.price) === 0) {
+              p.showOnRegistration = true;
+              freeMarked = true;
+            } else {
+              p.showOnRegistration = false;
+            }
+          });
+          if (!freeMarked && ownerPlans[0]) {
+            ownerPlans[0].showOnRegistration = true;
+          }
+          if (dom.allowRegPlanSelectionCheckbox) {
+            dom.allowRegPlanSelectionCheckbox.checked = true;
+          }
+          renderOwnerPlansEditor();
+          showToast("सिर्फ फ़्री ₹0 प्लान चुनने के लिए सेट किया गया (सेव करें दबाएं)");
+        });
+      }
+
       // Owner Plans Editor in Admin
       function renderOwnerPlansEditor() {
         if (dom.newAdminUsernameField) {
           dom.newAdminUsernameField.value = getAdminUsername();
+        }
+        if (dom.allowRegPlanSelectionCheckbox) {
+          dom.allowRegPlanSelectionCheckbox.checked = Boolean(
+            regPlanPermission && regPlanPermission.allowPlanSelection !== false
+          );
         }
         dom.ownerPlansEditorList.innerHTML = ownerPlans
           .map(
@@ -2962,6 +3090,13 @@
           showToast("कम से कम 1 प्लान रजिस्ट्रेशन पेज पर दिखना ज़रूरी है; पहला प्लान चालू रखा गया है।");
         }
 
+        regPlanPermission = {
+          allowPlanSelection: dom.allowRegPlanSelectionCheckbox
+            ? Boolean(dom.allowRegPlanSelectionCheckbox.checked)
+            : true
+        };
+        saveRegPlanPermission(regPlanPermission);
+
         const newUser = dom.newAdminUsernameField ? dom.newAdminUsernameField.value.trim() : "";
         if (newUser) {
           if (newUser.length < 3) {
@@ -3020,6 +3155,7 @@
       // Initial Boot
       function initApp() {
         ownerPlans = loadPlans();
+        regPlanPermission = loadRegPlanPermission();
         workers = loadWorkers();
         impactStats = loadImpactStats();
         visitStats = recordAndLoadVisitStats();
