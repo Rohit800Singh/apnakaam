@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ApnaKaam — लोकल कारीगर और होम सर्विस मार्केटप्लेस</title>
+  <title>ApnaKaam — लोकल कारीगर और होम सर्विस</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -62,7 +62,7 @@
           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700 active:scale-[0.99] transition shadow-sm"
         >
           <span>+</span>
-          <span>मजदूर / कारीगर रजिस्टर करें</span>
+          <span>कारीगर रजिस्टर करें</span>
         </button>
       </div>
     </div>
@@ -77,91 +77,45 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Hero & Search / Filter Card -->
-    <section class="bg-[#fffdf9] rounded-2xl border border-amber-200/80 p-4 sm:p-6 shadow-xs space-y-5">
-      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <!-- Search / Filter Controls (hidden inputs kept in DOM so state/filters work cleanly) -->
+    <section class="bg-[#fffdf9] rounded-2xl border border-amber-200/80 p-4 shadow-2xs space-y-3">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
+        <div class="relative">
+          <label for="citySearchInput" class="block text-xs font-bold text-slate-700 mb-1">शहर / इलाका</label>
+          <input
+            type="text"
+            id="citySearchInput"
+            autocomplete="off"
+            placeholder="सभी शहर (जैसे: Raipur, Bhilai, Jagdalpur)..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
+          />
+          <div id="cityDropdownMenu" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-30 max-h-48 overflow-y-auto custom-scroll py-1"></div>
+        </div>
+
         <div>
-          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">अपने शहर के भरोसेमंद कारीगर खोजें</h1>
-          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            प्लंबर, इलेक्ट्रीशियन, कारपेंटर, पेंटर, मिस्त्री और अन्य लोकल कारीगरों की सीधी लिस्ट
-          </p>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 text-xs">
-          <div class="flex items-center gap-1.5 text-slate-700 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-xl">
-            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-            <span id="activePlansSummary">स्टार्टर प्लान ₹1 से</span>
-          </div>
-          <div id="heroImpactPill" class="flex items-center gap-1.5 text-slate-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl font-semibold">
-            <span>🤝</span>
-            <span id="heroImpactText">0 कारीगरों को काम मिला • 0 ग्राहकों ने काम करवाया</span>
-          </div>
-          <div id="heroVisitPill" class="flex items-center gap-1.5 text-slate-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl font-semibold">
-            <span>👁️</span>
-            <span id="heroVisitText">0 वेबसाइट ओपन</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Search / Filter Fields Grid -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
-        <div class="lg:col-span-4 relative" id="cityDropdownWrapper">
-          <label for="citySearchInput" class="block text-xs font-bold text-slate-700 mb-1.5">
-            शहर / इलाका / कॉलोनी
-          </label>
-          <div class="relative flex items-center">
-            <span class="absolute left-3 text-sm pointer-events-none">📍</span>
-            <input
-              type="text"
-              id="citySearchInput"
-              autocomplete="off"
-              placeholder="सभी शहर (चुनें या लिखें)..."
-              class="w-full pl-9 pr-14 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition"
-            />
-            <button type="button" id="clearCityBtn" title="शहर रीसेट करें" class="hidden absolute right-8 text-xs text-slate-400 hover:text-slate-700 px-1">✕</button>
-            <button type="button" id="toggleCityDropdownBtn" aria-label="शहर सूची खोलें" class="absolute right-2.5 text-slate-500 hover:text-slate-800 px-1 text-xs">▾</button>
-          </div>
-          <select id="cityFilterSelect" class="sr-only" aria-hidden="true" tabindex="-1">
-            <option value="">सभी शहर</option>
-          </select>
-          <div id="cityDropdownMenu" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-30 max-h-60 overflow-y-auto custom-scroll py-1"></div>
+          <label for="querySearchInput" class="block text-xs font-bold text-slate-700 mb-1">नाम या काम</label>
+          <input
+            type="text"
+            id="querySearchInput"
+            autocomplete="off"
+            placeholder="रमेश, Plumber, Electrician..."
+            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
+          />
         </div>
 
-        <div class="lg:col-span-4 relative" id="queryDropdownWrapper">
-          <label for="querySearchInput" class="block text-xs font-bold text-slate-700 mb-1.5">
-            नाम या काम खोजें
-          </label>
-          <div class="relative flex items-center">
-            <span class="absolute left-3 text-sm pointer-events-none">🔍</span>
-            <input
-              type="text"
-              id="querySearchInput"
-              autocomplete="off"
-              placeholder="नाम, काम या अनुभव लिखें (जैसे: रमेश, Plumber)..."
-              class="w-full pl-9 pr-14 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition"
-            />
-            <button type="button" id="clearQueryBtn" title="खोज साफ करें" class="hidden absolute right-8 text-xs text-slate-400 hover:text-slate-700 px-1">✕</button>
-            <button type="button" id="toggleQueryDropdownBtn" aria-label="सुझाव खोलें" class="absolute right-2.5 text-slate-500 hover:text-slate-800 px-1 text-xs">▾</button>
-          </div>
-          <div id="queryDropdownMenu" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-30 max-h-64 overflow-y-auto custom-scroll py-1"></div>
-        </div>
-
-        <div class="lg:col-span-2">
-          <label for="minRatingSelect" class="block text-xs font-bold text-slate-700 mb-1.5">
-            मिनिमम रेटिंग
-          </label>
-          <select id="minRatingSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition">
+        <div>
+          <label for="minRatingSelect" class="block text-xs font-bold text-slate-700 mb-1">रेटिंग</label>
+          <select id="minRatingSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500">
             <option value="0">सभी रेटिंग</option>
-            <option value="4.5">★ 4.5+ स्टार</option>
-            <option value="4">★ 4.0+ स्टार</option>
-            <option value="3">★ 3.0+ स्टार</option>
+            <option value="4.5">★ 4.5+</option>
+            <option value="4">★ 4.0+</option>
+            <option value="3">★ 3.0+</option>
           </select>
         </div>
 
-        <div class="lg:col-span-2">
-          <label for="sortBySelect" class="block text-xs font-bold text-slate-700 mb-1.5">
-            क्रम (Sort)
-          </label>
-          <select id="sortBySelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition">
+        <div>
+          <label for="sortBySelect" class="block text-xs font-bold text-slate-700 mb-1">क्रम (Sort)</label>
+          <select id="sortBySelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500">
             <option value="featured">Featured पहले</option>
             <option value="rating_desc">सबसे ज़्यादा रेटिंग</option>
             <option value="exp_desc">सबसे ज़्यादा अनुभव</option>
@@ -170,37 +124,27 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-amber-100 text-xs">
-        <div id="activeFiltersSummary" class="text-slate-600 font-medium">
-          सभी उपलब्ध कारीगर दिखाए जा रहे हैं
-        </div>
-        <button type="button" id="resetAllFiltersBtn" class="text-orange-600 hover:text-orange-700 font-semibold underline underline-offset-2">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
+        <span id="activeFiltersSummary">सभी कारीगर दिखाए जा रहे हैं</span>
+        <button type="button" id="resetAllFiltersBtn" class="text-orange-600 hover:text-orange-700 font-semibold underline">
           फ़िल्टर रीसेट करें
         </button>
       </div>
     </section>
 
-    <!-- Local Workers Directory Section -->
+    <!-- Workers Directory Grid -->
     <section class="space-y-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <div>
-          <h2 class="text-lg sm:text-xl font-bold text-slate-900">लोकल कारीगर लिस्ट</h2>
-          <p id="workersCountText" class="text-xs sm:text-sm text-slate-500">कारीगर लोड हो रहे हैं...</p>
-        </div>
-        <div id="directoryImpactSummary" class="text-xs font-semibold text-slate-700 bg-white border border-amber-200/80 px-3.5 py-2 rounded-xl shadow-2xs">
-          काम का विवरण लोड हो रहा है...
-        </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
+        <span id="workersCountText" class="font-semibold text-slate-800">कुल 4 कारीगर उपलब्ध</span>
+        <span id="directoryImpactSummary" class="font-medium"></span>
       </div>
 
-      <div id="workersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+      <div id="workersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
 
-      <div id="emptyStateBox" class="hidden bg-[#fffdf9] rounded-2xl border border-dashed border-amber-300 p-10 text-center space-y-3">
+      <div id="emptyStateBox" class="hidden bg-white rounded-2xl border border-dashed border-amber-300 p-10 text-center space-y-3">
         <div class="text-3xl">🔎</div>
         <h3 class="text-base font-bold text-slate-800">कोई कारीगर नहीं मिला</h3>
-        <p class="text-sm text-slate-500 max-w-md mx-auto">
-          अपने चुने हुए शहर, काम या रेटिंग फ़िल्टर को बदलकर देखें या नया कारीगर रजिस्टर करें।
-        </p>
-        <button type="button" id="emptyResetBtn" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition">
+        <button type="button" id="emptyResetBtn" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700">
           सभी कारीगर देखें
         </button>
       </div>
@@ -235,7 +179,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="regName" class="block text-xs font-bold text-slate-700 mb-1">कारीगर का पूरा नाम *</label>
-            <input type="text" id="regName" required placeholder="जैसे: रमेश वर्मा" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <input type="text" id="regName" required placeholder="जैसे: रमेश" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
           </div>
           <div>
             <label for="regPhone" class="block text-xs font-bold text-slate-700 mb-1">मोबाइल / WhatsApp नंबर *</label>
@@ -246,68 +190,56 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="regCategory" class="block text-xs font-bold text-slate-700 mb-1">मुख्य काम / श्रेणी *</label>
-            <input type="text" id="regCategory" list="categorySuggestions" required placeholder="जैसे: Plumber, Electrician, Painter" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
-            <datalist id="categorySuggestions">
-              <option value="Plumber (प्लंबर)"></option>
-              <option value="Electrician (इलेक्ट्रीशियन)"></option>
-              <option value="Carpenter (कारपेंटर)"></option>
-              <option value="Painter (पेंटर)"></option>
-              <option value="Mason / Mistri (राजमिस्त्री)"></option>
-              <option value="AC & Fridge Repair"></option>
-            </datalist>
+            <input type="text" id="regCategory" required placeholder="जैसे: Plumber (प्लंबर)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
           </div>
           <div>
             <label for="regExperience" class="block text-xs font-bold text-slate-700 mb-1">अनुभव (साल में) *</label>
-            <input type="number" id="regExperience" min="0" max="50" step="0.5" required placeholder="जैसे: 6" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <input type="number" id="regExperience" min="0" max="50" step="0.5" required placeholder="जैसे: 8" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="regCity" class="block text-xs font-bold text-slate-700 mb-1">शहर *</label>
-            <input type="text" id="regCity" required placeholder="जैसे: रायपुर (Raipur)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <input type="text" id="regCity" required placeholder="जैसे: Raipur" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
           </div>
           <div>
             <label for="regArea" class="block text-xs font-bold text-slate-700 mb-1">इलाका / कॉलोनी *</label>
-            <input type="text" id="regArea" required placeholder="जैसे: शंकर नगर, चौबे कॉलोनी" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <input type="text" id="regArea" required placeholder="जैसे: शंकर नगर" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label for="regRate" class="block text-xs font-bold text-slate-700 mb-1">अनुमानित चार्ज / रेट *</label>
-            <input type="text" id="regRate" required placeholder="जैसे: ₹250 विजिट या ₹600/दिन" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <label for="regRate" class="block text-xs font-bold text-slate-700 mb-1">रेट *</label>
+            <input type="text" id="regRate" required placeholder="जैसे: ₹250 विजिट" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
           </div>
           <div>
-            <label for="regPlanSelect" class="block text-xs font-bold text-slate-700 mb-1">सब्सक्रिप्शन प्लान चुनें</label>
+            <label for="regPlanSelect" class="block text-xs font-bold text-slate-700 mb-1">प्लान</label>
             <select id="regPlanSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"></select>
           </div>
         </div>
 
         <div>
-          <label for="regSkills" class="block text-xs font-bold text-slate-700 mb-1">विशेष काम / स्किल्स</label>
-          <input type="text" id="regSkills" placeholder="जैसे: नल फिटिंग, गीज़र, पाइप लीकेज, वायरिंग" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+          <label for="regSkills" class="block text-xs font-bold text-slate-700 mb-1">काम / स्किल्स</label>
+          <input type="text" id="regSkills" placeholder="जैसे: नल फिटिंग, गीज़र, पाइप लीकेज, टंकी मोटर" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
         </div>
 
         <div>
-          <label for="regBio" class="block text-xs font-bold text-slate-700 mb-1">काम का संक्षिप्त विवरण</label>
-          <textarea id="regBio" rows="2" placeholder="समय पर काम, साफ-सफाई और भरोसेमंद सेवा..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"></textarea>
+          <label for="regBio" class="block text-xs font-bold text-slate-700 mb-1">काम का विवरण</label>
+          <textarea id="regBio" rows="2" placeholder="8 साल का अनुभव, समय पर पहुँचकर साफ-सफाई से काम..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"></textarea>
         </div>
 
         <label class="flex items-center gap-2 text-xs text-slate-700 cursor-pointer select-none">
           <input type="checkbox" id="regFeatured" class="rounded border-slate-300 text-orange-600 focus:ring-orange-500" />
-          <span>Featured / Priority बैज के साथ दिखाएं</span>
+          <span>★ Featured बैज दिखाएं</span>
         </label>
-
-        <p class="text-[11px] text-slate-500 bg-amber-50 border border-amber-200 rounded-xl p-2.5">
-          लाइव सिंक मोड: रजिस्टर, एडिट, डील या रिव्यू करते ही डेटा Supabase + ब्राउज़र में सेव होता है ताकि अलग-अलग फ़ोन/PC पर भी सिंक हो सके।
-        </p>
 
         <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
           <button type="button" id="cancelRegisterBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">
             रद्द करें
           </button>
-          <button type="submit" id="saveRegisterSubmitBtn" class="px-5 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-semibold hover:bg-orange-700 shadow-sm">
+          <button type="submit" class="px-5 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-semibold hover:bg-orange-700 shadow-sm">
             प्रोफाइल सेव करें
           </button>
         </div>
@@ -315,16 +247,16 @@
     </div>
   </div>
 
-  <!-- MODAL 2: DIRECT CONTACT / DEAL -->
+  <!-- MODAL 2: DEAL CONFIRMATION -->
   <div id="contactModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <h3 class="text-base sm:text-lg font-bold text-slate-900">सीधी डील व संपर्क विवरण</h3>
+        <h3 class="text-base sm:text-lg font-bold text-slate-900">सीधी डील विवरण</h3>
         <button type="button" id="closeContactModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
       </div>
-      <div id="contactModalBody" class="p-5 space-y-4 text-sm"></div>
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-        <button type="button" id="confirmDealFixBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700 transition">
+      <div id="contactModalBody" class="p-5 space-y-3 text-sm"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button type="button" id="confirmDealFixBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700">
           ✓ डील पक्का करें
         </button>
         <button type="button" id="doneContactModalBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800">
@@ -339,7 +271,7 @@
     <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
         <div>
-          <h3 class="text-base sm:text-lg font-bold text-slate-900">कारीगर को रेटिंग व रिव्यू दें</h3>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">रिव्यू व रेटिंग दें</h3>
           <p id="reviewWorkerSubtitle" class="text-xs text-slate-500"></p>
         </div>
         <button type="button" id="closeReviewModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
@@ -347,19 +279,19 @@
 
       <form id="reviewForm" class="p-5 space-y-4">
         <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1.5">स्टार रेटिंग चुनें *</label>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">स्टार रेटिंग *</label>
           <div id="starPicker" class="flex items-center gap-1.5"></div>
           <p id="starLabelText" class="text-xs font-semibold text-amber-700 mt-1">5 स्टार चुना गया</p>
         </div>
 
         <div>
           <label for="reviewerName" class="block text-xs font-bold text-slate-700 mb-1">आपका नाम *</label>
-          <input type="text" id="reviewerName" required placeholder="जैसे: राहुल शर्मा" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+          <input type="text" id="reviewerName" required placeholder="अपना नाम लिखें" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
         </div>
 
         <div>
-          <label for="reviewComment" class="block text-xs font-bold text-slate-700 mb-1">काम का अनुभव लिखें *</label>
-          <textarea id="reviewComment" rows="3" required placeholder="काम की क्वालिटी, समय और व्यवहार के बारे में लिखें..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"></textarea>
+          <label for="reviewComment" class="block text-xs font-bold text-slate-700 mb-1">अनुभव *</label>
+          <textarea id="reviewComment" rows="3" required placeholder="काम कैसा रहा..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"></textarea>
         </div>
 
         <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
@@ -367,7 +299,7 @@
             बंद करें
           </button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-semibold hover:bg-orange-700">
-            रेटिंग सबमिट करें
+            सबमिट करें
           </button>
         </div>
 
@@ -379,97 +311,61 @@
     </div>
   </div>
 
-  <!-- MODAL 4: SUBSCRIPTION PLAN CHECKOUT -->
-  <div id="subscriptionModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <h3 class="text-base sm:text-lg font-bold text-slate-900">कारीगर सब्सक्रिप्शन प्लान</h3>
-        <button type="button" id="closeSubModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
-      </div>
-
-      <form id="subscriptionForm" class="p-5 space-y-4">
-        <div id="subWorkerSummary" class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1"></div>
-
-        <div>
-          <label for="subPlanChoice" class="block text-xs font-bold text-slate-700 mb-1">प्लान चुनें</label>
-          <select id="subPlanChoice" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"></select>
-        </div>
-
-        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
-          <button type="button" id="cancelSubBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">
-            रद्द करें
-          </button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700">
-            प्लान एक्टिव करें
-          </button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <!-- MODAL 5: ADMIN PANEL -->
+  <!-- MODAL 4: ADMIN PANEL -->
   <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-5xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto">
-      <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap items-center justify-between gap-3 bg-slate-900 text-white">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
         <div class="flex items-center gap-2.5">
           <span class="text-xl">🛡️</span>
           <div>
-            <h3 class="text-base sm:text-lg font-bold">ApnaKaam ओनर एडमिन पैनल</h3>
-            <p class="text-[11px] text-slate-300">कारीगर प्रबंधन और लाइव डेटा सिंक स्थिति</p>
+            <h3 class="text-base sm:text-lg font-bold">ApnaKaam एडमिन पैनल</h3>
+            <p class="text-[11px] text-slate-300">कारीगर प्रबंधन और Supabase लाइव सिंक</p>
           </div>
         </div>
         <button type="button" id="closeAdminModalBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center">✕</button>
       </div>
 
-      <!-- Admin Login Screen -->
       <div id="adminLockScreen" class="p-6 sm:p-10 max-w-md mx-auto text-center space-y-4">
-        <div class="w-12 h-12 rounded-2xl bg-orange-100 text-orange-600 font-bold text-xl flex items-center justify-center mx-auto">
-          🔐
-        </div>
-        <h4 id="adminAuthHeading" class="text-lg font-bold text-slate-900">एडमिन लॉगिन करें</h4>
-        <p id="adminAuthSubtext" class="text-xs text-slate-500">
-          अपना एडमिन Username और Password डालें
-        </p>
+        <h4 class="text-lg font-bold text-slate-900">एडमिन लॉगिन</h4>
 
         <form id="adminSetupForm" class="hidden space-y-3 text-left">
           <div>
-            <label for="setupAdminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">नया एडमिन Username</label>
-            <input type="text" id="setupAdminUsernameInput" autocomplete="username" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <label for="setupAdminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">नया Username</label>
+            <input type="text" id="setupAdminUsernameInput" autocomplete="username" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label for="setupAdminPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">नया Password (6+ अक्षर)</label>
-            <input type="password" id="setupAdminPasswordInput" maxlength="48" autocomplete="new-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <input type="password" id="setupAdminPasswordInput" autocomplete="new-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label for="setupAdminConfirmPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">Password दोबारा लिखें</label>
-            <input type="password" id="setupAdminConfirmPasswordInput" maxlength="48" autocomplete="new-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <input type="password" id="setupAdminConfirmPasswordInput" autocomplete="new-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <p id="adminSetupError" class="hidden text-xs font-semibold text-red-600"></p>
-          <button type="submit" id="adminSetupSubmitBtn" class="w-full py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700 transition">
-            Password सेव करें व लॉगिन करें
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700">
+            सेव करें व लॉगिन करें
           </button>
         </form>
 
         <form id="adminPinForm" class="space-y-3 text-left">
           <div>
-            <label for="adminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">एडमिन Username</label>
-            <input type="text" id="adminUsernameInput" autocomplete="username" placeholder="Username" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-semibold focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <label for="adminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+            <input type="text" id="adminUsernameInput" autocomplete="username" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
-            <label for="adminPinInput" class="block text-xs font-bold text-slate-700 mb-1">एडमिन Password</label>
-            <input type="password" id="adminPinInput" maxlength="48" autocomplete="current-password" placeholder="Password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm font-bold focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <label for="adminPinInput" class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+            <input type="password" id="adminPinInput" autocomplete="current-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <p id="adminPinError" class="hidden text-xs font-semibold text-red-600">गलत Username या Password!</p>
-          <button type="submit" id="adminUnlockSubmitBtn" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 transition">
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
             अनलॉक करें
           </button>
         </form>
       </div>
 
-      <!-- Unlocked Admin Workspace -->
       <div id="adminWorkspace" class="hidden p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div id="adminSyncStatus" class="text-xs font-semibold text-slate-700">Supabase सिंक स्थिति: जाँच जारी...</div>
+          <div id="adminSyncStatus" class="text-xs font-semibold text-slate-700">Supabase स्थिति: तैयार</div>
           <div class="flex items-center gap-2">
             <button type="button" id="forceSyncNowBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
               अभी सिंक करें
@@ -505,38 +401,45 @@
     const DEFAULT_WORKERS = [
       {
         id: "w_ramesh_1",
-        name: "रमेश वर्मा",
+        name: "रमेश",
         phone: "9826100001",
         category: "Plumber (प्लंबर)",
         experience: 8,
-        city: "रायपुर (Raipur)",
+        city: "Raipur",
         area: "शंकर नगर",
         rate: "₹250 विजिट",
-        skills: "नल फिटिंग, गीज़र, पाइप लीकेज",
-        bio: "समय पर काम और भरोसेमंद प्लंबिंग सेवा।",
+        skills: "नल फिटिंग, गीज़र, पाइप लीकेज, टंकी मोटर",
+        bio: "8 साल का अनुभव, समय पर पहुँचकर साफ-सफाई से प्लंबिंग का काम।",
         featured: true,
-        rating: 4.8,
-        reviews: [],
-        dealsCount: 12,
+        rating: 5,
+        reviews: [
+          { name: "अमित", stars: 5, comment: "बढ़िया काम किया।", at: Date.now() - 172800000 },
+          { name: "विकास", stars: 5, comment: "समय पर आए।", at: Date.now() - 86400000 }
+        ],
+        callsCount: 0,
+        dealsCount: 0,
         planName: "Starter ₹1",
         createdAt: Date.now() - 86400000 * 5
       },
       {
         id: "w_suresh_2",
-        name: "सुरेश साहू",
+        name: "सुरेश",
         phone: "9826100002",
         category: "Electrician (इलेक्ट्रीशियन)",
         experience: 10,
-        city: "रायपुर (Raipur)",
-        area: "चौबे कॉलोनी",
-        rate: "₹300 विजिट",
-        skills: "हाउस वायरिंग, इन्वर्टर, MCB, फैन",
-        bio: "सुरक्षित और साफ-सुथरा इलेक्ट्रिकल काम।",
+        city: "Bhilai",
+        area: "सेक्टर 6",
+        rate: "₹200 विजिट",
+        skills: "MCB, इन्वर्टर, पंखा, हाउस वायरिंग",
+        bio: "घरेलू व कमर्शियल इलेक्ट्रिकल फॉल्ट का सुरक्षित समाधान।",
         featured: true,
-        rating: 4.9,
-        reviews: [],
-        dealsCount: 15,
-        planName: "Growth",
+        rating: 5,
+        reviews: [
+          { name: "पूजा", stars: 5, comment: "सही रेट और बढ़िया काम।", at: Date.now() - 86400000 }
+        ],
+        callsCount: 0,
+        dealsCount: 0,
+        planName: "Growth ₹49",
         createdAt: Date.now() - 86400000 * 4
       },
       {
@@ -545,17 +448,41 @@
         phone: "9826100003",
         category: "Carpenter (कारपेंटर)",
         experience: 7,
-        city: "रायपुर (Raipur)",
-        area: "समता कॉलोनी",
-        rate: "₹650/दिन",
-        skills: "दरवाज़ा, अलमारी, फर्नीचर रिपेयर",
-        bio: "मजबूत और बारीक लकड़ी का काम।",
+        city: "Bilaspur",
+        area: "व्यापार विहार",
+        rate: "₹650 / दिन",
+        skills: "दरवाज़ा, अलमारी, बेड, मॉड्यूलर रिपेयर",
+        bio: "लकड़ी का नया काम और पुराने फर्नीचर की मजबूत मरम्मत।",
         featured: false,
-        rating: 4.6,
-        reviews: [],
-        dealsCount: 9,
+        rating: 5,
+        reviews: [
+          { name: "दीपक", stars: 5, comment: "मजबूत काम किया।", at: Date.now() - 86400000 }
+        ],
+        callsCount: 0,
+        dealsCount: 0,
         planName: "Starter ₹1",
         createdAt: Date.now() - 86400000 * 3
+      },
+      {
+        id: "w_deepak_4",
+        name: "दीपक",
+        phone: "9826100004",
+        category: "Painter (पेंटर)",
+        experience: 6,
+        city: "Jagdalpur",
+        area: "धरमपुरा",
+        rate: "₹12 / वर्गफुट",
+        skills: "वॉल पुट्टी, इंटीरियर पेंट, डिस्टेम्पर, वॉटरप्रूफिंग",
+        bio: "घर की दीवारों की फिनिशिंग और पेंटिंग का भरोसेमंद काम।",
+        featured: false,
+        rating: 4,
+        reviews: [
+          { name: "रोहित", stars: 4, comment: "अच्छा काम हुआ।", at: Date.now() - 86400000 }
+        ],
+        callsCount: 0,
+        dealsCount: 0,
+        planName: "Starter ₹1",
+        createdAt: Date.now() - 86400000 * 2
       }
     ];
 
@@ -574,7 +501,6 @@
     let activeContactWorkerId = null;
     let activeReviewWorkerId = null;
     let selectedReviewStars = 5;
-    let activeSubWorkerId = null;
     let adminUnlocked = false;
 
     const $ = (id) => document.getElementById(id);
@@ -586,7 +512,15 @@
       text.textContent = msg;
       banner.classList.remove("hidden");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => banner.classList.add("hidden"), 3500);
+      showToast._t = setTimeout(() => banner.classList.add("hidden"), 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
     }
 
     function isSupabaseReady() {
@@ -599,7 +533,6 @@
       );
     }
 
-    // Use `apikey` for publishable keys; add `Bearer` only if key is a JWT (`eyJ...`)
     function buildSupabaseHeaders(includePrefer = false) {
       const key = String(SUPABASE_CONFIG.anonKey || "").trim();
       const headers = {
@@ -657,6 +590,11 @@
       };
     }
 
+    function updateSyncStatus(msg) {
+      const el = $("adminSyncStatus");
+      if (el) el.textContent = `Supabase स्थिति: ${msg}`;
+    }
+
     async function pushToSupabase() {
       if (!isSupabaseReady() || supabaseAuthBlocked) return false;
       const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/+$/, "");
@@ -675,14 +613,14 @@
 
         if (patchResp.status === 401 || patchResp.status === 403) {
           supabaseAuthBlocked = true;
-          updateSyncStatus(`त्रुटि HTTP ${patchResp.status} (Unauthorized/Forbidden) — API Key या RLS जांचें`);
+          updateSyncStatus(`त्रुटि HTTP ${patchResp.status}`);
           return false;
         }
 
         if (patchResp.ok) {
           const updated = await patchResp.json().catch(() => []);
           if (Array.isArray(updated) && updated.length > 0) {
-            updateSyncStatus("Supabase से सिंक हो गया ✓");
+            updateSyncStatus("सिंक हो गया ✓");
             return true;
           }
         }
@@ -700,19 +638,19 @@
 
         if (postResp.status === 401 || postResp.status === 403) {
           supabaseAuthBlocked = true;
-          updateSyncStatus(`त्रुटि HTTP ${postResp.status} (Unauthorized/Forbidden) — API Key या RLS जांचें`);
+          updateSyncStatus(`त्रुटि HTTP ${postResp.status}`);
           return false;
         }
 
         if (postResp.ok) {
-          updateSyncStatus("Supabase से सिंक हो गया ✓");
+          updateSyncStatus("सिंक हो गया ✓");
           return true;
         }
 
-        updateSyncStatus(`Supabase पुश विफल (HTTP ${postResp.status})`);
+        updateSyncStatus(`पुश विफल (HTTP ${postResp.status})`);
         return false;
       } catch (_) {
-        updateSyncStatus("नेटवर्क त्रुटि — सिंक नहीं हो सका");
+        updateSyncStatus("नेटवर्क त्रुटि");
         return false;
       }
     }
@@ -735,18 +673,18 @@
 
         if (resp.status === 401 || resp.status === 403) {
           supabaseAuthBlocked = true;
-          updateSyncStatus(`त्रुटि HTTP ${resp.status} (Unauthorized/Forbidden) — API Key या RLS जांचें`);
+          updateSyncStatus(`त्रुटि HTTP ${resp.status}`);
           return false;
         }
 
         if (!resp.ok) {
-          updateSyncStatus(`Supabase पुल विफल (HTTP ${resp.status})`);
+          updateSyncStatus(`पुल विफल (HTTP ${resp.status})`);
           return false;
         }
 
         const rows = await resp.json();
         if (!Array.isArray(rows) || !rows.length || !rows[0]?.payload) {
-          updateSyncStatus("Supabase तैयार है (कोई रिमोट डेटा नहीं मिला)");
+          updateSyncStatus("Supabase तैयार");
           return false;
         }
 
@@ -779,13 +717,13 @@
           renderCities();
           renderWorkers();
           if (adminUnlocked) renderAdminWorkers();
-          updateSyncStatus("रिमोट डेटा सिंक हो गया ✓");
+          updateSyncStatus("सिंक हो गया ✓");
           return true;
         } finally {
           isApplyingCloudState = false;
         }
       } catch (_) {
-        updateSyncStatus("Supabase कनेक्शन नहीं हो सका");
+        updateSyncStatus("कनेक्शन नहीं हो सका");
         return false;
       }
     }
@@ -800,11 +738,6 @@
       syncTimer = setTimeout(() => {
         pushToSupabase();
       }, 250);
-    }
-
-    function updateSyncStatus(msg) {
-      const el = $("adminSyncStatus");
-      if (el) el.textContent = `Supabase स्थिति: ${msg}`;
     }
 
     function getFilteredWorkers() {
@@ -863,31 +796,21 @@
       });
     }
 
-    function escapeHtml(str) {
-      return String(str || "")
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
     function renderWorkers() {
       const grid = $("workersGrid");
       const emptyBox = $("emptyStateBox");
       const countText = $("workersCountText");
       const impactText = $("directoryImpactSummary");
-      const heroImpactText = $("heroImpactText");
       if (!grid) return;
 
       const filtered = getFilteredWorkers();
+      const totalCalls = workers.reduce((s, w) => s + (Number(w.callsCount) || 0), 0);
       const totalDeals =
-        workers.reduce((sum, w) => sum + (Number(w.dealsCount) || 0), 0) +
+        workers.reduce((s, w) => s + (Number(w.dealsCount) || 0), 0) +
         (Number(impactStats.extraCustomersServed) || 0);
-      const hiredCount = workers.length + (Number(impactStats.extraWorkersHired) || 0);
 
       if (countText) countText.textContent = `कुल ${filtered.length} कारीगर उपलब्ध`;
-      if (impactText) impactText.textContent = `${hiredCount} कारीगर जुड़े • ${totalDeals} काम पूरे`;
-      if (heroImpactText) heroImpactText.textContent = `${hiredCount} कारीगरों को काम मिला • ${totalDeals} ग्राहकों ने काम करवाया`;
+      if (impactText) impactText.textContent = `Call: ${totalCalls} • डील: ${totalDeals}`;
 
       if (!filtered.length) {
         grid.innerHTML = "";
@@ -898,34 +821,78 @@
       emptyBox?.classList.add("hidden");
       grid.innerHTML = filtered
         .map((w) => {
-          const ratingVal = Number(w.rating || 0).toFixed(1);
+          const ratingVal = Number(w.rating || 0);
+          const ratingShort = Number.isInteger(ratingVal) ? String(ratingVal) : ratingVal.toFixed(1);
           const reviewCount = Array.isArray(w.reviews) ? w.reviews.length : 0;
+          const calls = Number(w.callsCount) || 0;
+          const deals = Number(w.dealsCount) || 0;
+          const cleanPhone = String(w.phone || "").replace(/\D/g, "");
+          const waNumber = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+
           return `
             <article class="bg-white rounded-2xl border border-amber-200/80 p-5 shadow-2xs flex flex-col justify-between gap-4">
               <div class="space-y-2.5">
-                <div class="flex items-start justify-between gap-2">
-                  <div>
-                    <h3 class="text-base font-extrabold text-slate-900">${escapeHtml(w.name)}</h3>
-                    <p class="text-xs font-semibold text-orange-700">${escapeHtml(w.category)}</p>
-                  </div>
-                  ${w.featured ? `<span class="text-[11px] font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-800">★ Featured</span>` : ""}
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  ${
+                    w.featured
+                      ? `<span class="font-bold text-amber-700">★ Featured</span>`
+                      : `<span></span>`
+                  }
+                  <span class="font-semibold text-slate-600">${escapeHtml(w.planName || "Starter ₹1")}</span>
                 </div>
-                <p class="text-xs text-slate-600">📍 ${escapeHtml(w.city)}${w.area ? ` • ${escapeHtml(w.area)}` : ""} • 💼 ${Number(w.experience || 0)} साल अनुभव</p>
-                <p class="text-xs font-bold text-emerald-700">💰 ${escapeHtml(w.rate || "बातचीत से")}</p>
-                ${w.skills ? `<p class="text-xs text-slate-500">🛠 ${escapeHtml(w.skills)}</p>` : ""}
-                ${w.bio ? `<p class="text-xs text-slate-600 line-clamp-2">${escapeHtml(w.bio)}</p>` : ""}
+
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(w.name)}</h3>
+                  <p class="text-xs font-semibold text-orange-700">${escapeHtml(w.category)}</p>
+                </div>
+
+                <p class="text-xs text-slate-600">
+                  📍 ${escapeHtml(w.area ? `${w.area}, ` : "")}${escapeHtml(w.city)} • 💼 ${Number(w.experience || 0)} साल अनुभव • ★ ${ratingShort} (${reviewCount} रिव्यू)
+                </p>
+
+                <div class="inline-block bg-amber-50 border border-amber-200/80 text-slate-900 font-bold text-xs px-3 py-1.5 rounded-lg">
+                  रेट: ${escapeHtml(w.rate || "बातचीत से")}
+                </div>
+
+                ${w.skills ? `<p class="text-xs text-slate-600"><strong class="text-slate-800">काम:</strong> ${escapeHtml(w.skills)}</p>` : ""}
+                ${w.bio ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(w.bio)}</p>` : ""}
               </div>
 
-              <div class="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2">
-                <button type="button" data-review-id="${escapeHtml(w.id)}" class="open-review-btn text-xs font-bold text-amber-700 hover:underline">
-                  ★ ${ratingVal} (${reviewCount} रिव्यू)
-                </button>
-                <div class="flex items-center gap-2">
-                  <button type="button" data-sub-id="${escapeHtml(w.id)}" class="open-sub-btn px-2.5 py-1.5 rounded-xl border border-amber-300 text-amber-800 text-xs font-semibold hover:bg-amber-50">
-                    प्लान
+              <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <button type="button" data-review-id="${escapeHtml(w.id)}" class="open-review-btn font-bold text-orange-700 hover:underline">
+                    ★ रिव्यू दें (${ratingShort} • ${reviewCount})
                   </button>
-                  <button type="button" data-contact-id="${escapeHtml(w.id)}" class="open-contact-btn px-3.5 py-1.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
-                    संपर्क / डील
+                  <span class="text-slate-500">काम काउंट: 0 (Call: ${calls} • डील: ${deals})</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <a
+                    href="tel:${escapeHtml(cleanPhone)}"
+                    data-call-id="${escapeHtml(w.id)}"
+                    class="call-action-btn inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition"
+                  >
+                    <span>📞</span>
+                    <span>Call करें</span>
+                  </a>
+
+                  <a
+                    href="https://wa.me/${escapeHtml(waNumber)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-call-id="${escapeHtml(w.id)}"
+                    class="call-action-btn inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition"
+                  >
+                    <span>💬</span>
+                    <span>WhatsApp</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    data-contact-id="${escapeHtml(w.id)}"
+                    class="open-contact-btn inline-flex items-center justify-center py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition"
+                  >
+                    डील
                   </button>
                 </div>
               </div>
@@ -934,29 +901,31 @@
         })
         .join("");
 
+      grid.querySelectorAll(".call-action-btn").forEach((el) => {
+        el.addEventListener("click", () => {
+          const w = workers.find((item) => item.id === el.dataset.callId);
+          if (!w) return;
+          w.callsCount = (Number(w.callsCount) || 0) + 1;
+          scheduleSync(Date.now());
+        });
+      });
+
       grid.querySelectorAll(".open-contact-btn").forEach((btn) => {
         btn.addEventListener("click", () => openContactModal(btn.dataset.contactId));
       });
+
       grid.querySelectorAll(".open-review-btn").forEach((btn) => {
         btn.addEventListener("click", () => openReviewModal(btn.dataset.reviewId));
-      });
-      grid.querySelectorAll(".open-sub-btn").forEach((btn) => {
-        btn.addEventListener("click", () => openSubModal(btn.dataset.subId));
       });
     }
 
     function populatePlanSelects() {
       const regSel = $("regPlanSelect");
-      const subSel = $("subPlanChoice");
       const opts = ownerPlans
         .filter((p) => p.showOnRegistration !== false)
-        .map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)} (${escapeHtml(p.priceLabel || "")})</option>`)
+        .map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`)
         .join("");
       if (regSel) regSel.innerHTML = opts;
-      if (subSel) subSel.innerHTML = opts;
-      if ($("activePlansSummary") && ownerPlans[0]) {
-        $("activePlansSummary").textContent = `${ownerPlans[0].name} से शुरू`;
-      }
     }
 
     function openRegisterModal(editWorker = null) {
@@ -996,6 +965,7 @@
         featured: $("regFeatured").checked,
         rating: 5,
         reviews: [],
+        callsCount: 0,
         dealsCount: 0,
         createdAt: Date.now()
       };
@@ -1005,6 +975,7 @@
         if (idx >= 0) {
           record.rating = workers[idx].rating;
           record.reviews = workers[idx].reviews || [];
+          record.callsCount = workers[idx].callsCount || 0;
           record.dealsCount = workers[idx].dealsCount || 0;
           record.createdAt = workers[idx].createdAt || Date.now();
           workers[idx] = record;
@@ -1025,9 +996,9 @@
       $("contactModalBody").innerHTML = `
         <p><strong>नाम:</strong> ${escapeHtml(w.name)}</p>
         <p><strong>काम:</strong> ${escapeHtml(w.category)}</p>
-        <p><strong>शहर:</strong> ${escapeHtml(w.city)}${w.area ? ` (${escapeHtml(w.area)})` : ""}</p>
+        <p><strong>शहर:</strong> ${escapeHtml(w.area ? `${w.area}, ` : "")}${escapeHtml(w.city)}</p>
         <p><strong>रेट:</strong> ${escapeHtml(w.rate)}</p>
-        <p><strong>फ़ोन:</strong> <a href="tel:${escapeHtml(w.phone)}" class="text-orange-600 font-bold underline">${escapeHtml(w.phone)}</a></p>
+        <p><strong>फ़ोन:</strong> ${escapeHtml(w.phone)}</p>
       `;
       $("contactModal").classList.remove("hidden");
     }
@@ -1096,25 +1067,7 @@
       $("reviewForm").reset();
       $("reviewModal").classList.add("hidden");
       scheduleSync(Date.now());
-      showToast("रेटिंग सेव हो गई!");
-    }
-
-    function openSubModal(workerId) {
-      const w = workers.find((item) => item.id === workerId);
-      if (!w) return;
-      activeSubWorkerId = workerId;
-      $("subWorkerSummary").innerHTML = `<strong>${escapeHtml(w.name)}</strong> (${escapeHtml(w.category)})<br/>वर्तमान प्लान: ${escapeHtml(w.planName || "Starter ₹1")}`;
-      $("subscriptionModal").classList.remove("hidden");
-    }
-
-    function handleSubSubmit(e) {
-      e.preventDefault();
-      const w = workers.find((item) => item.id === activeSubWorkerId);
-      if (!w) return;
-      w.planName = $("subPlanChoice").value;
-      $("subscriptionModal").classList.add("hidden");
-      scheduleSync(Date.now());
-      showToast("प्लान अपडेट हो गया!");
+      showToast("रिव्यू सेव हो गया!");
     }
 
     function openAdminModal() {
@@ -1186,10 +1139,6 @@
       $("cancelReviewBtn")?.addEventListener("click", () => $("reviewModal").classList.add("hidden"));
       $("reviewForm")?.addEventListener("submit", handleReviewSubmit);
 
-      $("closeSubModalBtn")?.addEventListener("click", () => $("subscriptionModal").classList.add("hidden"));
-      $("cancelSubBtn")?.addEventListener("click", () => $("subscriptionModal").classList.add("hidden"));
-      $("subscriptionForm")?.addEventListener("submit", handleSubSubmit);
-
       $("openAdminBtn")?.addEventListener("click", openAdminModal);
       $("footerAdminBtn")?.addEventListener("click", openAdminModal);
       $("closeAdminModalBtn")?.addEventListener("click", () => $("adminModal").classList.add("hidden"));
@@ -1235,14 +1184,13 @@
 
       $("forceSyncNowBtn")?.addEventListener("click", async () => {
         supabaseAuthBlocked = false;
+        writeLocalState(Date.now());
         await pushToSupabase();
         await pullFromSupabase(true);
+        showToast("Supabase से सिंक पूरा हुआ!");
       });
 
       $("citySearchInput")?.addEventListener("input", renderWorkers);
-      $("toggleCityDropdownBtn")?.addEventListener("click", () => {
-        $("cityDropdownMenu")?.classList.toggle("hidden");
-      });
       $("querySearchInput")?.addEventListener("input", renderWorkers);
       $("minRatingSelect")?.addEventListener("change", renderWorkers);
       $("sortBySelect")?.addEventListener("change", renderWorkers);
