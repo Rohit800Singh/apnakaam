@@ -135,7 +135,7 @@
               type="text"
               id="workSearchInput"
               autocomplete="off"
-              placeholder="सभी काम (Plumber, Electrician, Carpenter, Painter)..."
+              placeholder="सभी काम चुनें या लिखें..."
               class="w-full pl-9 pr-14 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition"
             />
             <button type="button" id="clearWorkBtn" title="काम रीसेट करें" class="hidden absolute right-8 text-xs text-slate-400 hover:text-slate-700 px-1">✕</button>
@@ -171,15 +171,9 @@
         </div>
       </div>
 
-      <!-- Quick Work Chips -->
+      <!-- Dynamic Quick Work Chips -->
       <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-        <div id="quickWorkChips" class="flex flex-wrap items-center gap-1.5 text-xs">
-          <button type="button" data-work="" class="work-chip-btn px-3 py-1 rounded-full bg-orange-600 text-white font-semibold">सभी काम</button>
-          <button type="button" data-work="Plumber (प्लंबर)" class="work-chip-btn px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100">Plumber</button>
-          <button type="button" data-work="Electrician (इलेक्ट्रीशियन)" class="work-chip-btn px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100">Electrician</button>
-          <button type="button" data-work="Carpenter (कारपेंटर)" class="work-chip-btn px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100">Carpenter</button>
-          <button type="button" data-work="Painter (पेंटर)" class="work-chip-btn px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100">Painter</button>
-        </div>
+        <div id="quickWorkChips" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
 
         <button type="button" id="boostOnlyToggleBtn" class="px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition">
           🚀 सिर्फ Boosted / Featured
@@ -260,13 +254,7 @@
           <div>
             <label for="regCategory" class="block text-xs font-bold text-slate-700 mb-1">मुख्य काम / श्रेणी *</label>
             <input type="text" id="regCategory" list="workCategoryDatalist" required placeholder="जैसे: Plumber (प्लंबर)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
-            <datalist id="workCategoryDatalist">
-              <option value="Plumber (प्लंबर)"></option>
-              <option value="Electrician (इलेक्ट्रीशियन)"></option>
-              <option value="Carpenter (कारपेंटर)"></option>
-              <option value="Painter (पेंटर)"></option>
-              <option value="Mason (राजमिस्त्री)"></option>
-            </datalist>
+            <datalist id="workCategoryDatalist"></datalist>
           </div>
           <div>
             <label for="regExperience" class="block text-xs font-bold text-slate-700 mb-1">अनुभव (साल में) *</label>
@@ -426,7 +414,7 @@
     </div>
   </div>
 
-  <!-- MODAL 5: ADMIN PANEL (STRICT PASSWORD GATE + MONETIZATION MODEL INSIDE) -->
+  <!-- MODAL 5: ADMIN PANEL -->
   <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-6xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
@@ -434,13 +422,13 @@
           <span class="text-xl">🛡️</span>
           <div>
             <h3 class="text-base sm:text-lg font-bold">ApnaKaam सुरक्षित एडमिन पैनल</h3>
-            <p class="text-[11px] text-slate-300">बंद करने पर हर बार पासवर्ड ज़रूरी • कमाई मॉडल, कारीगर, फ़ीस, प्लान और डेटा</p>
+            <p class="text-[11px] text-slate-300">बंद करने पर हर बार पासवर्ड ज़रूरी • काम विकल्प, कमाई मॉडल, कारीगर, फ़ीस और डेटा</p>
           </div>
         </div>
         <button type="button" id="closeAdminModalBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center">✕</button>
       </div>
 
-      <!-- Lock Screen (No autofill, no auto-save) -->
+      <!-- Lock Screen -->
       <div id="adminLockScreen" class="p-6 sm:p-10 max-w-md mx-auto text-center space-y-4">
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
           <span>🔒</span>
@@ -508,6 +496,30 @@
               🔒 लॉक करें
             </button>
           </div>
+        </div>
+
+        <!-- NEW: Work Categories Manager (Add / Rename / Delete) -->
+        <div class="p-4 rounded-xl bg-orange-50/60 border border-orange-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">🛠️ काम के विकल्प जोड़ें / बदलें / हटाएं</h4>
+              <p class="text-[11px] text-slate-600">यहाँ जो काम जोड़ेंगे या बदलेंगे, वह "काम चुनें" ड्रॉपडाउन, चिप्स और रजिस्ट्रेशन में तुरंत दिखेगा</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs">
+            <input
+              type="text"
+              id="newWorkOptionInput"
+              placeholder="नया काम लिखें (जैसे: Mason (राजमिस्त्री) या AC Repair)"
+              class="flex-1 min-w-52 px-3 py-2 rounded-lg border border-slate-300 bg-white"
+            />
+            <button type="button" id="addWorkOptionBtn" class="px-4 py-2 rounded-lg bg-orange-600 text-white font-semibold hover:bg-orange-700">
+              + काम जोड़ें
+            </button>
+          </div>
+
+          <div id="adminWorkOptionsList" class="flex flex-wrap gap-2 text-xs"></div>
         </div>
 
         <!-- Paisa Kamai / Monetization Model inside Admin -->
@@ -627,6 +639,7 @@
 
     const STORAGE_KEYS = {
       WORKERS: "apnakaam_workers_v1",
+      WORKS: "apnakaam_work_options_v1",
       PLANS: "apnakaam_plans_v1",
       FEE_CONFIG: "apnakaam_fee_config_v1",
       IMPACT: "apnakaam_impact_v1",
@@ -634,6 +647,13 @@
       UPDATED_AT: "apnakaam_updated_at_v1",
       ADMIN_CREDS: "apnakaam_admin_creds_v2"
     };
+
+    const DEFAULT_WORK_OPTIONS = [
+      "Plumber (प्लंबर)",
+      "Electrician (इलेक्ट्रीशियन)",
+      "Carpenter (कारपेंटर)",
+      "Painter (पेंटर)"
+    ];
 
     const DEFAULT_WORKERS = [
       {
@@ -743,6 +763,7 @@
     };
 
     let workers = [];
+    let workOptions = [...DEFAULT_WORK_OPTIONS];
     let ownerPlans = [...DEFAULT_PLANS];
     let feeConfig = { ...DEFAULT_FEE_CONFIG };
     let impactStats = { extraWorkersHired: 0, extraCustomersServed: 0 };
@@ -839,6 +860,16 @@
       return headers;
     }
 
+    function getMergedWorkOptions() {
+      const merged = [...workOptions];
+      workers.forEach((w) => {
+        if (w.category && !merged.some((item) => item.toLowerCase() === w.category.toLowerCase())) {
+          merged.push(w.category);
+        }
+      });
+      return merged;
+    }
+
     function readLocalState() {
       try {
         const rawW = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORKERS) || "null");
@@ -846,6 +877,10 @@
       } catch (_) {
         workers = [...DEFAULT_WORKERS];
       }
+      try {
+        const rawWorkOpts = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORKS) || "null");
+        if (Array.isArray(rawWorkOpts) && rawWorkOpts.length) workOptions = rawWorkOpts;
+      } catch (_) {}
       try {
         const rawP = JSON.parse(localStorage.getItem(STORAGE_KEYS.PLANS) || "null");
         if (Array.isArray(rawP) && rawP.length) ownerPlans = rawP;
@@ -897,6 +932,7 @@
       lastSyncedUpdatedAt = Math.max(Number(updatedAtTs) || 0, Date.now());
       try {
         localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
+        localStorage.setItem(STORAGE_KEYS.WORKS, JSON.stringify(workOptions));
         localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(ownerPlans));
         localStorage.setItem(STORAGE_KEYS.FEE_CONFIG, JSON.stringify(feeConfig));
         localStorage.setItem(STORAGE_KEYS.IMPACT, JSON.stringify(impactStats));
@@ -909,6 +945,7 @@
       return {
         updatedAt: lastSyncedUpdatedAt || Date.now(),
         workers,
+        workOptions,
         ownerPlans,
         feeConfig,
         impactStats,
@@ -1029,6 +1066,9 @@
         isApplyingCloudState = true;
         try {
           workers = remoteData.workers;
+          if (Array.isArray(remoteData.workOptions) && remoteData.workOptions.length) {
+            workOptions = remoteData.workOptions;
+          }
           if (Array.isArray(remoteData.ownerPlans) && remoteData.ownerPlans.length) {
             ownerPlans = remoteData.ownerPlans;
           }
@@ -1053,6 +1093,8 @@
           writeLocalState(remoteTs || Date.now());
           syncFeeUI();
           populatePlanSelects();
+          populateWorkDatalist();
+          renderQuickWorkChips();
           renderCityDropdown();
           renderWorkDropdown();
           renderWorkers();
@@ -1073,6 +1115,8 @@
       writeLocalState(ts);
       syncFeeUI();
       populatePlanSelects();
+      populateWorkDatalist();
+      renderQuickWorkChips();
       renderCityDropdown();
       renderWorkDropdown();
       renderWorkers();
@@ -1115,6 +1159,50 @@
       if ($("simMonthlyRevenueText")) {
         $("simMonthlyRevenueText").textContent = `अनुमानित मासिक कमाई: ₹${total.toLocaleString("en-IN")}`;
       }
+    }
+
+    function populateWorkDatalist() {
+      const dl = $("workCategoryDatalist");
+      if (!dl) return;
+      dl.innerHTML = getMergedWorkOptions()
+        .map((opt) => `<option value="${escapeHtml(opt)}"></option>`)
+        .join("");
+    }
+
+    function renderQuickWorkChips() {
+      const box = $("quickWorkChips");
+      if (!box) return;
+      const activeWork = ($("workSearchInput")?.value || "").trim().toLowerCase();
+      const chips = ["", ...getMergedWorkOptions()];
+
+      box.innerHTML = chips
+        .map((item) => {
+          const shortLabel = item ? item.split("(")[0].trim() : "सभी काम";
+          const selected = (!item && !activeWork) || (item && activeWork === item.toLowerCase());
+          return `
+            <button
+              type="button"
+              data-work="${escapeHtml(item)}"
+              class="work-chip-btn px-3 py-1 rounded-full ${
+                selected
+                  ? "bg-orange-600 text-white font-semibold"
+                  : "bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100"
+              }"
+            >
+              ${escapeHtml(shortLabel)}
+            </button>
+          `;
+        })
+        .join("");
+
+      box.querySelectorAll(".work-chip-btn").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const val = chip.dataset.work || "";
+          $("workSearchInput").value = val;
+          $("clearWorkBtn")?.classList.toggle("hidden", !val);
+          renderWorkers();
+        });
+      });
     }
 
     function getFilteredWorkers() {
@@ -1181,7 +1269,7 @@
       const menu = $("workDropdownMenu");
       if (!menu) return;
       const typed = ($("workSearchInput")?.value || "").trim().toLowerCase();
-      const works = [...new Set(workers.map((w) => w.category).filter(Boolean))];
+      const works = getMergedWorkOptions();
       const matches = works.filter((k) => !typed || k.toLowerCase().includes(typed));
 
       const allBtn = `<button type="button" data-work-val="" class="work-pick-btn w-full text-left px-3.5 py-2 text-xs sm:text-sm hover:bg-amber-50 text-orange-700 font-semibold border-b border-slate-100">सभी काम</button>`;
@@ -1221,14 +1309,7 @@
           : "सभी उपलब्ध कारीगर दिखाए जा रहे हैं";
       }
 
-      const activeWork = workVal.toLowerCase();
-      document.querySelectorAll(".work-chip-btn").forEach((chip) => {
-        const wCat = (chip.dataset.work || "").toLowerCase();
-        const selected = (!wCat && !activeWork) || (wCat && activeWork === wCat);
-        chip.className = selected
-          ? "work-chip-btn px-3 py-1 rounded-full bg-orange-600 text-white font-semibold"
-          : "work-chip-btn px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100";
-      });
+      renderQuickWorkChips();
 
       if ($("boostOnlyToggleBtn")) {
         $("boostOnlyToggleBtn").className = boostOnlyFilter
@@ -1383,6 +1464,7 @@
     }
 
     function openRegisterModal(editWorker = null) {
+      populateWorkDatalist();
       $("registerWorkerForm").reset();
       $("editWorkerId").value = editWorker ? editWorker.id : "";
       $("registerModalTitle").textContent = editWorker ? "कारीगर विवरण अपडेट करें" : "कारीगर रजिस्टर करें";
@@ -1405,12 +1487,17 @@
 
     function handleRegisterSubmit(e) {
       e.preventDefault();
+      const categoryVal = $("regCategory").value.trim();
+      if (categoryVal && !workOptions.some((x) => x.toLowerCase() === categoryVal.toLowerCase())) {
+        workOptions.push(categoryVal);
+      }
+
       const editId = $("editWorkerId").value.trim();
       const record = {
         id: editId || `w_${Date.now()}`,
         name: $("regName").value.trim(),
         phone: $("regPhone").value.trim(),
-        category: $("regCategory").value.trim(),
+        category: categoryVal,
         experience: parseFloat($("regExperience").value) || 0,
         city: $("regCity").value.trim(),
         area: $("regArea").value.trim(),
@@ -1550,7 +1637,6 @@
     }
 
     function openAdminModal() {
-      // Always start locked on every open unless already in unlocked session
       clearAdminInputs();
       $("adminModal").classList.remove("hidden");
       const saved = localStorage.getItem(STORAGE_KEYS.ADMIN_CREDS);
@@ -1575,8 +1661,65 @@
     function renderAdminPanel() {
       syncFeeUI();
       updateRevenueSimulator();
+      renderAdminWorkOptions();
       renderAdminPlans();
       renderAdminWorkers();
+    }
+
+    function renderAdminWorkOptions() {
+      const box = $("adminWorkOptionsList");
+      if (!box) return;
+      const items = getMergedWorkOptions();
+      box.innerHTML = items
+        .map(
+          (wName, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-orange-200 font-semibold text-slate-800">
+            <span>${escapeHtml(wName)}</span>
+            <button type="button" data-rename-idx="${idx}" title="नाम बदलें" class="rename-work-btn text-blue-600 font-bold hover:text-blue-800">✎</button>
+            <button type="button" data-del-work="${escapeHtml(wName)}" title="हटाएं" class="del-work-btn text-red-600 font-bold hover:text-red-800">✕</button>
+          </span>
+        `
+        )
+        .join("");
+
+      box.querySelectorAll(".rename-work-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.renameIdx);
+          const currentName = items[idx] || "";
+          const updated = prompt("नया काम का नाम लिखें:", currentName);
+          if (!updated || !updated.trim()) return;
+          const cleanNew = updated.trim();
+          if (!workOptions.includes(currentName)) {
+            workOptions.push(currentName);
+          }
+          workOptions = workOptions.map((item) => (item === currentName ? cleanNew : item));
+          workers.forEach((w) => {
+            if (w.category === currentName) w.category = cleanNew;
+          });
+          if ($("workSearchInput")?.value === currentName) {
+            $("workSearchInput").value = cleanNew;
+          }
+          scheduleSync(Date.now());
+          showToast("काम का नाम अपडेट हो गया!");
+        });
+      });
+
+      box.querySelectorAll(".del-work-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.delWork;
+          if (workOptions.length <= 1) {
+            showToast("कम से कम 1 काम का विकल्प रहना ज़रूरी है");
+            return;
+          }
+          workOptions = workOptions.filter((item) => item !== target);
+          if ($("workSearchInput")?.value === target) {
+            $("workSearchInput").value = "";
+            $("clearWorkBtn")?.classList.add("hidden");
+          }
+          scheduleSync(Date.now());
+          showToast("काम विकल्प हटा दिया गया");
+        });
+      });
     }
 
     function renderAdminPlans() {
@@ -1702,6 +1845,7 @@
       const data = {
         exportedAt: new Date().toISOString(),
         feeConfig,
+        workOptions,
         ownerPlans,
         impactStats,
         workers
@@ -1732,7 +1876,6 @@
       $("cancelReviewBtn")?.addEventListener("click", () => $("reviewModal").classList.add("hidden"));
       $("reviewForm")?.addEventListener("submit", handleReviewSubmit);
 
-      // Admin open / close / lock / backdrop close
       $("openAdminBtn")?.addEventListener("click", openAdminModal);
       $("footerAdminBtn")?.addEventListener("click", openAdminModal);
       $("closeAdminModalBtn")?.addEventListener("click", lockAndCloseAdminModal);
@@ -1751,6 +1894,19 @@
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape" && !$("adminModal")?.classList.contains("hidden")) {
           lockAndCloseAdminModal();
+        }
+      });
+
+      $("addWorkOptionBtn")?.addEventListener("click", () => {
+        const val = ($("newWorkOptionInput")?.value || "").trim();
+        if (!val) return;
+        if (!workOptions.some((x) => x.toLowerCase() === val.toLowerCase())) {
+          workOptions.push(val);
+          $("newWorkOptionInput").value = "";
+          scheduleSync(Date.now());
+          showToast("नया काम विकल्प जुड़ गया!");
+        } else {
+          showToast("यह काम पहले से मौजूद है");
         }
       });
 
@@ -1778,8 +1934,9 @@
 
       $("resetDefaultWorkersBtn")?.addEventListener("click", () => {
         workers = DEFAULT_WORKERS.map((w) => ({ ...w, reviews: [...(w.reviews || [])] }));
+        workOptions = [...DEFAULT_WORK_OPTIONS];
         scheduleSync(Date.now());
-        showToast("डिफ़ॉल्ट कारीगर रीसेट हो गए!");
+        showToast("डिफ़ॉल्ट कारीगर और काम रीसेट हो गए!");
       });
 
       $("addPlanBtn")?.addEventListener("click", () => {
@@ -1924,15 +2081,6 @@
         }
       });
 
-      document.querySelectorAll(".work-chip-btn").forEach((chip) => {
-        chip.addEventListener("click", () => {
-          const val = chip.dataset.work || "";
-          $("workSearchInput").value = val;
-          $("clearWorkBtn")?.classList.toggle("hidden", !val);
-          renderWorkers();
-        });
-      });
-
       $("boostOnlyToggleBtn")?.addEventListener("click", () => {
         boostOnlyFilter = !boostOnlyFilter;
         renderWorkers();
@@ -1961,6 +2109,8 @@
       recordVisitCounter();
       syncFeeUI();
       populatePlanSelects();
+      populateWorkDatalist();
+      renderQuickWorkChips();
       renderCityDropdown();
       renderWorkDropdown();
       renderWorkers();
