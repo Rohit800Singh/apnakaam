@@ -414,7 +414,7 @@
     </div>
   </div>
 
-  <!-- MODAL 5: ADMIN PANEL -->
+  <!-- MODAL 5: ADMIN PANEL (STRICT SINGLE ADMIN ID) -->
   <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-6xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
@@ -422,7 +422,7 @@
           <span class="text-xl">🛡️</span>
           <div>
             <h3 class="text-base sm:text-lg font-bold">ApnaKaam सुरक्षित एडमिन पैनल</h3>
-            <p class="text-[11px] text-slate-300">बंद करने पर हर बार पासवर्ड ज़रूरी • काम विकल्प, कमाई मॉडल, कारीगर, फ़ीस और डेटा</p>
+            <p class="text-[11px] text-slate-300">सिर्फ 1 Admin ID मान्य • बंद करने पर हर बार पासवर्ड ज़रूरी</p>
           </div>
         </div>
         <button type="button" id="closeAdminModalBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center">✕</button>
@@ -432,13 +432,16 @@
       <div id="adminLockScreen" class="p-6 sm:p-10 max-w-md mx-auto text-center space-y-4">
         <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
           <span>🔒</span>
-          <span>सुरक्षित एडमिन लॉगिन</span>
+          <span>एकल एडमिन लॉगिन (Single Admin ID)</span>
         </div>
 
+        <!-- One-Time Setup Form (Only before the single Admin ID is created) -->
         <form id="adminSetupForm" autocomplete="off" class="hidden space-y-3 text-left">
-          <p class="text-xs text-slate-500">पहली बार एडमिन क्रेडेंशियल सेट करें (ब्राउज़र में auto-save नहीं होगा):</p>
+          <p class="text-xs text-slate-600 font-medium">
+            पुरानी सभी IDs रीसेट हो चुकी हैं। सिर्फ <strong>एक Admin ID</strong> बनाएं (एक बार बनने के बाद दूसरी ID नहीं बनेगी):
+          </p>
           <div>
-            <label for="setupAdminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">नया Username (3+ अक्षर)</label>
+            <label for="setupAdminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">एकमात्र Admin ID / Username (3+ अक्षर)</label>
             <input type="text" id="setupAdminUsernameInput" autocomplete="off" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
@@ -451,20 +454,22 @@
           </div>
           <p id="adminSetupError" class="hidden text-xs font-semibold text-red-600"></p>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700">
-            सेव करें व लॉगिन करें
+            एकल Admin ID बनाएं व लॉगिन करें
           </button>
         </form>
 
+        <!-- Login Form (Once the single Admin ID exists, no new ID can be created) -->
         <form id="adminPinForm" autocomplete="off" class="space-y-3 text-left">
+          <p class="text-xs text-slate-500">केवल पंजीकृत एकल Admin ID और Password से लॉगिन करें:</p>
           <div>
-            <label for="adminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">Username</label>
+            <label for="adminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">Admin ID / Username</label>
             <input type="text" id="adminUsernameInput" autocomplete="off" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label for="adminPinInput" class="block text-xs font-bold text-slate-700 mb-1">Password</label>
             <input type="password" id="adminPinInput" autocomplete="new-password" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
-          <p id="adminPinError" class="hidden text-xs font-semibold text-red-600">गलत Username या Password!</p>
+          <p id="adminPinError" class="hidden text-xs font-semibold text-red-600">गलत Admin ID या Password!</p>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
             अनलॉक करें
           </button>
@@ -475,7 +480,12 @@
       <div id="adminWorkspace" class="hidden p-5 space-y-5 max-h-[82vh] overflow-y-auto custom-scroll">
         <!-- Top Actions -->
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
-          <div id="adminSyncStatus" class="text-xs font-semibold text-slate-700">Supabase स्थिति: तैयार</div>
+          <div class="flex flex-wrap items-center gap-3">
+            <div id="adminSyncStatus" class="text-xs font-semibold text-slate-700">Supabase स्थिति: तैयार</div>
+            <span id="activeSingleAdminBadge" class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              Admin ID: Locked (1 Only)
+            </span>
+          </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="adminAddWorkerBtn" class="px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700">
               + नया कारीगर जोड़ें
@@ -498,13 +508,11 @@
           </div>
         </div>
 
-        <!-- NEW: Work Categories Manager (Add / Rename / Delete) -->
+        <!-- Work Categories Manager -->
         <div class="p-4 rounded-xl bg-orange-50/60 border border-orange-200 space-y-3">
-          <div class="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h4 class="text-sm font-extrabold text-slate-900">🛠️ काम के विकल्प जोड़ें / बदलें / हटाएं</h4>
-              <p class="text-[11px] text-slate-600">यहाँ जो काम जोड़ेंगे या बदलेंगे, वह "काम चुनें" ड्रॉपडाउन, चिप्स और रजिस्ट्रेशन में तुरंत दिखेगा</p>
-            </div>
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-900">🛠️ काम के विकल्प जोड़ें / बदलें / हटाएं</h4>
+            <p class="text-[11px] text-slate-600">यहाँ जो काम जोड़ेंगे या बदलेंगे, वह "काम चुनें" ड्रॉपडाउन, चिप्स और रजिस्ट्रेशन में तुरंत दिखेगा</p>
           </div>
 
           <div class="flex flex-wrap gap-2 text-xs">
@@ -522,7 +530,7 @@
           <div id="adminWorkOptionsList" class="flex flex-wrap gap-2 text-xs"></div>
         </div>
 
-        <!-- Paisa Kamai / Monetization Model inside Admin -->
+        <!-- Monetization Model inside Admin -->
         <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
           <div class="flex flex-wrap items-center justify-between gap-2">
             <div>
@@ -565,7 +573,7 @@
           </div>
         </div>
 
-        <!-- Fee, Plans & Impact / Password Controls -->
+        <!-- Fee, Plans & Impact Controls -->
         <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <h4 class="text-sm font-extrabold text-slate-900">रजिस्ट्रेशन फ़ीस सेटिंग्स</h4>
@@ -596,7 +604,7 @@
           </div>
 
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-            <h4 class="text-sm font-extrabold text-slate-900">इम्पैक्ट काउंट व सुरक्षा</h4>
+            <h4 class="text-sm font-extrabold text-slate-900">इम्पैक्ट काउंट सेटिंग्स</h4>
             <div class="grid grid-cols-2 gap-2 text-xs">
               <div>
                 <label for="adminExtraWorkersInput" class="block font-bold text-slate-700 mb-1">अतिरिक्त कारीगर</label>
@@ -607,14 +615,9 @@
                 <input type="number" id="adminExtraDealsInput" min="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
               </div>
             </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="saveImpactStatsBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
-                काउंट सेव करें
-              </button>
-              <button type="button" id="changeAdminCredsBtn" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-800 text-xs font-semibold hover:bg-red-200">
-                पासवर्ड रीसेट करें
-              </button>
-            </div>
+            <button type="button" id="saveImpactStatsBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+              काउंट सेव करें
+            </button>
           </div>
         </div>
 
@@ -645,7 +648,8 @@
       IMPACT: "apnakaam_impact_v1",
       VISITS: "apnakaam_visits_v1",
       UPDATED_AT: "apnakaam_updated_at_v1",
-      ADMIN_CREDS: "apnakaam_admin_creds_v2"
+      SINGLE_ADMIN: "apnakaam_single_admin_v1",
+      LEGACY_RESET_DONE: "apnakaam_legacy_admin_reset_v1"
     };
 
     const DEFAULT_WORK_OPTIONS = [
@@ -782,6 +786,26 @@
     let lockoutUntil = 0;
 
     const $ = (id) => document.getElementById(id);
+
+    function resetAllPreviousAdminIdsOnce() {
+      // Remove any legacy/previous admin credential keys so old IDs cannot be used
+      localStorage.removeItem("apnakaam_admin_creds_v2");
+      localStorage.removeItem("apnakaam_admin_creds");
+      if (!localStorage.getItem(STORAGE_KEYS.LEGACY_RESET_DONE)) {
+        localStorage.removeItem(STORAGE_KEYS.SINGLE_ADMIN);
+        localStorage.setItem(STORAGE_KEYS.LEGACY_RESET_DONE, "1");
+      }
+    }
+
+    function getSingleAdminRecord() {
+      try {
+        const rec = JSON.parse(localStorage.getItem(STORAGE_KEYS.SINGLE_ADMIN) || "null");
+        if (rec && rec.lockedOneId === true && rec.uHash && rec.pHash) {
+          return rec;
+        }
+      } catch (_) {}
+      return null;
+    }
 
     function showToast(msg) {
       const banner = $("toastBanner");
@@ -1639,8 +1663,8 @@
     function openAdminModal() {
       clearAdminInputs();
       $("adminModal").classList.remove("hidden");
-      const saved = localStorage.getItem(STORAGE_KEYS.ADMIN_CREDS);
-      if (adminUnlocked && saved) {
+      const singleAdmin = getSingleAdminRecord();
+      if (adminUnlocked && singleAdmin) {
         $("adminLockScreen").classList.add("hidden");
         $("adminWorkspace").classList.remove("hidden");
         renderAdminPanel();
@@ -1648,10 +1672,12 @@
         adminUnlocked = false;
         $("adminWorkspace").classList.add("hidden");
         $("adminLockScreen").classList.remove("hidden");
-        if (!saved) {
+        if (!singleAdmin) {
+          // Only when no single Admin ID exists yet
           $("adminSetupForm").classList.remove("hidden");
           $("adminPinForm").classList.add("hidden");
         } else {
+          // Once the single Admin ID is created, setup form never opens again
           $("adminSetupForm").classList.add("hidden");
           $("adminPinForm").classList.remove("hidden");
         }
@@ -1924,14 +1950,6 @@
         showToast("इम्पैक्ट काउंट सेव हो गया!");
       });
 
-      $("changeAdminCredsBtn")?.addEventListener("click", () => {
-        localStorage.removeItem(STORAGE_KEYS.ADMIN_CREDS);
-        adminUnlocked = false;
-        clearAdminInputs();
-        openAdminModal();
-        showToast("नया Username और Password सेट करें");
-      });
-
       $("resetDefaultWorkersBtn")?.addEventListener("click", () => {
         workers = DEFAULT_WORKERS.map((w) => ({ ...w, reviews: [...(w.reviews || [])] }));
         workOptions = [...DEFAULT_WORK_OPTIONS];
@@ -1954,25 +1972,39 @@
       $("simSubscribersInput")?.addEventListener("input", updateRevenueSimulator);
       $("simAvgPriceInput")?.addEventListener("input", updateRevenueSimulator);
 
+      // Create the ONLY Admin ID once; after this, no second ID can ever be created
       $("adminSetupForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        if (getSingleAdminRecord()) {
+          $("adminSetupError").textContent = "एक Admin ID पहले से बन चुकी है। दूसरी ID नहीं बन सकती।";
+          $("adminSetupError").classList.remove("hidden");
+          return;
+        }
         const u = $("setupAdminUsernameInput").value.trim();
         const p1 = $("setupAdminPasswordInput").value;
         const p2 = $("setupAdminConfirmPasswordInput").value;
         const err = $("adminSetupError");
         if (u.length < 3 || p1.length < 6 || p1 !== p2) {
-          err.textContent = "Username कम से कम 3 अक्षर और दोनों Password (6+ अक्षर) समान होने चाहिए।";
+          err.textContent = "Admin ID कम से कम 3 अक्षर और दोनों Password (6+ अक्षर) समान होने चाहिए।";
           err.classList.remove("hidden");
           return;
         }
         err.classList.add("hidden");
         const uHash = await hashCredential(u.toLowerCase());
         const pHash = await hashCredential(p1);
-        localStorage.setItem(STORAGE_KEYS.ADMIN_CREDS, JSON.stringify({ uHash, pHash }));
+        localStorage.setItem(
+          STORAGE_KEYS.SINGLE_ADMIN,
+          JSON.stringify({
+            lockedOneId: true,
+            uHash,
+            pHash,
+            createdAt: Date.now()
+          })
+        );
         clearAdminInputs();
         adminUnlocked = true;
         openAdminModal();
-        showToast("एडमिन क्रेडेंशियल सेव हो गए!");
+        showToast("एकल Admin ID बन गई! अब दूसरी ID नहीं बन सकेगी।");
       });
 
       $("adminPinForm")?.addEventListener("submit", async (e) => {
@@ -1987,10 +2019,7 @@
         }
         const u = $("adminUsernameInput").value.trim();
         const p = $("adminPinInput").value;
-        let saved = null;
-        try {
-          saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.ADMIN_CREDS) || "null");
-        } catch (_) {}
+        const saved = getSingleAdminRecord();
 
         const uHash = await hashCredential(u.toLowerCase());
         const pHash = await hashCredential(p);
@@ -2008,7 +2037,7 @@
             failedAttempts = 0;
             err.textContent = "5 गलत प्रयास! 30 सेकंड के लिए लॉक किया गया।";
           } else {
-            err.textContent = "गलत Username या Password!";
+            err.textContent = "गलत Admin ID या Password!";
           }
           err.classList.remove("hidden");
         }
@@ -2105,6 +2134,7 @@
     }
 
     document.addEventListener("DOMContentLoaded", () => {
+      resetAllPreviousAdminIdsOnce();
       readLocalState();
       recordVisitCounter();
       syncFeeUI();
