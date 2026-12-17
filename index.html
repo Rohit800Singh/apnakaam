@@ -181,8 +181,8 @@
           <button type="button" data-work="Painter (पेंटर)" class="work-chip-btn px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100">Painter</button>
         </div>
 
-        <button type="button" id="toggleMonetizationBtn" class="px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition">
-          💰 कमाई मॉडल देखें
+        <button type="button" id="boostOnlyToggleBtn" class="px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition">
+          🚀 सिर्फ Boosted / Featured
         </button>
       </div>
 
@@ -193,52 +193,6 @@
         <button type="button" id="resetAllFiltersBtn" class="text-orange-600 hover:text-orange-700 font-semibold underline underline-offset-2">
           फ़िल्टर रीसेट करें
         </button>
-      </div>
-    </section>
-
-    <!-- Paisa Kamai / Monetization Model Box -->
-    <section id="monetizationSection" class="hidden bg-white rounded-2xl border border-amber-200 p-5 shadow-xs space-y-4">
-      <div class="flex items-center justify-between gap-2">
-        <div>
-          <h2 class="text-base sm:text-lg font-extrabold text-slate-900">💰 ApnaKaam कमाई मॉडल (Revenue Blueprint)</h2>
-          <p class="text-xs text-slate-500">लोकल कारीगर डायरेक्ट्री से कमाई के 4 आसान तरीके</p>
-        </div>
-        <button type="button" id="closeMonetizationBtn" class="text-xs font-semibold text-slate-500 hover:text-slate-900">छुपाएं ✕</button>
-      </div>
-
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-        <div class="p-3.5 rounded-xl bg-amber-50/70 border border-amber-200 space-y-1">
-          <div class="font-bold text-slate-900">1. रजिस्ट्रेशन फ़ीस</div>
-          <p class="text-slate-600">कारीगर प्रोफाइल लिस्टिंग के लिए मामूली फीस (वर्तमान: <strong id="monoRegFeeText">₹1</strong>)।</p>
-        </div>
-        <div class="p-3.5 rounded-xl bg-orange-50/70 border border-orange-200 space-y-1">
-          <div class="font-bold text-slate-900">2. ID Boost / Featured</div>
-          <p class="text-slate-600">टॉप पोजीशन और 🚀 Boosted / ★ Featured बैज के लिए साप्ताहिक/मासिक चार्ज।</p>
-        </div>
-        <div class="p-3.5 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-1">
-          <div class="font-bold text-slate-900">3. Growth / Pro Plans</div>
-          <p class="text-slate-600">अधिक कॉल व डील विजिबिलिटी के लिए Starter / Growth / Pro प्लान अपग्रेड।</p>
-        </div>
-        <div class="p-3.5 rounded-xl bg-blue-50/70 border border-blue-200 space-y-1">
-          <div class="font-bold text-slate-900">4. लोकल हार्डवेयर / शॉप स्पॉन्सर</div>
-          <p class="text-slate-600">पेंट, सैनिटरी, वायरिंग और टिम्बर दुकानों के शहर-वार बैनर/स्पॉन्सरशिप।</p>
-        </div>
-      </div>
-
-      <div class="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
-        <div class="flex flex-wrap items-center gap-3">
-          <label class="font-semibold text-slate-700">
-            मासिक Boost/Plan सब्सक्राइबर:
-            <input type="number" id="simSubscribersInput" min="0" value="25" class="w-20 ml-1 px-2 py-1 rounded-lg border border-slate-300" />
-          </label>
-          <label class="font-semibold text-slate-700">
-            औसत शुल्क (₹):
-            <input type="number" id="simAvgPriceInput" min="0" value="49" class="w-20 ml-1 px-2 py-1 rounded-lg border border-slate-300" />
-          </label>
-        </div>
-        <div id="simMonthlyRevenueText" class="font-extrabold text-emerald-700 text-sm">
-          अनुमानित मासिक कमाई: ₹1,225
-        </div>
       </div>
     </section>
 
@@ -375,7 +329,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: DEAL & BOOST -->
+  <!-- MODAL 2: DEAL CONFIRMATION -->
   <div id="contactModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -472,35 +426,40 @@
     </div>
   </div>
 
-  <!-- MODAL 5: ADMIN PANEL -->
-  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+  <!-- MODAL 5: ADMIN PANEL (STRICT PASSWORD GATE + MONETIZATION MODEL INSIDE) -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-6xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
         <div class="flex items-center gap-2.5">
           <span class="text-xl">🛡️</span>
           <div>
-            <h3 class="text-base sm:text-lg font-bold">ApnaKaam एडमिन पैनल</h3>
-            <p class="text-[11px] text-slate-300">कारीगर संपादन/डिलीट, रजिस्ट्रेशन फ़ीस, प्लान, Boost और डेटा डाउनलोड</p>
+            <h3 class="text-base sm:text-lg font-bold">ApnaKaam सुरक्षित एडमिन पैनल</h3>
+            <p class="text-[11px] text-slate-300">बंद करने पर हर बार पासवर्ड ज़रूरी • कमाई मॉडल, कारीगर, फ़ीस, प्लान और डेटा</p>
           </div>
         </div>
         <button type="button" id="closeAdminModalBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center">✕</button>
       </div>
 
+      <!-- Lock Screen (No autofill, no auto-save) -->
       <div id="adminLockScreen" class="p-6 sm:p-10 max-w-md mx-auto text-center space-y-4">
-        <h4 class="text-lg font-bold text-slate-900">एडमिन लॉगिन</h4>
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+          <span>🔒</span>
+          <span>सुरक्षित एडमिन लॉगिन</span>
+        </div>
 
-        <form id="adminSetupForm" class="hidden space-y-3 text-left">
+        <form id="adminSetupForm" autocomplete="off" class="hidden space-y-3 text-left">
+          <p class="text-xs text-slate-500">पहली बार एडमिन क्रेडेंशियल सेट करें (ब्राउज़र में auto-save नहीं होगा):</p>
           <div>
-            <label for="setupAdminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">नया Username</label>
-            <input type="text" id="setupAdminUsernameInput" autocomplete="username" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <label for="setupAdminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">नया Username (3+ अक्षर)</label>
+            <input type="text" id="setupAdminUsernameInput" autocomplete="off" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label for="setupAdminPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">नया Password (6+ अक्षर)</label>
-            <input type="password" id="setupAdminPasswordInput" autocomplete="new-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <input type="password" id="setupAdminPasswordInput" autocomplete="new-password" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label for="setupAdminConfirmPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">Password दोबारा लिखें</label>
-            <input type="password" id="setupAdminConfirmPasswordInput" autocomplete="new-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <input type="password" id="setupAdminConfirmPasswordInput" autocomplete="new-password" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <p id="adminSetupError" class="hidden text-xs font-semibold text-red-600"></p>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700">
@@ -508,14 +467,14 @@
           </button>
         </form>
 
-        <form id="adminPinForm" class="space-y-3 text-left">
+        <form id="adminPinForm" autocomplete="off" class="space-y-3 text-left">
           <div>
             <label for="adminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">Username</label>
-            <input type="text" id="adminUsernameInput" autocomplete="username" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <input type="text" id="adminUsernameInput" autocomplete="off" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <div>
             <label for="adminPinInput" class="block text-xs font-bold text-slate-700 mb-1">Password</label>
-            <input type="password" id="adminPinInput" autocomplete="current-password" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+            <input type="password" id="adminPinInput" autocomplete="new-password" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
           </div>
           <p id="adminPinError" class="hidden text-xs font-semibold text-red-600">गलत Username या Password!</p>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
@@ -524,8 +483,9 @@
         </form>
       </div>
 
+      <!-- Unlocked Admin Workspace -->
       <div id="adminWorkspace" class="hidden p-5 space-y-5 max-h-[82vh] overflow-y-auto custom-scroll">
-        <!-- Top Sync & Download Controls -->
+        <!-- Top Actions -->
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
           <div id="adminSyncStatus" class="text-xs font-semibold text-slate-700">Supabase स्थिति: तैयार</div>
           <div class="flex flex-wrap items-center gap-2">
@@ -541,23 +501,69 @@
             <button type="button" id="forceSyncNowBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
               अभी सिंक करें
             </button>
-            <button type="button" id="lockAdminBtn" class="px-3 py-1.5 rounded-lg bg-slate-200 text-slate-800 text-xs font-semibold hover:bg-slate-300">
-              लॉक करें
+            <button type="button" id="resetDefaultWorkersBtn" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold hover:bg-amber-200">
+              डिफ़ॉल्ट कारीगर रीसेट
+            </button>
+            <button type="button" id="lockAdminBtn" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+              🔒 लॉक करें
             </button>
           </div>
         </div>
 
-        <!-- Registration Fee & Plans Editor -->
-        <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+        <!-- Paisa Kamai / Monetization Model inside Admin -->
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">💰 कमाई मॉडल (Admin Revenue Blueprint)</h4>
+              <p class="text-[11px] text-slate-600">कारीगर रजिस्ट्रेशन फ़ीस, ID Boost, Plan अपग्रेड और लोकल स्पॉन्सरशिप</p>
+            </div>
+            <div id="simMonthlyRevenueText" class="text-xs sm:text-sm font-extrabold text-emerald-700">
+              अनुमानित मासिक कमाई: ₹1,225
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-white border border-amber-200/80">
+              <div class="font-bold text-slate-900">1. रजिस्ट्रेशन फ़ीस</div>
+              <p class="text-slate-600 mt-0.5">नए कारीगर की प्रोफाइल लिस्टिंग (<strong id="monoRegFeeText">₹1</strong>)।</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-amber-200/80">
+              <div class="font-bold text-slate-900">2. ID Boost</div>
+              <p class="text-slate-600 mt-0.5">सर्च में सबसे ऊपर 🚀 Boosted बैज (₹29 / ₹99)।</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-amber-200/80">
+              <div class="font-bold text-slate-900">3. Paid Plans</div>
+              <p class="text-slate-600 mt-0.5">Starter, Growth और Pro प्लान के जरिए आवर्ती आय।</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-amber-200/80">
+              <div class="font-bold text-slate-900">4. लोकल शॉप स्पॉन्सर</div>
+              <p class="text-slate-600 mt-0.5">हार्डवेयर, पेंट और इलेक्ट्रिकल दुकानों के प्रमोशन।</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 pt-1 text-xs">
+            <label class="font-semibold text-slate-700">
+              मासिक Boost/Plan उपयोगकर्ता:
+              <input type="number" id="simSubscribersInput" min="0" value="25" class="w-20 ml-1 px-2 py-1 rounded-lg border border-slate-300 bg-white" />
+            </label>
+            <label class="font-semibold text-slate-700">
+              औसत शुल्क (₹):
+              <input type="number" id="simAvgPriceInput" min="0" value="49" class="w-20 ml-1 px-2 py-1 rounded-lg border border-slate-300 bg-white" />
+            </label>
+          </div>
+        </div>
+
+        <!-- Fee, Plans & Impact / Password Controls -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
             <h4 class="text-sm font-extrabold text-slate-900">रजिस्ट्रेशन फ़ीस सेटिंग्स</h4>
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+            <div class="space-y-2 text-xs">
               <div>
-                <label for="adminRegFeeLabelInput" class="block font-bold text-slate-700 mb-1">दिखने वाली फ़ीस (जैसे: ₹1 या निःशुल्क)</label>
+                <label for="adminRegFeeLabelInput" class="block font-bold text-slate-700 mb-1">दिखने वाली फ़ीस</label>
                 <input type="text" id="adminRegFeeLabelInput" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
               </div>
               <div>
-                <label for="adminRegFeeNoteInput" class="block font-bold text-slate-700 mb-1">नोट (जैसे: पहली लिस्टिंग के लिए)</label>
+                <label for="adminRegFeeNoteInput" class="block font-bold text-slate-700 mb-1">नोट</label>
                 <input type="text" id="adminRegFeeNoteInput" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
               </div>
             </div>
@@ -567,20 +573,42 @@
           </div>
 
           <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
-            <h4 class="text-sm font-extrabold text-slate-900">प्लान जोड़ें / प्रबंधित करें</h4>
+            <h4 class="text-sm font-extrabold text-slate-900">प्लान जोड़ें / हटाएं</h4>
             <div class="flex flex-wrap gap-2 text-xs">
-              <input type="text" id="newPlanNameInput" placeholder="प्लान नाम (जैसे: Pro ₹199)" class="flex-1 min-w-36 px-3 py-2 rounded-lg border border-slate-300 bg-white" />
-              <button type="button" id="addPlanBtn" class="px-3.5 py-2 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700">
-                + प्लान जोड़ें
+              <input type="text" id="newPlanNameInput" placeholder="प्लान नाम (जैसे: Pro ₹199)" class="flex-1 min-w-32 px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+              <button type="button" id="addPlanBtn" class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700">
+                + जोड़ें
               </button>
             </div>
             <div id="adminPlansList" class="flex flex-wrap gap-2 text-xs"></div>
           </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <h4 class="text-sm font-extrabold text-slate-900">इम्पैक्ट काउंट व सुरक्षा</h4>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <label for="adminExtraWorkersInput" class="block font-bold text-slate-700 mb-1">अतिरिक्त कारीगर</label>
+                <input type="number" id="adminExtraWorkersInput" min="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label for="adminExtraDealsInput" class="block font-bold text-slate-700 mb-1">अतिरिक्त ग्राहक</label>
+                <input type="number" id="adminExtraDealsInput" min="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" id="saveImpactStatsBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+                काउंट सेव करें
+              </button>
+              <button type="button" id="changeAdminCredsBtn" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-800 text-xs font-semibold hover:bg-red-200">
+                पासवर्ड रीसेट करें
+              </button>
+            </div>
+          </div>
         </div>
 
-        <!-- Workers List with Edit / Delete / Boost -->
+        <!-- Workers List with Edit / Delete / Boost / Featured -->
         <div class="space-y-2">
-          <h4 class="text-sm font-extrabold text-slate-900">सभी कारीगर (अपडेट / Boost / हटाएं)</h4>
+          <h4 class="text-sm font-extrabold text-slate-900">सभी कारीगर (अपडेट / Boost / Featured / हटाएं)</h4>
           <div id="adminWorkersList" class="space-y-2"></div>
         </div>
       </div>
@@ -604,7 +632,7 @@
       IMPACT: "apnakaam_impact_v1",
       VISITS: "apnakaam_visits_v1",
       UPDATED_AT: "apnakaam_updated_at_v1",
-      ADMIN_CREDS: "apnakaam_admin_creds_v1"
+      ADMIN_CREDS: "apnakaam_admin_creds_v2"
     };
 
     const DEFAULT_WORKERS = [
@@ -728,6 +756,9 @@
     let activeReviewWorkerId = null;
     let selectedReviewStars = 5;
     let adminUnlocked = false;
+    let boostOnlyFilter = false;
+    let failedAttempts = 0;
+    let lockoutUntil = 0;
 
     const $ = (id) => document.getElementById(id);
 
@@ -747,6 +778,40 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    async function hashCredential(text) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode(text);
+        const buf = await window.crypto.subtle.digest("SHA-256", enc);
+        return Array.from(new Uint8Array(buf))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i += 1) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return String(h >>> 0);
+    }
+
+    function clearAdminInputs() {
+      if ($("adminUsernameInput")) $("adminUsernameInput").value = "";
+      if ($("adminPinInput")) $("adminPinInput").value = "";
+      if ($("setupAdminUsernameInput")) $("setupAdminUsernameInput").value = "";
+      if ($("setupAdminPasswordInput")) $("setupAdminPasswordInput").value = "";
+      if ($("setupAdminConfirmPasswordInput")) $("setupAdminConfirmPasswordInput").value = "";
+      $("adminPinError")?.classList.add("hidden");
+      $("adminSetupError")?.classList.add("hidden");
+    }
+
+    function lockAndCloseAdminModal() {
+      adminUnlocked = false;
+      clearAdminInputs();
+      $("adminWorkspace")?.classList.add("hidden");
+      $("adminLockScreen")?.classList.remove("hidden");
+      $("adminModal")?.classList.add("hidden");
     }
 
     function isSupabaseReady() {
@@ -1025,6 +1090,8 @@
       if ($("monoRegFeeText")) $("monoRegFeeText").textContent = feeConfig.feeLabel || "₹1";
       if ($("adminRegFeeLabelInput")) $("adminRegFeeLabelInput").value = feeConfig.feeLabel || "";
       if ($("adminRegFeeNoteInput")) $("adminRegFeeNoteInput").value = feeConfig.feeNote || "";
+      if ($("adminExtraWorkersInput")) $("adminExtraWorkersInput").value = Number(impactStats.extraWorkersHired) || 0;
+      if ($("adminExtraDealsInput")) $("adminExtraDealsInput").value = Number(impactStats.extraCustomersServed) || 0;
     }
 
     function updateTopCounters() {
@@ -1057,12 +1124,11 @@
       const sortBy = $("sortBySelect")?.value || "featured";
 
       const list = workers.filter((w) => {
-        // Dropdown 1 filters ONLY by city
         const cityMatch = !cityVal || String(w.city || "").toLowerCase().includes(cityVal);
-        // Dropdown 2 filters ONLY by work/category
         const workMatch = !workVal || String(w.category || "").toLowerCase().includes(workVal);
         const ratingMatch = (Number(w.rating) || 0) >= minRating;
-        return cityMatch && workMatch && ratingMatch;
+        const boostMatch = !boostOnlyFilter || Boolean(w.boosted || w.featured);
+        return cityMatch && workMatch && ratingMatch && boostMatch;
       });
 
       if (sortBy === "featured") {
@@ -1083,7 +1149,6 @@
       return list;
     }
 
-    // Dropdown 1: ONLY cities
     function renderCityDropdown() {
       const menu = $("cityDropdownMenu");
       if (!menu) return;
@@ -1112,7 +1177,6 @@
       });
     }
 
-    // Dropdown 2: ONLY work/category
     function renderWorkDropdown() {
       const menu = $("workDropdownMenu");
       if (!menu) return;
@@ -1149,6 +1213,7 @@
       if (cityVal) parts.push(`शहर: ${cityVal}`);
       if (workVal) parts.push(`काम: ${workVal}`);
       if (minRating > 0) parts.push(`रेटिंग: ${minRating}+ ★`);
+      if (boostOnlyFilter) parts.push("Boosted / Featured");
 
       if ($("activeFiltersSummary")) {
         $("activeFiltersSummary").textContent = parts.length
@@ -1164,6 +1229,12 @@
           ? "work-chip-btn px-3 py-1 rounded-full bg-orange-600 text-white font-semibold"
           : "work-chip-btn px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100";
       });
+
+      if ($("boostOnlyToggleBtn")) {
+        $("boostOnlyToggleBtn").className = boostOnlyFilter
+          ? "px-3 py-1 rounded-xl bg-orange-600 text-white text-xs font-bold transition"
+          : "px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition";
+      }
     }
 
     function renderWorkers() {
@@ -1479,27 +1550,31 @@
     }
 
     function openAdminModal() {
+      // Always start locked on every open unless already in unlocked session
+      clearAdminInputs();
       $("adminModal").classList.remove("hidden");
       const saved = localStorage.getItem(STORAGE_KEYS.ADMIN_CREDS);
-      if (adminUnlocked) {
+      if (adminUnlocked && saved) {
         $("adminLockScreen").classList.add("hidden");
         $("adminWorkspace").classList.remove("hidden");
         renderAdminPanel();
-      } else if (!saved) {
-        $("adminLockScreen").classList.remove("hidden");
-        $("adminWorkspace").classList.add("hidden");
-        $("adminSetupForm").classList.remove("hidden");
-        $("adminPinForm").classList.add("hidden");
       } else {
-        $("adminLockScreen").classList.remove("hidden");
+        adminUnlocked = false;
         $("adminWorkspace").classList.add("hidden");
-        $("adminSetupForm").classList.add("hidden");
-        $("adminPinForm").classList.remove("hidden");
+        $("adminLockScreen").classList.remove("hidden");
+        if (!saved) {
+          $("adminSetupForm").classList.remove("hidden");
+          $("adminPinForm").classList.add("hidden");
+        } else {
+          $("adminSetupForm").classList.add("hidden");
+          $("adminPinForm").classList.remove("hidden");
+        }
       }
     }
 
     function renderAdminPanel() {
       syncFeeUI();
+      updateRevenueSimulator();
       renderAdminPlans();
       renderAdminWorkers();
     }
@@ -1543,10 +1618,13 @@
                 <strong>${escapeHtml(w.name)}</strong> (${escapeHtml(w.category)}) • ${escapeHtml(w.city)}${w.area ? `, ${escapeHtml(w.area)}` : ""} • फ़ोन: ${escapeHtml(w.phone)}
               </div>
               <div class="text-slate-500">
-                रेट: ${escapeHtml(w.rate || "-")} • प्लान: ${escapeHtml(w.planName || "Starter ₹1")} • Call: ${Number(w.callsCount) || 0} • डील: ${Number(w.dealsCount) || 0} ${w.boosted ? "• 🚀 Boosted" : ""}
+                रेट: ${escapeHtml(w.rate || "-")} • प्लान: ${escapeHtml(w.planName || "Starter ₹1")} • Call: ${Number(w.callsCount) || 0} • डील: ${Number(w.dealsCount) || 0} ${w.boosted ? "• 🚀 Boosted" : ""} ${w.featured ? "• ★ Featured" : ""}
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-toggle-featured="${escapeHtml(w.id)}" class="admin-feat-btn px-2.5 py-1 rounded-lg ${w.featured ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-700"} font-semibold">
+                ${w.featured ? "★ Featured" : "Featured करें"}
+              </button>
               <button type="button" data-toggle-boost="${escapeHtml(w.id)}" class="admin-boost-btn px-2.5 py-1 rounded-lg ${w.boosted ? "bg-orange-600 text-white" : "bg-orange-100 text-orange-800"} font-semibold">
                 ${w.boosted ? "Boost बंद करें" : "Boost करें"}
               </button>
@@ -1557,6 +1635,16 @@
         `
         )
         .join("");
+
+      box.querySelectorAll(".admin-feat-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const w = workers.find((item) => item.id === b.dataset.toggleFeatured);
+          if (!w) return;
+          w.featured = !w.featured;
+          scheduleSync(Date.now());
+          showToast(w.featured ? `${w.name} Featured किया गया` : `${w.name} का Featured हटाया गया`);
+        });
+      });
 
       box.querySelectorAll(".admin-boost-btn").forEach((b) => {
         b.addEventListener("click", () => {
@@ -1572,7 +1660,7 @@
       box.querySelectorAll(".admin-edit-btn").forEach((b) => {
         b.addEventListener("click", () => {
           const w = workers.find((item) => item.id === b.dataset.editId);
-          $("adminModal").classList.add("hidden");
+          lockAndCloseAdminModal();
           openRegisterModal(w);
         });
       });
@@ -1615,6 +1703,7 @@
         exportedAt: new Date().toISOString(),
         feeConfig,
         ownerPlans,
+        impactStats,
         workers
       };
       downloadFile(`apnakaam-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), "application/json");
@@ -1624,7 +1713,7 @@
     function bindEvents() {
       $("openRegisterBtn")?.addEventListener("click", () => openRegisterModal(null));
       $("adminAddWorkerBtn")?.addEventListener("click", () => {
-        $("adminModal").classList.add("hidden");
+        lockAndCloseAdminModal();
         openRegisterModal(null);
       });
       $("closeRegisterModalBtn")?.addEventListener("click", () => $("registerModal").classList.add("hidden"));
@@ -1643,12 +1732,26 @@
       $("cancelReviewBtn")?.addEventListener("click", () => $("reviewModal").classList.add("hidden"));
       $("reviewForm")?.addEventListener("submit", handleReviewSubmit);
 
+      // Admin open / close / lock / backdrop close
       $("openAdminBtn")?.addEventListener("click", openAdminModal);
       $("footerAdminBtn")?.addEventListener("click", openAdminModal);
-      $("closeAdminModalBtn")?.addEventListener("click", () => $("adminModal").classList.add("hidden"));
+      $("closeAdminModalBtn")?.addEventListener("click", lockAndCloseAdminModal);
       $("lockAdminBtn")?.addEventListener("click", () => {
         adminUnlocked = false;
+        clearAdminInputs();
         openAdminModal();
+      });
+
+      $("adminModal")?.addEventListener("click", (e) => {
+        if (e.target === $("adminModal")) {
+          lockAndCloseAdminModal();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !$("adminModal")?.classList.contains("hidden")) {
+          lockAndCloseAdminModal();
+        }
       });
 
       $("saveRegFeeBtn")?.addEventListener("click", () => {
@@ -1656,6 +1759,27 @@
         feeConfig.feeNote = ($("adminRegFeeNoteInput")?.value || "").trim();
         scheduleSync(Date.now());
         showToast("रजिस्ट्रेशन फ़ीस सेव हो गई!");
+      });
+
+      $("saveImpactStatsBtn")?.addEventListener("click", () => {
+        impactStats.extraWorkersHired = Math.max(0, Number($("adminExtraWorkersInput")?.value || 0));
+        impactStats.extraCustomersServed = Math.max(0, Number($("adminExtraDealsInput")?.value || 0));
+        scheduleSync(Date.now());
+        showToast("इम्पैक्ट काउंट सेव हो गया!");
+      });
+
+      $("changeAdminCredsBtn")?.addEventListener("click", () => {
+        localStorage.removeItem(STORAGE_KEYS.ADMIN_CREDS);
+        adminUnlocked = false;
+        clearAdminInputs();
+        openAdminModal();
+        showToast("नया Username और Password सेट करें");
+      });
+
+      $("resetDefaultWorkersBtn")?.addEventListener("click", () => {
+        workers = DEFAULT_WORKERS.map((w) => ({ ...w, reviews: [...(w.reviews || [])] }));
+        scheduleSync(Date.now());
+        showToast("डिफ़ॉल्ट कारीगर रीसेट हो गए!");
       });
 
       $("addPlanBtn")?.addEventListener("click", () => {
@@ -1670,15 +1794,10 @@
       $("downloadCsvBtn")?.addEventListener("click", exportWorkersCsv);
       $("downloadJsonBtn")?.addEventListener("click", exportWorkersJson);
 
-      $("toggleMonetizationBtn")?.addEventListener("click", () => {
-        $("monetizationSection")?.classList.toggle("hidden");
-        updateRevenueSimulator();
-      });
-      $("closeMonetizationBtn")?.addEventListener("click", () => $("monetizationSection")?.classList.add("hidden"));
       $("simSubscribersInput")?.addEventListener("input", updateRevenueSimulator);
       $("simAvgPriceInput")?.addEventListener("input", updateRevenueSimulator);
 
-      $("adminSetupForm")?.addEventListener("submit", (e) => {
+      $("adminSetupForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         const u = $("setupAdminUsernameInput").value.trim();
         const p1 = $("setupAdminPasswordInput").value;
@@ -1690,25 +1809,50 @@
           return;
         }
         err.classList.add("hidden");
-        localStorage.setItem(STORAGE_KEYS.ADMIN_CREDS, JSON.stringify({ u, p: p1 }));
+        const uHash = await hashCredential(u.toLowerCase());
+        const pHash = await hashCredential(p1);
+        localStorage.setItem(STORAGE_KEYS.ADMIN_CREDS, JSON.stringify({ uHash, pHash }));
+        clearAdminInputs();
         adminUnlocked = true;
         openAdminModal();
+        showToast("एडमिन क्रेडेंशियल सेव हो गए!");
       });
 
-      $("adminPinForm")?.addEventListener("submit", (e) => {
+      $("adminPinForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
+        const now = Date.now();
+        const err = $("adminPinError");
+        if (now < lockoutUntil) {
+          const secs = Math.ceil((lockoutUntil - now) / 1000);
+          err.textContent = `बहुत अधिक गलत प्रयास! ${secs} सेकंड बाद प्रयास करें।`;
+          err.classList.remove("hidden");
+          return;
+        }
         const u = $("adminUsernameInput").value.trim();
         const p = $("adminPinInput").value;
-        const err = $("adminPinError");
         let saved = null;
         try {
           saved = JSON.parse(localStorage.getItem(STORAGE_KEYS.ADMIN_CREDS) || "null");
         } catch (_) {}
-        if (saved && u === saved.u && p === saved.p) {
-          err.classList.add("hidden");
+
+        const uHash = await hashCredential(u.toLowerCase());
+        const pHash = await hashCredential(p);
+
+        if (saved && uHash === saved.uHash && pHash === saved.pHash) {
+          failedAttempts = 0;
+          lockoutUntil = 0;
+          clearAdminInputs();
           adminUnlocked = true;
           openAdminModal();
         } else {
+          failedAttempts += 1;
+          if (failedAttempts >= 5) {
+            lockoutUntil = Date.now() + 30000;
+            failedAttempts = 0;
+            err.textContent = "5 गलत प्रयास! 30 सेकंड के लिए लॉक किया गया।";
+          } else {
+            err.textContent = "गलत Username या Password!";
+          }
           err.classList.remove("hidden");
         }
       });
@@ -1789,12 +1933,18 @@
         });
       });
 
+      $("boostOnlyToggleBtn")?.addEventListener("click", () => {
+        boostOnlyFilter = !boostOnlyFilter;
+        renderWorkers();
+      });
+
       $("minRatingSelect")?.addEventListener("change", renderWorkers);
       $("sortBySelect")?.addEventListener("change", renderWorkers);
 
       $("resetAllFiltersBtn")?.addEventListener("click", () => {
         $("citySearchInput").value = "";
         $("workSearchInput").value = "";
+        boostOnlyFilter = false;
         $("clearCityBtn")?.classList.add("hidden");
         $("clearWorkBtn")?.classList.add("hidden");
         $("minRatingSelect").value = "0";
