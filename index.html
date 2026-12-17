@@ -1,1 +1,2236 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ApnaKaam — लोकल कारीगर और होम सर्विस मार्केटप्लेस</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    body {
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background-color: #fbfaf7;
+      color: #0f172a;
+      overflow-x: hidden;
+    }
+    .hidden {
+      display: none !important;
+    }
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    .custom-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#fbfaf7] text-slate-900">
 
+  <!-- Top Navigation Header -->
+  <header class="sticky top-0 z-30 bg-[#fffdf9]/95 backdrop-blur border-b border-amber-200/70 shadow-2xs">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-orange-500 to-amber-500 text-white font-black text-lg flex items-center justify-center shadow-sm shrink-0">
+          AK
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-lg sm:text-xl font-extrabold tracking-tight text-slate-900">ApnaKaam</span>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-orange-100 text-orange-700">लोकल मार्केटप्लेस</span>
+          </div>
+          <p class="text-xs text-slate-500 hidden sm:block">सीधे कारीगर से जुड़ें — बिना किसी कमीशन के</p>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end gap-2 sm:gap-3 ml-auto shrink-0">
+        <button
+          type="button"
+          id="openAdminBtn"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-white hover:bg-slate-800 active:scale-[0.99] transition shadow-sm"
+        >
+          <span>🛡️</span>
+          <span>एडमिन</span>
+        </button>
+
+        <button
+          type="button"
+          id="openRegisterBtn"
+          class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700 active:scale-[0.99] transition shadow-sm"
+        >
+          <span>+</span>
+          <span>कारीगर रजिस्टर करें</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Toast Banner -->
+  <div id="toastBanner" class="hidden fixed bottom-5 right-5 z-50 max-w-sm w-full bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 flex items-center justify-between gap-3 text-sm">
+    <span id="toastMessage">सूचना</span>
+    <button type="button" id="closeToastBtn" class="text-slate-400 hover:text-white font-bold px-1">✕</button>
+  </div>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+
+    <!-- Hero & Filter Card -->
+    <section class="bg-[#fffdf9] rounded-2xl border border-amber-200/80 p-4 sm:p-6 shadow-xs space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">अपने शहर के भरोसेमंद कारीगर खोजें</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            प्लंबर, इलेक्ट्रीशियन, कारपेंटर, पेंटर, मिस्त्री और अन्य लोकल कारीगरों की सीधी लिस्ट
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="flex items-center gap-1.5 text-slate-700 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-xl font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="activePlansSummary">रजिस्ट्रेशन फ़ीस: ₹1</span>
+          </div>
+          <div id="heroImpactPill" class="flex items-center gap-1.5 text-slate-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl font-semibold">
+            <span>🤝</span>
+            <span id="heroImpactText">0 कारीगरों को काम मिला • 0 ग्राहकों ने काम करवाया</span>
+          </div>
+          <div id="heroVisitPill" class="flex items-center gap-1.5 text-slate-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl font-semibold">
+            <span>👁️</span>
+            <span id="heroVisitText">0 ओपन (0 विज़िटर)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter Grid -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <div class="lg:col-span-4 relative" id="cityDropdownWrapper">
+          <label for="citySearchInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+            शहर चुनें (सिर्फ शहर)
+          </label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3 text-sm pointer-events-none">📍</span>
+            <input
+              type="text"
+              id="citySearchInput"
+              autocomplete="off"
+              placeholder="सभी शहर (चुनें या लिखें)..."
+              class="w-full pl-9 pr-14 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition"
+            />
+            <button type="button" id="clearCityBtn" title="शहर रीसेट करें" class="hidden absolute right-8 text-xs text-slate-400 hover:text-slate-700 px-1">✕</button>
+            <button type="button" id="toggleCityDropdownBtn" aria-label="शहर सूची खोलें" class="absolute right-2.5 text-slate-500 hover:text-slate-800 px-1 text-xs">▾</button>
+          </div>
+          <div id="cityDropdownMenu" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-60 overflow-y-auto custom-scroll py-1"></div>
+        </div>
+
+        <div class="lg:col-span-4 relative" id="workDropdownWrapper">
+          <label for="workSearchInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+            काम चुनें (सिर्फ काम)
+          </label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3 text-sm pointer-events-none">🛠️</span>
+            <input
+              type="text"
+              id="workSearchInput"
+              autocomplete="off"
+              placeholder="सभी काम चुनें या लिखें..."
+              class="w-full pl-9 pr-14 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition"
+            />
+            <button type="button" id="clearWorkBtn" title="काम रीसेट करें" class="hidden absolute right-8 text-xs text-slate-400 hover:text-slate-700 px-1">✕</button>
+            <button type="button" id="toggleWorkDropdownBtn" aria-label="काम सूची खोलें" class="absolute right-2.5 text-slate-500 hover:text-slate-800 px-1 text-xs">▾</button>
+          </div>
+          <div id="workDropdownMenu" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-60 overflow-y-auto custom-scroll py-1"></div>
+        </div>
+
+        <div class="lg:col-span-2">
+          <label for="minRatingSelect" class="block text-xs font-bold text-slate-700 mb-1.5">
+            मिनिमम रेटिंग
+          </label>
+          <select id="minRatingSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition">
+            <option value="0">सभी रेटिंग</option>
+            <option value="4.5">★ 4.5+ स्टार</option>
+            <option value="4">★ 4.0+ स्टार</option>
+            <option value="3">★ 3.0+ स्टार</option>
+          </select>
+        </div>
+
+        <div class="lg:col-span-2">
+          <label for="sortBySelect" class="block text-xs font-bold text-slate-700 mb-1.5">
+            क्रम (Sort)
+          </label>
+          <select id="sortBySelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition">
+            <option value="featured">Boosted / Featured पहले</option>
+            <option value="rating_desc">सबसे ज़्यादा रेटिंग</option>
+            <option value="exp_desc">सबसे ज़्यादा अनुभव</option>
+            <option value="newest">नए कारीगर पहले</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Dynamic Quick Work Chips -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div id="quickWorkChips" class="flex flex-wrap items-center gap-1.5 text-xs"></div>
+
+        <button type="button" id="boostOnlyToggleBtn" class="px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition">
+          🚀 सिर्फ Boosted / Featured
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-amber-100 text-xs">
+        <div id="activeFiltersSummary" class="text-slate-600 font-medium">
+          सभी उपलब्ध कारीगर दिखाए जा रहे हैं
+        </div>
+        <button type="button" id="resetAllFiltersBtn" class="text-orange-600 hover:text-orange-700 font-semibold underline underline-offset-2">
+          फ़िल्टर रीसेट करें
+        </button>
+      </div>
+    </section>
+
+    <!-- Local Workers Directory Section -->
+    <section class="space-y-4">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">लोकल कारीगर लिस्ट</h2>
+          <p id="workersCountText" class="text-xs sm:text-sm text-slate-500">कुल 4 कारीगर उपलब्ध</p>
+        </div>
+        <div id="directoryImpactSummary" class="text-xs font-semibold text-slate-700 bg-white border border-amber-200/80 px-3.5 py-2 rounded-xl shadow-2xs">
+          Call: 0 • डील: 0
+        </div>
+      </div>
+
+      <div id="workersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+      <div id="emptyStateBox" class="hidden bg-white rounded-2xl border border-dashed border-amber-300 p-10 text-center space-y-3">
+        <div class="text-3xl">🔎</div>
+        <h3 class="text-base font-bold text-slate-800">कोई कारीगर नहीं मिला</h3>
+        <button type="button" id="emptyResetBtn" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700">
+          सभी कारीगर देखें
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-[#fffdf9] border-t border-amber-200/70 mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+      <p>
+        डिस्क्लेमर: काम की क्वालिटी, समय और रेट की सीधी डील ग्राहक और कारीगर के बीच आपसी सहमति से तय होती है।
+      </p>
+      <button type="button" id="footerAdminBtn" class="font-semibold text-slate-700 hover:text-orange-600 transition">
+        🛡️ एडमिन पैनल
+      </button>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: WORKER REGISTRATION / EDIT -->
+  <div id="registerModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 id="registerModalTitle" class="text-lg font-bold text-slate-900">कारीगर रजिस्टर करें</h3>
+          <p id="registerFeeBanner" class="text-xs font-semibold text-orange-700 mt-0.5">रजिस्ट्रेशन फ़ीस: ₹1</p>
+        </div>
+        <button type="button" id="closeRegisterModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="registerWorkerForm" class="p-5 space-y-4 max-h-[80vh] overflow-y-auto custom-scroll">
+        <input type="hidden" id="editWorkerId" value="" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="regName" class="block text-xs font-bold text-slate-700 mb-1">कारीगर का पूरा नाम *</label>
+            <input type="text" id="regName" required placeholder="जैसे: रमेश" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="regPhone" class="block text-xs font-bold text-slate-700 mb-1">मोबाइल / WhatsApp नंबर *</label>
+            <input type="tel" id="regPhone" required placeholder="10 अंकों का नंबर (जैसे: 9826100001)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="regCategory" class="block text-xs font-bold text-slate-700 mb-1">काम का प्रकार / मुख्य श्रेणी *</label>
+            <input type="text" id="regCategory" list="workCategoryDatalist" required placeholder="जैसे: Plumber (प्लंबर) या AC Repair" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <datalist id="workCategoryDatalist"></datalist>
+          </div>
+          <div>
+            <label for="regExperience" class="block text-xs font-bold text-slate-700 mb-1">अनुभव (साल में) *</label>
+            <input type="number" id="regExperience" min="0" max="50" step="0.5" required placeholder="जैसे: 8" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="regCity" class="block text-xs font-bold text-slate-700 mb-1">शहर *</label>
+            <input type="text" id="regCity" required placeholder="जैसे: Raipur" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="regArea" class="block text-xs font-bold text-slate-700 mb-1">इलाका / कॉलोनी *</label>
+            <input type="text" id="regArea" required placeholder="जैसे: शंकर नगर" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="regRate" class="block text-xs font-bold text-slate-700 mb-1">काम का रेट *</label>
+            <input type="text" id="regRate" required placeholder="जैसे: ₹250 विजिट या ₹600/दिन" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+          </div>
+          <div>
+            <label for="regPlanSelect" class="block text-xs font-bold text-slate-700 mb-1">प्लान</label>
+            <select id="regPlanSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"></select>
+          </div>
+        </div>
+
+        <div>
+          <label for="regSkills" class="block text-xs font-bold text-slate-700 mb-1">काम की डिटेल (कौन-कौन से काम करते हैं?) *</label>
+          <input type="text" id="regSkills" required placeholder="जैसे: नल फिटिंग, गीज़र रिपेयर, पाइप लीकेज, टंकी मोटर, बाथरूम फिटिंग" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label for="regBio" class="block text-xs font-bold text-slate-700 mb-1">काम का पूरा विवरण (सर्विस टाइमिंग व जानकारी)</label>
+          <textarea id="regBio" rows="2" placeholder="जैसे: सुबह 8 से रात 8 बजे तक उपलब्ध, साफ-सफाई और गारंटी के साथ काम..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-5 text-xs text-slate-700 select-none">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="regFeatured" class="rounded border-slate-300 text-orange-600 focus:ring-orange-500" />
+            <span>★ Featured बैज दिखाएं</span>
+          </label>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="regBoosted" class="rounded border-slate-300 text-orange-600 focus:ring-orange-500" />
+            <span>🚀 ID Boost (टॉप पोजीशन)</span>
+          </label>
+        </div>
+
+        <div class="pt-2 flex items-center justify-end gap-2 border-t border-slate-100">
+          <button type="button" id="cancelRegisterBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            रद्द करें
+          </button>
+          <button type="submit" class="px-5 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-semibold hover:bg-orange-700 shadow-sm">
+            प्रोफाइल सेव करें
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: DEAL CONFIRMATION -->
+  <div id="contactModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <h3 class="text-base sm:text-lg font-bold text-slate-900">सीधी डील विवरण</h3>
+        <button type="button" id="closeContactModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div id="contactModalBody" class="p-5 space-y-3 text-sm"></div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
+        <button type="button" id="confirmDealFixBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700">
+          ✓ डील पक्का करें
+        </button>
+        <button type="button" id="doneContactModalBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800">
+          बंद करें
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: ID BOOST MODAL -->
+  <div id="boostModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-50">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">🚀 ID Boost करें</h3>
+          <p id="boostWorkerNameSub" class="text-xs text-slate-600"></p>
+        </div>
+        <button type="button" id="closeBoostModalBtn" class="w-8 h-8 rounded-lg hover:bg-amber-100 text-slate-700 font-bold flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs sm:text-sm">
+        <div class="p-3 rounded-xl border border-amber-200 bg-amber-50/60 space-y-1">
+          <div class="font-bold text-slate-900">Boost के फायदे:</div>
+          <p class="text-slate-600">• लिस्ट में सबसे ऊपर प्राथमिकता • 🚀 Boosted + ★ Featured बैज • ज़्यादा कॉल और डील के मौके।</p>
+        </div>
+        <div class="space-y-2">
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer">
+            <span><input type="radio" name="boostPackage" value="7 दिन • ₹29" checked class="mr-2" /><strong>7 दिन Boost</strong> (शुरुआती प्रमोशन)</span>
+            <span class="font-bold text-orange-700">₹29</span>
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl border border-slate-200 cursor-pointer">
+            <span><input type="radio" name="boostPackage" value="30 दिन • ₹99" class="mr-2" /><strong>30 दिन Super Boost</strong> (पूरा महीना टॉप)</span>
+            <span class="font-bold text-orange-700">₹99</span>
+          </label>
+        </div>
+      </div>
+      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-end gap-2">
+        <button type="button" id="cancelBoostBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700">रद्द करें</button>
+        <button type="button" id="activateBoostBtn" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-semibold hover:bg-orange-700">🚀 Boost लागू करें</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: RATING & REVIEW -->
+  <div id="reviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold text-slate-900">रिव्यू व रेटिंग दें</h3>
+          <p id="reviewWorkerSubtitle" class="text-xs text-slate-500"></p>
+        </div>
+        <button type="button" id="closeReviewModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <form id="reviewForm" class="p-5 space-y-4">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">स्टार रेटिंग *</label>
+          <div id="starPicker" class="flex items-center gap-1.5"></div>
+          <p id="starLabelText" class="text-xs font-semibold text-amber-700 mt-1">5 स्टार चुना गया</p>
+        </div>
+
+        <div>
+          <label for="reviewerName" class="block text-xs font-bold text-slate-700 mb-1">आपका नाम *</label>
+          <input type="text" id="reviewerName" required placeholder="अपना नाम लिखें" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+        </div>
+
+        <div>
+          <label for="reviewComment" class="block text-xs font-bold text-slate-700 mb-1">अनुभव *</label>
+          <textarea id="reviewComment" rows="3" required placeholder="काम कैसा रहा..." class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none"></textarea>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="cancelReviewBtn" class="px-4 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-slate-700 hover:bg-slate-50">
+            बंद करें
+          </button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-orange-600 text-white text-xs sm:text-sm font-semibold hover:bg-orange-700">
+            सबमिट करें
+          </button>
+        </div>
+
+        <div class="pt-3 border-t border-slate-100">
+          <h4 class="text-xs font-bold text-slate-700 mb-2">पिछले रिव्यू</h4>
+          <div id="existingReviewsList" class="space-y-2 max-h-40 overflow-y-auto custom-scroll text-xs"></div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: ADMIN PANEL (GLOBAL SINGLE ADMIN ID LOCK) -->
+  <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+    <div class="bg-white rounded-2xl max-w-6xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto">
+      <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
+        <div class="flex items-center gap-2.5">
+          <span class="text-xl">🛡️</span>
+          <div>
+            <h3 class="text-base sm:text-lg font-bold">ApnaKaam सुरक्षित एडमिन पैनल</h3>
+            <p class="text-[11px] text-slate-300">सभी डिवाइस पर केवल 1 Admin ID • एक बार बनने के बाद दूसरी ID नहीं बनेगी</p>
+          </div>
+        </div>
+        <button type="button" id="closeAdminModalBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center">✕</button>
+      </div>
+
+      <!-- Lock Screen -->
+      <div id="adminLockScreen" class="p-6 sm:p-10 max-w-md mx-auto text-center space-y-4">
+        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-amber-100 text-amber-900 text-xs font-bold">
+          <span>🔒</span>
+          <span>एकल एडमिन लॉगिन (Global 1 ID)</span>
+        </div>
+
+        <form id="adminSetupForm" autocomplete="off" class="hidden space-y-3 text-left">
+          <p class="text-xs text-slate-600 font-medium">
+            अभी तक कोई Admin ID नहीं बनी है। केवल <strong>एक Admin ID</strong> बनाएं (एक बार बनने के बाद किसी भी डिवाइस से दूसरी ID नहीं बनेगी):
+          </p>
+          <div>
+            <label for="setupAdminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">एकमात्र Admin ID / Username (3+ अक्षर)</label>
+            <input type="text" id="setupAdminUsernameInput" autocomplete="off" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label for="setupAdminPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">नया Password (6+ अक्षर)</label>
+            <input type="password" id="setupAdminPasswordInput" autocomplete="new-password" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label for="setupAdminConfirmPasswordInput" class="block text-xs font-bold text-slate-700 mb-1">Password दोबारा लिखें</label>
+            <input type="password" id="setupAdminConfirmPasswordInput" autocomplete="new-password" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <p id="adminSetupError" class="hidden text-xs font-semibold text-red-600"></p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-orange-600 text-white text-sm font-semibold hover:bg-orange-700">
+            एकल Admin ID बनाएं व लॉगिन करें
+          </button>
+        </form>
+
+        <form id="adminPinForm" autocomplete="off" class="space-y-3 text-left">
+          <p class="text-xs text-slate-500">केवल पंजीकृत एकल Admin ID और Password से लॉगिन करें:</p>
+          <div>
+            <label for="adminUsernameInput" class="block text-xs font-bold text-slate-700 mb-1">Admin ID / Username</label>
+            <input type="text" id="adminUsernameInput" autocomplete="off" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <div>
+            <label for="adminPinInput" class="block text-xs font-bold text-slate-700 mb-1">Password</label>
+            <input type="password" id="adminPinInput" autocomplete="new-password" data-lpignore="true" class="w-full px-4 py-2.5 rounded-xl border border-slate-300 text-sm" />
+          </div>
+          <p id="adminPinError" class="hidden text-xs font-semibold text-red-600">गलत Admin ID या Password!</p>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800">
+            अनलॉक करें
+          </button>
+        </form>
+      </div>
+
+      <!-- Unlocked Admin Workspace -->
+      <div id="adminWorkspace" class="hidden p-5 space-y-5 max-h-[82vh] overflow-y-auto custom-scroll">
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+          <div class="flex flex-wrap items-center gap-3">
+            <div id="adminSyncStatus" class="text-xs font-semibold text-slate-700">Supabase स्थिति: तैयार</div>
+            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
+              Admin ID: Globally Locked (1 Only)
+            </span>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button type="button" id="adminAddWorkerBtn" class="px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700">
+              + नया कारीगर जोड़ें
+            </button>
+            <button type="button" id="downloadCsvBtn" class="px-3 py-1.5 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">
+              ⬇ CSV डाउनलोड
+            </button>
+            <button type="button" id="downloadJsonBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">
+              ⬇ JSON डाउनलोड
+            </button>
+            <button type="button" id="forceSyncNowBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+              अभी सिंक करें
+            </button>
+            <button type="button" id="resetDefaultWorkersBtn" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold hover:bg-amber-200">
+              डिफ़ॉल्ट कारीगर रीसेट
+            </button>
+            <button type="button" id="lockAdminBtn" class="px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+              🔒 लॉक करें
+            </button>
+          </div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-orange-50/60 border border-orange-200 space-y-3">
+          <div>
+            <h4 class="text-sm font-extrabold text-slate-900">🛠️ काम के विकल्प जोड़ें / बदलें / हटाएं</h4>
+            <p class="text-[11px] text-slate-600">यहाँ जो काम जोड़ेंगे या बदलेंगे, वह "काम चुनें" ड्रॉपडाउन, चिप्स और रजिस्ट्रेशन में तुरंत दिखेगा</p>
+          </div>
+
+          <div class="flex flex-wrap gap-2 text-xs">
+            <input
+              type="text"
+              id="newWorkOptionInput"
+              placeholder="नया काम लिखें (जैसे: Mason (राजमिस्त्री) या AC Repair)"
+              class="flex-1 min-w-52 px-3 py-2 rounded-lg border border-slate-300 bg-white"
+            />
+            <button type="button" id="addWorkOptionBtn" class="px-4 py-2 rounded-lg bg-orange-600 text-white font-semibold hover:bg-orange-700">
+              + काम जोड़ें
+            </button>
+          </div>
+
+          <div id="adminWorkOptionsList" class="flex flex-wrap gap-2 text-xs"></div>
+        </div>
+
+        <div class="p-4 rounded-xl bg-amber-50/70 border border-amber-200 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h4 class="text-sm font-extrabold text-slate-900">💰 कमाई मॉडल (Admin Revenue Blueprint)</h4>
+              <p class="text-[11px] text-slate-600">कारीगर रजिस्ट्रेशन फ़ीस, ID Boost, Plan अपग्रेड और लोकल स्पॉन्सरशिप</p>
+            </div>
+            <div id="simMonthlyRevenueText" class="text-xs sm:text-sm font-extrabold text-emerald-700">
+              अनुमानित मासिक कमाई: ₹1,225
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
+            <div class="p-3 rounded-xl bg-white border border-amber-200/80">
+              <div class="font-bold text-slate-900">1. रजिस्ट्रेशन फ़ीस</div>
+              <p class="text-slate-600 mt-0.5">नए कारीगर की प्रोफाइल लिस्टिंग (<strong id="monoRegFeeText">₹1</strong>)।</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-amber-200/80">
+              <div class="font-bold text-slate-900">2. ID Boost</div>
+              <p class="text-slate-600 mt-0.5">सर्च में सबसे ऊपर 🚀 Boosted बैज (₹29 / ₹99)।</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-amber-200/80">
+              <div class="font-bold text-slate-900">3. Paid Plans</div>
+              <p class="text-slate-600 mt-0.5">Starter, Growth और Pro प्लान के जरिए आवर्ती आय।</p>
+            </div>
+            <div class="p-3 rounded-xl bg-white border border-amber-200/80">
+              <div class="font-bold text-slate-900">4. लोकल शॉप स्पॉन्सर</div>
+              <p class="text-slate-600 mt-0.5">हार्डवेयर, पेंट और इलेक्ट्रिकल दुकानों के प्रमोशन।</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-4 pt-1 text-xs">
+            <label class="font-semibold text-slate-700">
+              मासिक Boost/Plan उपयोगकर्ता:
+              <input type="number" id="simSubscribersInput" min="0" value="25" class="w-20 ml-1 px-2 py-1 rounded-lg border border-slate-300 bg-white" />
+            </label>
+            <label class="font-semibold text-slate-700">
+              औसत शुल्क (₹):
+              <input type="number" id="simAvgPriceInput" min="0" value="49" class="w-20 ml-1 px-2 py-1 rounded-lg border border-slate-300 bg-white" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <h4 class="text-sm font-extrabold text-slate-900">रजिस्ट्रेशन फ़ीस सेटिंग्स</h4>
+            <div class="space-y-2 text-xs">
+              <div>
+                <label for="adminRegFeeLabelInput" class="block font-bold text-slate-700 mb-1">दिखने वाली फ़ीस</label>
+                <input type="text" id="adminRegFeeLabelInput" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label for="adminRegFeeNoteInput" class="block font-bold text-slate-700 mb-1">नोट</label>
+                <input type="text" id="adminRegFeeNoteInput" class="w-full px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+              </div>
+            </div>
+            <button type="button" id="saveRegFeeBtn" class="px-3.5 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800">
+              फ़ीस सेव करें
+            </button>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <h4 class="text-sm font-extrabold text-slate-900">प्लान जोड़ें / हटाएं</h4>
+            <div class="flex flex-wrap gap-2 text-xs">
+              <input type="text" id="newPlanNameInput" placeholder="प्लान नाम (जैसे: Pro ₹199)" class="flex-1 min-w-32 px-3 py-2 rounded-lg border border-slate-300 bg-white" />
+              <button type="button" id="addPlanBtn" class="px-3 py-2 rounded-lg bg-emerald-600 text-white font-semibold hover:bg-emerald-700">
+                + जोड़ें
+              </button>
+            </div>
+            <div id="adminPlansList" class="flex flex-wrap gap-2 text-xs"></div>
+          </div>
+
+          <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-3">
+            <h4 class="text-sm font-extrabold text-slate-900">इम्पैक्ट काउंट सेटिंग्स</h4>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div>
+                <label for="adminExtraWorkersInput" class="block font-bold text-slate-700 mb-1">अतिरिक्त कारीगर</label>
+                <input type="number" id="adminExtraWorkersInput" min="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+              </div>
+              <div>
+                <label for="adminExtraDealsInput" class="block font-bold text-slate-700 mb-1">अतिरिक्त ग्राहक</label>
+                <input type="number" id="adminExtraDealsInput" min="0" class="w-full px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white" />
+              </div>
+            </div>
+            <button type="button" id="saveImpactStatsBtn" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
+              काउंट सेव करें
+            </button>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <h4 class="text-sm font-extrabold text-slate-900">सभी कारीगर (अपडेट / Boost / Featured / हटाएं)</h4>
+          <div id="adminWorkersList" class="space-y-2"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- COMPLETE APPLICATION + CROSS-DEVICE SUPABASE SYNC SCRIPT -->
+  <script>
+  (() => {
+    const SUPABASE_CONFIG = {
+      url: "https://tazziwqrpnwvqjrsbvbk.supabase.co",
+      anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRhenppd3FycG53dnFqcnNidmJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MjYxODUsImV4cCI6MjExMzAwMjE4NX0.z_vCJKIkTKW5pRdS2I18ll9MPKPHjYEYGKDdWo6uKKY",
+      table: "apnakaam_state",
+      rowId: "shared_state_v1"
+    };
+
+    const STORAGE_KEYS = {
+      WORKERS: "apnakaam_workers_v1",
+      WORKS: "apnakaam_work_options_v1",
+      PLANS: "apnakaam_plans_v1",
+      FEE_CONFIG: "apnakaam_fee_config_v1",
+      IMPACT: "apnakaam_impact_v1",
+      VISITS: "apnakaam_visits_v1",
+      UPDATED_AT: "apnakaam_updated_at_v1",
+      SINGLE_ADMIN: "apnakaam_single_admin_v1"
+    };
+
+    const DEFAULT_WORK_OPTIONS = [
+      "Plumber (प्लंबर)",
+      "Electrician (इलेक्ट्रीशियन)",
+      "Carpenter (कारपेंटर)",
+      "Painter (पेंटर)"
+    ];
+
+    const DEFAULT_WORKERS = [
+      {
+        id: "w_ramesh_1",
+        name: "रमेश",
+        phone: "9826100001",
+        category: "Plumber (प्लंबर)",
+        experience: 8,
+        city: "Raipur",
+        area: "शंकर नगर",
+        rate: "₹250 विजिट",
+        skills: "नल फिटिंग, गीज़र, पाइप लीकेज, टंकी मोटर",
+        bio: "8 साल का अनुभव, समय पर पहुँचकर साफ-सफाई से प्लंबिंग का काम।",
+        featured: true,
+        boosted: false,
+        boostLabel: "",
+        rating: 5,
+        reviews: [
+          { name: "अमित", stars: 5, comment: "बढ़िया काम किया।", at: Date.now() - 172800000 },
+          { name: "विकास", stars: 5, comment: "समय पर आए।", at: Date.now() - 86400000 }
+        ],
+        callsCount: 0,
+        dealsCount: 0,
+        planName: "Starter ₹1",
+        createdAt: Date.now() - 86400000 * 5
+      },
+      {
+        id: "w_suresh_2",
+        name: "सुरेश",
+        phone: "9826100002",
+        category: "Electrician (इलेक्ट्रीशियन)",
+        experience: 10,
+        city: "Bhilai",
+        area: "सेक्टर 6",
+        rate: "₹200 विजिट",
+        skills: "MCB, इन्वर्टर, पंखा, हाउस वायरिंग",
+        bio: "घरेलू व कमर्शियल इलेक्ट्रिकल फॉल्ट का सुरक्षित समाधान।",
+        featured: true,
+        boosted: false,
+        boostLabel: "",
+        rating: 5,
+        reviews: [
+          { name: "पूजा", stars: 5, comment: "सही रेट और बढ़िया काम।", at: Date.now() - 86400000 }
+        ],
+        callsCount: 0,
+        dealsCount: 0,
+        planName: "Growth ₹49",
+        createdAt: Date.now() - 86400000 * 4
+      },
+      {
+        id: "w_manoj_3",
+        name: "मनोज यादव",
+        phone: "9826100003",
+        category: "Carpenter (कारपेंटर)",
+        experience: 7,
+        city: "Bilaspur",
+        area: "व्यापार विहार",
+        rate: "₹650 / दिन",
+        skills: "दरवाज़ा, अलमारी, बेड, मॉड्यूलर रिपेयर",
+        bio: "लकड़ी का नया काम और पुराने फर्नीचर की मजबूत मरम्मत।",
+        featured: false,
+        boosted: false,
+        boostLabel: "",
+        rating: 5,
+        reviews: [
+          { name: "दीपक", stars: 5, comment: "मजबूत काम किया।", at: Date.now() - 86400000 }
+        ],
+        callsCount: 0,
+        dealsCount: 0,
+        planName: "Starter ₹1",
+        createdAt: Date.now() - 86400000 * 3
+      },
+      {
+        id: "w_deepak_4",
+        name: "दीपक",
+        phone: "9826100004",
+        category: "Painter (पेंटर)",
+        experience: 6,
+        city: "Jagdalpur",
+        area: "धरमपुरा",
+        rate: "₹12 / वर्गफुट",
+        skills: "वॉल पुट्टी, इंटीरियर पेंट, डिस्टेम्पर, वॉटरप्रूफिंग",
+        bio: "घर की दीवारों की फिनिशिंग और पेंटिंग का भरोसेमंद काम।",
+        featured: false,
+        boosted: false,
+        boostLabel: "",
+        rating: 4,
+        reviews: [
+          { name: "रोहित", stars: 4, comment: "अच्छा काम हुआ।", at: Date.now() - 86400000 }
+        ],
+        callsCount: 0,
+        dealsCount: 0,
+        planName: "Starter ₹1",
+        createdAt: Date.now() - 86400000 * 2
+      }
+    ];
+
+    const DEFAULT_PLANS = [
+      { id: "starter", name: "Starter ₹1" },
+      { id: "growth", name: "Growth ₹49" },
+      { id: "pro", name: "Pro ₹99" }
+    ];
+
+    const DEFAULT_FEE_CONFIG = {
+      feeLabel: "₹1",
+      feeNote: "सीधी लिस्टिंग के लिए"
+    };
+
+    let workers = [];
+    let workOptions = [...DEFAULT_WORK_OPTIONS];
+    let ownerPlans = [...DEFAULT_PLANS];
+    let feeConfig = { ...DEFAULT_FEE_CONFIG };
+    let impactStats = { extraWorkersHired: 0, extraCustomersServed: 0 };
+    let visitStats = { opens: 0, visitors: 0 };
+    let adminConfig = null;
+    let lastSyncedUpdatedAt = 0;
+    let hasPendingLocalChanges = false;
+    let isApplyingCloudState = false;
+    let supabaseAuthBlocked = false;
+    let syncTimer = null;
+    let activeContactWorkerId = null;
+    let activeBoostWorkerId = null;
+    let activeReviewWorkerId = null;
+    let selectedReviewStars = 5;
+    let adminUnlocked = false;
+    let boostOnlyFilter = false;
+    let failedAttempts = 0;
+    let lockoutUntil = 0;
+
+    const $ = (id) => document.getElementById(id);
+
+    function cloneDefaultWorkers() {
+      return DEFAULT_WORKERS.map((w) => ({
+        ...w,
+        reviews: Array.isArray(w.reviews) ? w.reviews.map((r) => ({ ...r })) : []
+      }));
+    }
+
+    function normalizeAdminRecord(rec) {
+      if (rec && rec.lockedOneId === true && rec.uHash && rec.pHash) {
+        return {
+          lockedOneId: true,
+          uHash: String(rec.uHash),
+          pHash: String(rec.pHash),
+          createdAt: Number(rec.createdAt) || Date.now()
+        };
+      }
+      return null;
+    }
+
+    function getSingleAdminRecord() {
+      const fromMemory = normalizeAdminRecord(adminConfig);
+      if (fromMemory) return fromMemory;
+      try {
+        const fromLocal = normalizeAdminRecord(
+          JSON.parse(localStorage.getItem(STORAGE_KEYS.SINGLE_ADMIN) || "null")
+        );
+        if (fromLocal) {
+          adminConfig = fromLocal;
+          return fromLocal;
+        }
+      } catch (_) {}
+      return null;
+    }
+
+    function saveSingleAdminRecord(rec) {
+      const normalized = normalizeAdminRecord(rec);
+      if (!normalized) return null;
+      if (getSingleAdminRecord()) {
+        return getSingleAdminRecord();
+      }
+      adminConfig = normalized;
+      try {
+        localStorage.setItem(STORAGE_KEYS.SINGLE_ADMIN, JSON.stringify(normalized));
+      } catch (_) {}
+      return normalized;
+    }
+
+    function showToast(msg) {
+      const banner = $("toastBanner");
+      const text = $("toastMessage");
+      if (!banner || !text) return;
+      text.textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => banner.classList.add("hidden"), 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function hashCredential(text) {
+      if (window.crypto && window.crypto.subtle) {
+        const enc = new TextEncoder().encode(text);
+        const buf = await window.crypto.subtle.digest("SHA-256", enc);
+        return Array.from(new Uint8Array(buf))
+          .map((b) => b.toString(16).padStart(2, "0"))
+          .join("");
+      }
+      let h = 2166136261;
+      for (let i = 0; i < text.length; i += 1) {
+        h ^= text.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return String(h >>> 0);
+    }
+
+    function clearAdminInputs() {
+      if ($("adminUsernameInput")) $("adminUsernameInput").value = "";
+      if ($("adminPinInput")) $("adminPinInput").value = "";
+      if ($("setupAdminUsernameInput")) $("setupAdminUsernameInput").value = "";
+      if ($("setupAdminPasswordInput")) $("setupAdminPasswordInput").value = "";
+      if ($("setupAdminConfirmPasswordInput")) $("setupAdminConfirmPasswordInput").value = "";
+      $("adminPinError")?.classList.add("hidden");
+      $("adminSetupError")?.classList.add("hidden");
+    }
+
+    function lockAndCloseAdminModal() {
+      adminUnlocked = false;
+      clearAdminInputs();
+      $("adminWorkspace")?.classList.add("hidden");
+      $("adminLockScreen")?.classList.remove("hidden");
+      $("adminModal")?.classList.add("hidden");
+    }
+
+    function isSupabaseReady() {
+      return Boolean(
+        SUPABASE_CONFIG.url &&
+        SUPABASE_CONFIG.url.startsWith("https://") &&
+        SUPABASE_CONFIG.anonKey &&
+        SUPABASE_CONFIG.table &&
+        SUPABASE_CONFIG.rowId
+      );
+    }
+
+    function buildSupabaseHeaders(includePrefer = false) {
+      const key = String(SUPABASE_CONFIG.anonKey || "").trim();
+      const headers = {
+        "Content-Type": "application/json",
+        "apikey": key
+      };
+      if (key.startsWith("eyJ")) {
+        headers["Authorization"] = `Bearer ${key}`;
+      }
+      if (includePrefer) {
+        headers["Prefer"] = "resolution=merge-duplicates,return=representation";
+      }
+      return headers;
+    }
+
+    function getMergedWorkOptions() {
+      const base = workOptions.length ? [...workOptions] : [...DEFAULT_WORK_OPTIONS];
+      workers.forEach((w) => {
+        if (w.category && !base.some((item) => item.toLowerCase() === w.category.toLowerCase())) {
+          base.push(w.category);
+        }
+      });
+      return base;
+    }
+
+    function readLocalState() {
+      try {
+        const rawW = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORKERS) || "null");
+        workers = Array.isArray(rawW) && rawW.length ? rawW : cloneDefaultWorkers();
+      } catch (_) {
+        workers = cloneDefaultWorkers();
+      }
+      try {
+        const rawWorkOpts = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORKS) || "null");
+        workOptions = Array.isArray(rawWorkOpts) && rawWorkOpts.length ? rawWorkOpts : [...DEFAULT_WORK_OPTIONS];
+      } catch (_) {
+        workOptions = [...DEFAULT_WORK_OPTIONS];
+      }
+      try {
+        const rawP = JSON.parse(localStorage.getItem(STORAGE_KEYS.PLANS) || "null");
+        if (Array.isArray(rawP) && rawP.length) ownerPlans = rawP;
+      } catch (_) {}
+      try {
+        const rawF = JSON.parse(localStorage.getItem(STORAGE_KEYS.FEE_CONFIG) || "null");
+        if (rawF && typeof rawF === "object") {
+          feeConfig = {
+            feeLabel: rawF.feeLabel || DEFAULT_FEE_CONFIG.feeLabel,
+            feeNote: rawF.feeNote || DEFAULT_FEE_CONFIG.feeNote
+          };
+        }
+      } catch (_) {}
+      try {
+        const rawI = JSON.parse(localStorage.getItem(STORAGE_KEYS.IMPACT) || "null");
+        if (rawI && typeof rawI === "object") {
+          impactStats = {
+            extraWorkersHired: Number(rawI.extraWorkersHired) || 0,
+            extraCustomersServed: Number(rawI.extraCustomersServed) || 0
+          };
+        }
+      } catch (_) {}
+      try {
+        const rawV = JSON.parse(localStorage.getItem(STORAGE_KEYS.VISITS) || "null");
+        if (rawV && typeof rawV === "object") {
+          visitStats = {
+            opens: Number(rawV.opens) || 0,
+            visitors: Number(rawV.visitors) || 0
+          };
+        }
+      } catch (_) {}
+      try {
+        adminConfig = normalizeAdminRecord(
+          JSON.parse(localStorage.getItem(STORAGE_KEYS.SINGLE_ADMIN) || "null")
+        );
+      } catch (_) {}
+      lastSyncedUpdatedAt = Number(localStorage.getItem(STORAGE_KEYS.UPDATED_AT) || "0") || 0;
+    }
+
+    function recordVisitCounter() {
+      visitStats.opens = (Number(visitStats.opens) || 0) + 1;
+      const seenKey = "apnakaam_seen_visitor_v1";
+      try {
+        if (!sessionStorage.getItem(seenKey)) {
+          sessionStorage.setItem(seenKey, "1");
+          visitStats.visitors = (Number(visitStats.visitors) || 0) + 1;
+        }
+      } catch (_) {
+        visitStats.visitors = Math.max(1, Number(visitStats.visitors) || 0);
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.VISITS, JSON.stringify(visitStats));
+      } catch (_) {}
+      updateTopCounters();
+    }
+
+    function writeLocalState(updatedAtTs) {
+      lastSyncedUpdatedAt = Math.max(Number(updatedAtTs) || 0, Date.now());
+      try {
+        localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
+        localStorage.setItem(STORAGE_KEYS.WORKS, JSON.stringify(workOptions));
+        localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(ownerPlans));
+        localStorage.setItem(STORAGE_KEYS.FEE_CONFIG, JSON.stringify(feeConfig));
+        localStorage.setItem(STORAGE_KEYS.IMPACT, JSON.stringify(impactStats));
+        localStorage.setItem(STORAGE_KEYS.VISITS, JSON.stringify(visitStats));
+        if (adminConfig) {
+          localStorage.setItem(STORAGE_KEYS.SINGLE_ADMIN, JSON.stringify(adminConfig));
+        }
+        localStorage.setItem(STORAGE_KEYS.UPDATED_AT, String(lastSyncedUpdatedAt));
+      } catch (_) {}
+    }
+
+    function buildPayload() {
+      return {
+        updatedAt: lastSyncedUpdatedAt || Date.now(),
+        workers: workers.length ? workers : cloneDefaultWorkers(),
+        workOptions: workOptions.length ? workOptions : [...DEFAULT_WORK_OPTIONS],
+        ownerPlans,
+        feeConfig,
+        impactStats,
+        visitStats,
+        adminConfig: getSingleAdminRecord()
+      };
+    }
+
+    function updateSyncStatus(msg) {
+      const el = $("adminSyncStatus");
+      if (el) el.textContent = `Supabase स्थिति: ${msg}`;
+    }
+
+    async function pushToSupabase() {
+      if (!isSupabaseReady() || supabaseAuthBlocked) return false;
+      const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/+$/, "");
+      const table = encodeURIComponent(SUPABASE_CONFIG.table.trim());
+      const rowId = encodeURIComponent(SUPABASE_CONFIG.rowId.trim());
+      const payload = buildPayload();
+      const ts = Number(payload.updatedAt) || Date.now();
+
+      try {
+        const patchResp = await fetch(`${baseUrl}/rest/v1/${table}?id=eq.${rowId}`, {
+          method: "PATCH",
+          headers: buildSupabaseHeaders(false),
+          body: JSON.stringify({ updated_at: ts, payload }),
+          cache: "no-store"
+        });
+
+        if (patchResp.status === 401 || patchResp.status === 403) {
+          supabaseAuthBlocked = true;
+          updateSyncStatus(`त्रुटि HTTP ${patchResp.status}`);
+          return false;
+        }
+
+        if (patchResp.ok) {
+          const updated = await patchResp.json().catch(() => []);
+          if (Array.isArray(updated) && updated.length > 0) {
+            hasPendingLocalChanges = false;
+            updateSyncStatus("सभी डिवाइस में सिंक ✓");
+            return true;
+          }
+        }
+
+        const postResp = await fetch(`${baseUrl}/rest/v1/${table}?on_conflict=id`, {
+          method: "POST",
+          headers: buildSupabaseHeaders(true),
+          body: JSON.stringify([{
+            id: SUPABASE_CONFIG.rowId.trim(),
+            updated_at: ts,
+            payload
+          }]),
+          cache: "no-store"
+        });
+
+        if (postResp.status === 401 || postResp.status === 403) {
+          supabaseAuthBlocked = true;
+          updateSyncStatus(`त्रुटि HTTP ${postResp.status}`);
+          return false;
+        }
+
+        if (postResp.ok) {
+          hasPendingLocalChanges = false;
+          updateSyncStatus("सभी डिवाइस में सिंक ✓");
+          return true;
+        }
+
+        updateSyncStatus(`पुश विफल (HTTP ${postResp.status})`);
+        return false;
+      } catch (_) {
+        updateSyncStatus("नेटवर्क त्रुटि (लोकल सुरक्षित)");
+        return false;
+      }
+    }
+
+    function refreshAdminLockScreenState() {
+      if ($("adminModal")?.classList.contains("hidden") || adminUnlocked) return;
+      const singleAdmin = getSingleAdminRecord();
+      if (singleAdmin) {
+        $("adminSetupForm")?.classList.add("hidden");
+        $("adminPinForm")?.classList.remove("hidden");
+      } else {
+        $("adminSetupForm")?.classList.remove("hidden");
+        $("adminPinForm")?.classList.add("hidden");
+      }
+    }
+
+    async function pullFromSupabase(forceApply = false) {
+      if (!isSupabaseReady() || supabaseAuthBlocked || isApplyingCloudState) return false;
+      if (hasPendingLocalChanges && !forceApply) return false;
+
+      const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/+$/, "");
+      const table = encodeURIComponent(SUPABASE_CONFIG.table.trim());
+      const rowId = encodeURIComponent(SUPABASE_CONFIG.rowId.trim());
+
+      try {
+        const resp = await fetch(
+          `${baseUrl}/rest/v1/${table}?id=eq.${rowId}&select=payload,updated_at`,
+          {
+            method: "GET",
+            headers: buildSupabaseHeaders(false),
+            cache: "no-store"
+          }
+        );
+
+        if (resp.status === 401 || resp.status === 403) {
+          supabaseAuthBlocked = true;
+          updateSyncStatus(`त्रुटि HTTP ${resp.status}`);
+          return false;
+        }
+
+        if (!resp.ok) {
+          updateSyncStatus(`पुल विफल (HTTP ${resp.status})`);
+          return false;
+        }
+
+        const rows = await resp.json();
+        if (!Array.isArray(rows) || !rows.length || !rows[0]?.payload) {
+          updateSyncStatus("Supabase तैयार");
+          return false;
+        }
+
+        const remoteData = rows[0].payload;
+        const remoteTs = Math.max(
+          Number(rows[0].updated_at) || 0,
+          Number(remoteData.updatedAt) || 0
+        );
+
+        const remoteAdmin = normalizeAdminRecord(remoteData.adminConfig);
+        if (remoteAdmin && !getSingleAdminRecord()) {
+          adminConfig = remoteAdmin;
+          try {
+            localStorage.setItem(STORAGE_KEYS.SINGLE_ADMIN, JSON.stringify(remoteAdmin));
+          } catch (_) {}
+          refreshAdminLockScreenState();
+        }
+
+        // Never overwrite active records with an empty cloud worker list
+        if (!Array.isArray(remoteData.workers) || remoteData.workers.length === 0) {
+          if (!workers.length) workers = cloneDefaultWorkers();
+          updateSyncStatus("रिकॉर्ड सुरक्षित ✓");
+          return Boolean(remoteAdmin);
+        }
+
+        if (!forceApply && remoteTs > 0 && remoteTs <= lastSyncedUpdatedAt) {
+          updateSyncStatus("सभी डिवाइस अप-टू-डेट ✓");
+          return Boolean(remoteAdmin);
+        }
+
+        isApplyingCloudState = true;
+        try {
+          workers = remoteData.workers;
+          if (Array.isArray(remoteData.workOptions) && remoteData.workOptions.length) {
+            workOptions = remoteData.workOptions;
+          } else if (!workOptions.length) {
+            workOptions = [...DEFAULT_WORK_OPTIONS];
+          }
+          if (Array.isArray(remoteData.ownerPlans) && remoteData.ownerPlans.length) {
+            ownerPlans = remoteData.ownerPlans;
+          }
+          if (remoteData.feeConfig && typeof remoteData.feeConfig === "object") {
+            feeConfig = {
+              feeLabel: remoteData.feeConfig.feeLabel || DEFAULT_FEE_CONFIG.feeLabel,
+              feeNote: remoteData.feeConfig.feeNote || DEFAULT_FEE_CONFIG.feeNote
+            };
+          }
+          if (remoteData.impactStats && typeof remoteData.impactStats === "object") {
+            impactStats = {
+              extraWorkersHired: Number(remoteData.impactStats.extraWorkersHired) || 0,
+              extraCustomersServed: Number(remoteData.impactStats.extraCustomersServed) || 0
+            };
+          }
+          if (remoteData.visitStats && typeof remoteData.visitStats === "object") {
+            visitStats = {
+              opens: Math.max(Number(visitStats.opens) || 0, Number(remoteData.visitStats.opens) || 0),
+              visitors: Math.max(Number(visitStats.visitors) || 0, Number(remoteData.visitStats.visitors) || 0)
+            };
+          }
+          hasPendingLocalChanges = false;
+          writeLocalState(remoteTs || Date.now());
+          syncFeeUI();
+          populatePlanSelects();
+          populateWorkDatalist();
+          renderQuickWorkChips();
+          renderCityDropdown();
+          renderWorkDropdown();
+          renderWorkers();
+          refreshAdminLockScreenState();
+          if (adminUnlocked) renderAdminPanel();
+          updateSyncStatus("सभी डिवाइस में सिंक ✓");
+          return true;
+        } finally {
+          isApplyingCloudState = false;
+        }
+      } catch (_) {
+        updateSyncStatus("कनेक्शन नहीं हो सका");
+        return false;
+      }
+    }
+
+    function scheduleSync(ts = Date.now()) {
+      if (isApplyingCloudState) return;
+      if (!workers.length) workers = cloneDefaultWorkers();
+      if (!workOptions.length) workOptions = [...DEFAULT_WORK_OPTIONS];
+      hasPendingLocalChanges = true;
+      writeLocalState(ts);
+      syncFeeUI();
+      populatePlanSelects();
+      populateWorkDatalist();
+      renderQuickWorkChips();
+      renderCityDropdown();
+      renderWorkDropdown();
+      renderWorkers();
+      if (adminUnlocked) renderAdminPanel();
+      clearTimeout(syncTimer);
+      syncTimer = setTimeout(() => {
+        pushToSupabase();
+      }, 200);
+    }
+
+    function syncFeeUI() {
+      const feeText = `${feeConfig.feeLabel || "₹1"}${feeConfig.feeNote ? ` (${feeConfig.feeNote})` : ""}`;
+      if ($("activePlansSummary")) $("activePlansSummary").textContent = `रजिस्ट्रेशन फ़ीस: ${feeConfig.feeLabel || "₹1"}`;
+      if ($("registerFeeBanner")) $("registerFeeBanner").textContent = `रजिस्ट्रेशन फ़ीस: ${feeText}`;
+      if ($("monoRegFeeText")) $("monoRegFeeText").textContent = feeConfig.feeLabel || "₹1";
+      if ($("adminRegFeeLabelInput")) $("adminRegFeeLabelInput").value = feeConfig.feeLabel || "";
+      if ($("adminRegFeeNoteInput")) $("adminRegFeeNoteInput").value = feeConfig.feeNote || "";
+      if ($("adminExtraWorkersInput")) $("adminExtraWorkersInput").value = Number(impactStats.extraWorkersHired) || 0;
+      if ($("adminExtraDealsInput")) $("adminExtraDealsInput").value = Number(impactStats.extraCustomersServed) || 0;
+    }
+
+    function updateTopCounters() {
+      const totalDeals =
+        workers.reduce((s, w) => s + (Number(w.dealsCount) || 0), 0) +
+        (Number(impactStats.extraCustomersServed) || 0);
+      const hiredCount = workers.length + (Number(impactStats.extraWorkersHired) || 0);
+
+      if ($("heroImpactText")) {
+        $("heroImpactText").textContent = `${hiredCount} कारीगरों को काम मिला • ${totalDeals} ग्राहकों ने काम करवाया`;
+      }
+      if ($("heroVisitText")) {
+        $("heroVisitText").textContent = `${Number(visitStats.opens) || 0} ओपन (${Number(visitStats.visitors) || 0} विज़िटर)`;
+      }
+    }
+
+    function updateRevenueSimulator() {
+      const subs = Math.max(0, Number($("simSubscribersInput")?.value || 0));
+      const price = Math.max(0, Number($("simAvgPriceInput")?.value || 0));
+      const total = subs * price;
+      if ($("simMonthlyRevenueText")) {
+        $("simMonthlyRevenueText").textContent = `अनुमानित मासिक कमाई: ₹${total.toLocaleString("en-IN")}`;
+      }
+    }
+
+    function populateWorkDatalist() {
+      const dl = $("workCategoryDatalist");
+      if (!dl) return;
+      dl.innerHTML = getMergedWorkOptions()
+        .map((opt) => `<option value="${escapeHtml(opt)}"></option>`)
+        .join("");
+    }
+
+    function renderQuickWorkChips() {
+      const box = $("quickWorkChips");
+      if (!box) return;
+      const activeWork = ($("workSearchInput")?.value || "").trim().toLowerCase();
+      const chips = ["", ...getMergedWorkOptions()];
+
+      box.innerHTML = chips
+        .map((item) => {
+          const shortLabel = item ? item.split("(")[0].trim() : "सभी काम";
+          const selected = (!item && !activeWork) || (item && activeWork === item.toLowerCase());
+          return `
+            <button
+              type="button"
+              data-work="${escapeHtml(item)}"
+              class="work-chip-btn px-3 py-1 rounded-full ${
+                selected
+                  ? "bg-orange-600 text-white font-semibold"
+                  : "bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100"
+              }"
+            >
+              ${escapeHtml(shortLabel)}
+            </button>
+          `;
+        })
+        .join("");
+
+      box.querySelectorAll(".work-chip-btn").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const val = chip.dataset.work || "";
+          $("workSearchInput").value = val;
+          $("clearWorkBtn")?.classList.toggle("hidden", !val);
+          renderWorkers();
+        });
+      });
+    }
+
+    function getFilteredWorkers() {
+      const cityVal = ($("citySearchInput")?.value || "").trim().toLowerCase();
+      const workVal = ($("workSearchInput")?.value || "").trim().toLowerCase();
+      const minRating = parseFloat($("minRatingSelect")?.value || "0") || 0;
+      const sortBy = $("sortBySelect")?.value || "featured";
+
+      const list = workers.filter((w) => {
+        const cityMatch = !cityVal || String(w.city || "").toLowerCase().includes(cityVal);
+        const workMatch = !workVal || String(w.category || "").toLowerCase().includes(workVal);
+        const ratingMatch = (Number(w.rating) || 0) >= minRating;
+        const boostMatch = !boostOnlyFilter || Boolean(w.boosted || w.featured);
+        return cityMatch && workMatch && ratingMatch && boostMatch;
+      });
+
+      if (sortBy === "featured") {
+        list.sort(
+          (a, b) =>
+            Number(Boolean(b.boosted)) - Number(Boolean(a.boosted)) ||
+            Number(Boolean(b.featured)) - Number(Boolean(a.featured)) ||
+            (b.rating || 0) - (a.rating || 0)
+        );
+      } else if (sortBy === "rating_desc") {
+        list.sort((a, b) => (Number(b.rating) || 0) - (Number(a.rating) || 0));
+      } else if (sortBy === "exp_desc") {
+        list.sort((a, b) => (Number(b.experience) || 0) - (Number(a.experience) || 0));
+      } else if (sortBy === "newest") {
+        list.sort((a, b) => (Number(b.createdAt) || 0) - (Number(a.createdAt) || 0));
+      }
+
+      return list;
+    }
+
+    function renderCityDropdown() {
+      const menu = $("cityDropdownMenu");
+      if (!menu) return;
+      const typed = ($("citySearchInput")?.value || "").trim().toLowerCase();
+      const cities = [...new Set(workers.map((w) => w.city).filter(Boolean))];
+      const matches = cities.filter((c) => !typed || c.toLowerCase().includes(typed));
+
+      const allBtn = `<button type="button" data-city-val="" class="city-pick-btn w-full text-left px-3.5 py-2 text-xs sm:text-sm hover:bg-amber-50 text-orange-700 font-semibold border-b border-slate-100">सभी शहर</button>`;
+      const listHtml = matches.length
+        ? matches
+            .map(
+              (c) =>
+                `<button type="button" data-city-val="${escapeHtml(c)}" class="city-pick-btn w-full text-left px-3.5 py-2 text-xs sm:text-sm hover:bg-amber-50 text-slate-800 font-medium">${escapeHtml(c)}</button>`
+            )
+            .join("")
+        : `<div class="px-3.5 py-2.5 text-xs text-slate-400">कोई शहर नहीं मिला</div>`;
+
+      menu.innerHTML = allBtn + listHtml;
+      menu.querySelectorAll(".city-pick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $("citySearchInput").value = btn.dataset.cityVal || "";
+          $("clearCityBtn")?.classList.toggle("hidden", !$("citySearchInput").value);
+          menu.classList.add("hidden");
+          renderWorkers();
+        });
+      });
+    }
+
+    function renderWorkDropdown() {
+      const menu = $("workDropdownMenu");
+      if (!menu) return;
+      const typed = ($("workSearchInput")?.value || "").trim().toLowerCase();
+      const works = getMergedWorkOptions();
+      const matches = works.filter((k) => !typed || k.toLowerCase().includes(typed));
+
+      const allBtn = `<button type="button" data-work-val="" class="work-pick-btn w-full text-left px-3.5 py-2 text-xs sm:text-sm hover:bg-amber-50 text-orange-700 font-semibold border-b border-slate-100">सभी काम</button>`;
+      const listHtml = matches.length
+        ? matches
+            .map(
+              (k) =>
+                `<button type="button" data-work-val="${escapeHtml(k)}" class="work-pick-btn w-full text-left px-3.5 py-2 text-xs sm:text-sm hover:bg-amber-50 text-slate-800 font-medium">${escapeHtml(k)}</button>`
+            )
+            .join("")
+        : `<div class="px-3.5 py-2.5 text-xs text-slate-400">कोई काम नहीं मिला</div>`;
+
+      menu.innerHTML = allBtn + listHtml;
+      menu.querySelectorAll(".work-pick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $("workSearchInput").value = btn.dataset.workVal || "";
+          $("clearWorkBtn")?.classList.toggle("hidden", !$("workSearchInput").value);
+          menu.classList.add("hidden");
+          renderWorkers();
+        });
+      });
+    }
+
+    function updateFilterSummary(filteredCount) {
+      const cityVal = ($("citySearchInput")?.value || "").trim();
+      const workVal = ($("workSearchInput")?.value || "").trim();
+      const minRating = parseFloat($("minRatingSelect")?.value || "0") || 0;
+      const parts = [];
+      if (cityVal) parts.push(`शहर: ${cityVal}`);
+      if (workVal) parts.push(`काम: ${workVal}`);
+      if (minRating > 0) parts.push(`रेटिंग: ${minRating}+ ★`);
+      if (boostOnlyFilter) parts.push("Boosted / Featured");
+
+      if ($("activeFiltersSummary")) {
+        $("activeFiltersSummary").textContent = parts.length
+          ? `${parts.join(" • ")} (${filteredCount} परिणाम)`
+          : "सभी उपलब्ध कारीगर दिखाए जा रहे हैं";
+      }
+
+      renderQuickWorkChips();
+
+      if ($("boostOnlyToggleBtn")) {
+        $("boostOnlyToggleBtn").className = boostOnlyFilter
+          ? "px-3 py-1 rounded-xl bg-orange-600 text-white text-xs font-bold transition"
+          : "px-3 py-1 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-950 text-xs font-bold transition";
+      }
+    }
+
+    function renderWorkers() {
+      const grid = $("workersGrid");
+      const emptyBox = $("emptyStateBox");
+      const countText = $("workersCountText");
+      const impactText = $("directoryImpactSummary");
+      if (!grid) return;
+
+      updateTopCounters();
+
+      const filtered = getFilteredWorkers();
+      const totalCalls = workers.reduce((s, w) => s + (Number(w.callsCount) || 0), 0);
+      const totalDeals =
+        workers.reduce((s, w) => s + (Number(w.dealsCount) || 0), 0) +
+        (Number(impactStats.extraCustomersServed) || 0);
+
+      if (countText) countText.textContent = `कुल ${filtered.length} कारीगर उपलब्ध`;
+      if (impactText) impactText.textContent = `Call: ${totalCalls} • डील: ${totalDeals}`;
+      updateFilterSummary(filtered.length);
+
+      if (!filtered.length) {
+        grid.innerHTML = "";
+        emptyBox?.classList.remove("hidden");
+        return;
+      }
+
+      emptyBox?.classList.add("hidden");
+      grid.innerHTML = filtered
+        .map((w) => {
+          const ratingVal = Number(w.rating || 0);
+          const ratingShort = Number.isInteger(ratingVal) ? String(ratingVal) : ratingVal.toFixed(1);
+          const reviewCount = Array.isArray(w.reviews) ? w.reviews.length : 0;
+          const calls = Number(w.callsCount) || 0;
+          const deals = Number(w.dealsCount) || 0;
+          const cleanPhone = String(w.phone || "").replace(/\D/g, "");
+          const waNumber = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
+
+          const leftBadge = w.boosted
+            ? `<span class="font-bold text-orange-700 bg-orange-100 px-2 py-0.5 rounded-full">🚀 Boosted</span>`
+            : w.featured
+            ? `<span class="font-bold text-amber-700">★ Featured</span>`
+            : `<span></span>`;
+
+          return `
+            <article class="bg-white rounded-2xl border ${w.boosted ? "border-orange-300 ring-1 ring-orange-200" : "border-amber-200/80"} p-5 shadow-2xs flex flex-col justify-between gap-4">
+              <div class="space-y-2.5">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  ${leftBadge}
+                  <div class="flex items-center gap-2">
+                    <span class="font-semibold text-slate-600">${escapeHtml(w.planName || "Starter ₹1")}</span>
+                    <button type="button" data-boost-id="${escapeHtml(w.id)}" class="open-boost-btn text-[11px] font-bold text-orange-700 hover:underline">
+                      🚀 Boost
+                    </button>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 class="text-lg font-extrabold text-slate-900 leading-snug">${escapeHtml(w.name)}</h3>
+                  <p class="text-xs font-semibold text-orange-700">${escapeHtml(w.category)}</p>
+                </div>
+
+                <p class="text-xs text-slate-600">
+                  📍 ${escapeHtml(w.area ? `${w.area}, ` : "")}${escapeHtml(w.city)} • 💼 ${Number(w.experience || 0)} साल अनुभव • ★ ${ratingShort} (${reviewCount} रिव्यू)
+                </p>
+
+                <div class="inline-block bg-amber-50 border border-amber-200/80 text-slate-900 font-bold text-xs px-3 py-1.5 rounded-lg">
+                  रेट: ${escapeHtml(w.rate || "बातचीत से")}
+                </div>
+
+                ${w.skills ? `<p class="text-xs text-slate-600"><strong class="text-slate-800">काम की डिटेल:</strong> ${escapeHtml(w.skills)}</p>` : ""}
+                ${w.bio ? `<p class="text-xs text-slate-600 leading-relaxed">${escapeHtml(w.bio)}</p>` : ""}
+              </div>
+
+              <div class="space-y-3 pt-2 border-t border-slate-100">
+                <div class="flex items-center justify-between gap-2 text-xs">
+                  <button type="button" data-review-id="${escapeHtml(w.id)}" class="open-review-btn font-bold text-orange-700 hover:underline">
+                    ★ रिव्यू दें (${ratingShort} • ${reviewCount})
+                  </button>
+                  <span class="text-slate-500">काम काउंट: ${deals} (Call: ${calls} • डील: ${deals})</span>
+                </div>
+
+                <div class="grid grid-cols-3 gap-2">
+                  <a
+                    href="tel:${escapeHtml(cleanPhone)}"
+                    data-call-id="${escapeHtml(w.id)}"
+                    class="call-action-btn inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 transition"
+                  >
+                    <span>📞</span>
+                    <span>Call करें</span>
+                  </a>
+
+                  <a
+                    href="https://wa.me/${escapeHtml(waNumber)}"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-call-id="${escapeHtml(w.id)}"
+                    class="call-action-btn inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700 transition"
+                  >
+                    <span>💬</span>
+                    <span>WhatsApp</span>
+                  </a>
+
+                  <button
+                    type="button"
+                    data-contact-id="${escapeHtml(w.id)}"
+                    class="open-contact-btn inline-flex items-center justify-center py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition"
+                  >
+                    डील
+                  </button>
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join("");
+
+      grid.querySelectorAll(".call-action-btn").forEach((el) => {
+        el.addEventListener("click", () => {
+          const w = workers.find((item) => item.id === el.dataset.callId);
+          if (!w) return;
+          w.callsCount = (Number(w.callsCount) || 0) + 1;
+          scheduleSync(Date.now());
+        });
+      });
+
+      grid.querySelectorAll(".open-contact-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openContactModal(btn.dataset.contactId));
+      });
+
+      grid.querySelectorAll(".open-boost-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openBoostModal(btn.dataset.boostId));
+      });
+
+      grid.querySelectorAll(".open-review-btn").forEach((btn) => {
+        btn.addEventListener("click", () => openReviewModal(btn.dataset.reviewId));
+      });
+    }
+
+    function populatePlanSelects() {
+      const regSel = $("regPlanSelect");
+      const opts = ownerPlans
+        .map((p) => `<option value="${escapeHtml(p.name)}">${escapeHtml(p.name)}</option>`)
+        .join("");
+      if (regSel) regSel.innerHTML = opts;
+    }
+
+    function openRegisterModal(editWorker = null) {
+      populateWorkDatalist();
+      $("registerWorkerForm").reset();
+      $("editWorkerId").value = editWorker ? editWorker.id : "";
+      $("registerModalTitle").textContent = editWorker ? "कारीगर विवरण अपडेट करें" : "कारीगर रजिस्टर करें";
+      if (editWorker) {
+        $("regName").value = editWorker.name || "";
+        $("regPhone").value = editWorker.phone || "";
+        $("regCategory").value = editWorker.category || "";
+        $("regExperience").value = editWorker.experience || 0;
+        $("regCity").value = editWorker.city || "";
+        $("regArea").value = editWorker.area || "";
+        $("regRate").value = editWorker.rate || "";
+        $("regSkills").value = editWorker.skills || "";
+        $("regBio").value = editWorker.bio || "";
+        $("regFeatured").checked = Boolean(editWorker.featured);
+        $("regBoosted").checked = Boolean(editWorker.boosted);
+        if (editWorker.planName && $("regPlanSelect")) $("regPlanSelect").value = editWorker.planName;
+      }
+      $("registerModal").classList.remove("hidden");
+    }
+
+    function handleRegisterSubmit(e) {
+      e.preventDefault();
+      const categoryVal = $("regCategory").value.trim();
+      if (categoryVal && !workOptions.some((x) => x.toLowerCase() === categoryVal.toLowerCase())) {
+        workOptions.push(categoryVal);
+      }
+
+      const editId = $("editWorkerId").value.trim();
+      const record = {
+        id: editId || `w_${Date.now()}`,
+        name: $("regName").value.trim(),
+        phone: $("regPhone").value.trim(),
+        category: categoryVal,
+        experience: parseFloat($("regExperience").value) || 0,
+        city: $("regCity").value.trim(),
+        area: $("regArea").value.trim(),
+        rate: $("regRate").value.trim(),
+        planName: $("regPlanSelect").value || "Starter ₹1",
+        skills: $("regSkills").value.trim(),
+        bio: $("regBio").value.trim(),
+        featured: $("regFeatured").checked,
+        boosted: $("regBoosted").checked,
+        boostLabel: $("regBoosted").checked ? "Boosted" : "",
+        rating: 5,
+        reviews: [],
+        callsCount: 0,
+        dealsCount: 0,
+        createdAt: Date.now()
+      };
+
+      if (editId) {
+        const idx = workers.findIndex((w) => w.id === editId);
+        if (idx >= 0) {
+          record.rating = workers[idx].rating;
+          record.reviews = workers[idx].reviews || [];
+          record.callsCount = workers[idx].callsCount || 0;
+          record.dealsCount = workers[idx].dealsCount || 0;
+          record.createdAt = workers[idx].createdAt || Date.now();
+          workers[idx] = record;
+        }
+      } else {
+        workers.unshift(record);
+      }
+
+      $("registerModal").classList.add("hidden");
+      scheduleSync(Date.now());
+      showToast(editId ? "कारीगर विवरण अपडेट हो गया!" : "नई कारीगर प्रोफाइल सेव हो गई!");
+    }
+
+    function openContactModal(workerId) {
+      const w = workers.find((item) => item.id === workerId);
+      if (!w) return;
+      activeContactWorkerId = workerId;
+      $("contactModalBody").innerHTML = `
+        <p><strong>नाम:</strong> ${escapeHtml(w.name)}</p>
+        <p><strong>काम:</strong> ${escapeHtml(w.category)}</p>
+        <p><strong>काम की डिटेल:</strong> ${escapeHtml(w.skills || "-")}</p>
+        <p><strong>शहर:</strong> ${escapeHtml(w.area ? `${w.area}, ` : "")}${escapeHtml(w.city)}</p>
+        <p><strong>रेट:</strong> ${escapeHtml(w.rate)}</p>
+        <p><strong>फ़ोन:</strong> ${escapeHtml(w.phone)}</p>
+      `;
+      $("contactModal").classList.remove("hidden");
+    }
+
+    function handleConfirmDeal() {
+      if (!activeContactWorkerId) return;
+      const w = workers.find((item) => item.id === activeContactWorkerId);
+      if (!w) return;
+      w.dealsCount = (Number(w.dealsCount) || 0) + 1;
+      $("contactModal").classList.add("hidden");
+      scheduleSync(Date.now());
+      showToast("डील पक्का हो गया!");
+    }
+
+    function openBoostModal(workerId) {
+      const w = workers.find((item) => item.id === workerId);
+      if (!w) return;
+      activeBoostWorkerId = workerId;
+      $("boostWorkerNameSub").textContent = `${w.name} • ${w.category} (${w.city})`;
+      $("boostModal").classList.remove("hidden");
+    }
+
+    function handleActivateBoost() {
+      if (!activeBoostWorkerId) return;
+      const w = workers.find((item) => item.id === activeBoostWorkerId);
+      if (!w) return;
+      const pkg = document.querySelector('input[name="boostPackage"]:checked')?.value || "7 दिन • ₹29";
+      w.boosted = true;
+      w.featured = true;
+      w.boostLabel = pkg;
+      $("boostModal").classList.add("hidden");
+      scheduleSync(Date.now());
+      showToast(`${w.name} की ID Boost हो गई (${pkg})`);
+    }
+
+    function renderStarPicker() {
+      const picker = $("starPicker");
+      if (!picker) return;
+      picker.innerHTML = [1, 2, 3, 4, 5]
+        .map(
+          (n) =>
+            `<button type="button" data-star="${n}" class="star-btn text-2xl ${n <= selectedReviewStars ? "text-amber-500" : "text-slate-300"}">★</button>`
+        )
+        .join("");
+      $("starLabelText").textContent = `${selectedReviewStars} स्टार चुना गया`;
+      picker.querySelectorAll(".star-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          selectedReviewStars = Number(b.dataset.star);
+          renderStarPicker();
+        });
+      });
+    }
+
+    function openReviewModal(workerId) {
+      const w = workers.find((item) => item.id === workerId);
+      if (!w) return;
+      activeReviewWorkerId = workerId;
+      selectedReviewStars = 5;
+      renderStarPicker();
+      $("reviewWorkerSubtitle").textContent = `${w.name} — ${w.category}`;
+      const list = $("existingReviewsList");
+      const revs = Array.isArray(w.reviews) ? w.reviews : [];
+      list.innerHTML = revs.length
+        ? revs
+            .map(
+              (r) =>
+                `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200"><strong>${escapeHtml(r.name)}</strong> • ★ ${r.stars}<p class="text-slate-600 mt-0.5">${escapeHtml(r.comment)}</p></div>`
+            )
+            .join("")
+        : `<p class="text-slate-400">अभी कोई रिव्यू नहीं है।</p>`;
+      $("reviewModal").classList.remove("hidden");
+    }
+
+    function handleReviewSubmit(e) {
+      e.preventDefault();
+      const w = workers.find((item) => item.id === activeReviewWorkerId);
+      if (!w) return;
+      if (!Array.isArray(w.reviews)) w.reviews = [];
+      w.reviews.unshift({
+        name: $("reviewerName").value.trim(),
+        stars: selectedReviewStars,
+        comment: $("reviewComment").value.trim(),
+        at: Date.now()
+      });
+      const avg = w.reviews.reduce((s, r) => s + (Number(r.stars) || 5), 0) / w.reviews.length;
+      w.rating = Number(avg.toFixed(1));
+      $("reviewForm").reset();
+      $("reviewModal").classList.add("hidden");
+      scheduleSync(Date.now());
+      showToast("रिव्यू सेव हो गया!");
+    }
+
+    async function openAdminModal() {
+      clearAdminInputs();
+      $("adminModal").classList.remove("hidden");
+      if (!getSingleAdminRecord() && !supabaseAuthBlocked) {
+        await pullFromSupabase(true);
+      }
+      const singleAdmin = getSingleAdminRecord();
+      if (adminUnlocked && singleAdmin) {
+        $("adminLockScreen").classList.add("hidden");
+        $("adminWorkspace").classList.remove("hidden");
+        renderAdminPanel();
+      } else {
+        adminUnlocked = false;
+        $("adminWorkspace").classList.add("hidden");
+        $("adminLockScreen").classList.remove("hidden");
+        if (!singleAdmin) {
+          $("adminSetupForm").classList.remove("hidden");
+          $("adminPinForm").classList.add("hidden");
+        } else {
+          $("adminSetupForm").classList.add("hidden");
+          $("adminPinForm").classList.remove("hidden");
+        }
+      }
+    }
+
+    function renderAdminPanel() {
+      syncFeeUI();
+      updateRevenueSimulator();
+      renderAdminWorkOptions();
+      renderAdminPlans();
+      renderAdminWorkers();
+    }
+
+    function renderAdminWorkOptions() {
+      const box = $("adminWorkOptionsList");
+      if (!box) return;
+      const items = getMergedWorkOptions();
+      box.innerHTML = items
+        .map(
+          (wName, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-orange-200 font-semibold text-slate-800">
+            <span>${escapeHtml(wName)}</span>
+            <button type="button" data-rename-idx="${idx}" title="नाम बदलें" class="rename-work-btn text-blue-600 font-bold hover:text-blue-800">✎</button>
+            <button type="button" data-del-work="${escapeHtml(wName)}" title="हटाएं" class="del-work-btn text-red-600 font-bold hover:text-red-800">✕</button>
+          </span>
+        `
+        )
+        .join("");
+
+      box.querySelectorAll(".rename-work-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const idx = Number(btn.dataset.renameIdx);
+          const currentName = items[idx] || "";
+          const updated = prompt("नया काम का नाम लिखें:", currentName);
+          if (!updated || !updated.trim()) return;
+          const cleanNew = updated.trim();
+          if (!workOptions.includes(currentName)) {
+            workOptions.push(currentName);
+          }
+          workOptions = workOptions.map((item) => (item === currentName ? cleanNew : item));
+          workers.forEach((w) => {
+            if (w.category === currentName) w.category = cleanNew;
+          });
+          if ($("workSearchInput")?.value === currentName) {
+            $("workSearchInput").value = cleanNew;
+          }
+          scheduleSync(Date.now());
+          showToast("काम का नाम अपडेट हो गया!");
+        });
+      });
+
+      box.querySelectorAll(".del-work-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.dataset.delWork;
+          if (workOptions.length <= 1) {
+            showToast("कम से कम 1 काम का विकल्प रहना ज़रूरी है");
+            return;
+          }
+          workOptions = workOptions.filter((item) => item !== target);
+          if ($("workSearchInput")?.value === target) {
+            $("workSearchInput").value = "";
+            $("clearWorkBtn")?.classList.add("hidden");
+          }
+          scheduleSync(Date.now());
+          showToast("काम विकल्प हटा दिया गया");
+        });
+      });
+    }
+
+    function renderAdminPlans() {
+      const box = $("adminPlansList");
+      if (!box) return;
+      box.innerHTML = ownerPlans
+        .map(
+          (p) => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white border border-slate-300 font-semibold text-slate-800">
+            <span>${escapeHtml(p.name)}</span>
+            <button type="button" data-plan-id="${escapeHtml(p.id)}" class="del-plan-btn text-red-600 font-bold hover:text-red-800">✕</button>
+          </span>
+        `
+        )
+        .join("");
+
+      box.querySelectorAll(".del-plan-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          if (ownerPlans.length <= 1) {
+            showToast("कम से कम 1 प्लान रहना ज़रूरी है");
+            return;
+          }
+          ownerPlans = ownerPlans.filter((item) => item.id !== btn.dataset.planId);
+          scheduleSync(Date.now());
+          showToast("प्लान हटा दिया गया");
+        });
+      });
+    }
+
+    function renderAdminWorkers() {
+      const box = $("adminWorkersList");
+      if (!box) return;
+      box.innerHTML = workers
+        .map(
+          (w) => `
+          <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="space-y-0.5">
+              <div>
+                <strong>${escapeHtml(w.name)}</strong> (${escapeHtml(w.category)}) • ${escapeHtml(w.city)}${w.area ? `, ${escapeHtml(w.area)}` : ""} • फ़ोन: ${escapeHtml(w.phone)}
+              </div>
+              <div class="text-slate-500">
+                रेट: ${escapeHtml(w.rate || "-")} • प्लान: ${escapeHtml(w.planName || "Starter ₹1")} • Call: ${Number(w.callsCount) || 0} • डील: ${Number(w.dealsCount) || 0} ${w.boosted ? "• 🚀 Boosted" : ""} ${w.featured ? "• ★ Featured" : ""}
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-1.5">
+              <button type="button" data-toggle-featured="${escapeHtml(w.id)}" class="admin-feat-btn px-2.5 py-1 rounded-lg ${w.featured ? "bg-amber-500 text-white" : "bg-slate-100 text-slate-700"} font-semibold">
+                ${w.featured ? "★ Featured" : "Featured करें"}
+              </button>
+              <button type="button" data-toggle-boost="${escapeHtml(w.id)}" class="admin-boost-btn px-2.5 py-1 rounded-lg ${w.boosted ? "bg-orange-600 text-white" : "bg-orange-100 text-orange-800"} font-semibold">
+                ${w.boosted ? "Boost बंद करें" : "Boost करें"}
+              </button>
+              <button type="button" data-edit-id="${escapeHtml(w.id)}" class="admin-edit-btn px-2.5 py-1 rounded-lg bg-amber-100 text-amber-900 font-semibold">एडिट</button>
+              <button type="button" data-del-id="${escapeHtml(w.id)}" class="admin-del-btn px-2.5 py-1 rounded-lg bg-red-100 text-red-700 font-semibold">हटाएं</button>
+            </div>
+          </div>
+        `
+        )
+        .join("");
+
+      box.querySelectorAll(".admin-feat-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const w = workers.find((item) => item.id === b.dataset.toggleFeatured);
+          if (!w) return;
+          w.featured = !w.featured;
+          scheduleSync(Date.now());
+          showToast(w.featured ? `${w.name} Featured किया गया` : `${w.name} का Featured हटाया गया`);
+        });
+      });
+
+      box.querySelectorAll(".admin-boost-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const w = workers.find((item) => item.id === b.dataset.toggleBoost);
+          if (!w) return;
+          w.boosted = !w.boosted;
+          if (w.boosted) w.featured = true;
+          scheduleSync(Date.now());
+          showToast(w.boosted ? `${w.name} Boost किया गया` : `${w.name} का Boost हटाया गया`);
+        });
+      });
+
+      box.querySelectorAll(".admin-edit-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          const w = workers.find((item) => item.id === b.dataset.editId);
+          lockAndCloseAdminModal();
+          openRegisterModal(w);
+        });
+      });
+
+      box.querySelectorAll(".admin-del-btn").forEach((b) => {
+        b.addEventListener("click", () => {
+          workers = workers.filter((item) => item.id !== b.dataset.delId);
+          scheduleSync(Date.now());
+          showToast("कारीगर हटा दिया गया");
+        });
+      });
+    }
+
+    function downloadFile(filename, content, mimeType) {
+      const blob = new Blob([content], { type: mimeType });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportWorkersCsv() {
+      const headers = ["id", "name", "phone", "category", "experience", "city", "area", "rate", "planName", "featured", "boosted", "rating", "callsCount", "dealsCount", "skills", "bio"];
+      const rows = workers.map((w) =>
+        headers
+          .map((h) => `"${String(w[h] ?? "").replace(/"/g, '""')}"`)
+          .join(",")
+      );
+      const csv = "\uFEFF" + [headers.join(","), ...rows].join("\n");
+      downloadFile(`apnakaam-workers-${new Date().toISOString().slice(0, 10)}.csv`, csv, "text/csv;charset=utf-8;");
+      showToast("CSV डेटा डाउनलोड हो गया!");
+    }
+
+    function exportWorkersJson() {
+      const data = {
+        exportedAt: new Date().toISOString(),
+        feeConfig,
+        workOptions,
+        ownerPlans,
+        impactStats,
+        workers
+      };
+      downloadFile(`apnakaam-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), "application/json");
+      showToast("JSON बैकअप डाउनलोड हो गया!");
+    }
+
+    function bindEvents() {
+      $("openRegisterBtn")?.addEventListener("click", () => openRegisterModal(null));
+      $("adminAddWorkerBtn")?.addEventListener("click", () => {
+        lockAndCloseAdminModal();
+        openRegisterModal(null);
+      });
+      $("closeRegisterModalBtn")?.addEventListener("click", () => $("registerModal").classList.add("hidden"));
+      $("cancelRegisterBtn")?.addEventListener("click", () => $("registerModal").classList.add("hidden"));
+      $("registerWorkerForm")?.addEventListener("submit", handleRegisterSubmit);
+
+      $("closeContactModalBtn")?.addEventListener("click", () => $("contactModal").classList.add("hidden"));
+      $("doneContactModalBtn")?.addEventListener("click", () => $("contactModal").classList.add("hidden"));
+      $("confirmDealFixBtn")?.addEventListener("click", handleConfirmDeal);
+
+      $("closeBoostModalBtn")?.addEventListener("click", () => $("boostModal").classList.add("hidden"));
+      $("cancelBoostBtn")?.addEventListener("click", () => $("boostModal").classList.add("hidden"));
+      $("activateBoostBtn")?.addEventListener("click", handleActivateBoost);
+
+      $("closeReviewModalBtn")?.addEventListener("click", () => $("reviewModal").classList.add("hidden"));
+      $("cancelReviewBtn")?.addEventListener("click", () => $("reviewModal").classList.add("hidden"));
+      $("reviewForm")?.addEventListener("submit", handleReviewSubmit);
+
+      $("openAdminBtn")?.addEventListener("click", openAdminModal);
+      $("footerAdminBtn")?.addEventListener("click", openAdminModal);
+      $("closeAdminModalBtn")?.addEventListener("click", lockAndCloseAdminModal);
+      $("lockAdminBtn")?.addEventListener("click", () => {
+        adminUnlocked = false;
+        clearAdminInputs();
+        openAdminModal();
+      });
+
+      $("adminModal")?.addEventListener("click", (e) => {
+        if (e.target === $("adminModal")) {
+          lockAndCloseAdminModal();
+        }
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && !$("adminModal")?.classList.contains("hidden")) {
+          lockAndCloseAdminModal();
+        }
+      });
+
+      $("addWorkOptionBtn")?.addEventListener("click", () => {
+        const val = ($("newWorkOptionInput")?.value || "").trim();
+        if (!val) return;
+        if (!workOptions.some((x) => x.toLowerCase() === val.toLowerCase())) {
+          workOptions.push(val);
+          $("newWorkOptionInput").value = "";
+          scheduleSync(Date.now());
+          showToast("नया काम विकल्प जुड़ गया!");
+        } else {
+          showToast("यह काम पहले से मौजूद है");
+        }
+      });
+
+      $("saveRegFeeBtn")?.addEventListener("click", () => {
+        feeConfig.feeLabel = ($("adminRegFeeLabelInput")?.value || "").trim() || "₹1";
+        feeConfig.feeNote = ($("adminRegFeeNoteInput")?.value || "").trim();
+        scheduleSync(Date.now());
+        showToast("रजिस्ट्रेशन फ़ीस सेव हो गई!");
+      });
+
+      $("saveImpactStatsBtn")?.addEventListener("click", () => {
+        impactStats.extraWorkersHired = Math.max(0, Number($("adminExtraWorkersInput")?.value || 0));
+        impactStats.extraCustomersServed = Math.max(0, Number($("adminExtraDealsInput")?.value || 0));
+        scheduleSync(Date.now());
+        showToast("इम्पैक्ट काउंट सेव हो गया!");
+      });
+
+      $("resetDefaultWorkersBtn")?.addEventListener("click", () => {
+        workers = cloneDefaultWorkers();
+        workOptions = [...DEFAULT_WORK_OPTIONS];
+        scheduleSync(Date.now());
+        showToast("डिफ़ॉल्ट कारीगर और काम रीसेट हो गए!");
+      });
+
+      $("addPlanBtn")?.addEventListener("click", () => {
+        const name = ($("newPlanNameInput")?.value || "").trim();
+        if (!name) return;
+        ownerPlans.push({ id: `plan_${Date.now()}`, name });
+        $("newPlanNameInput").value = "";
+        scheduleSync(Date.now());
+        showToast("नया प्लान जुड़ गया!");
+      });
+
+      $("downloadCsvBtn")?.addEventListener("click", exportWorkersCsv);
+      $("downloadJsonBtn")?.addEventListener("click", exportWorkersJson);
+
+      $("simSubscribersInput")?.addEventListener("input", updateRevenueSimulator);
+      $("simAvgPriceInput")?.addEventListener("input", updateRevenueSimulator);
+
+      $("adminSetupForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        if (!supabaseAuthBlocked) {
+          await pullFromSupabase(true);
+        }
+        if (getSingleAdminRecord()) {
+          $("adminSetupError").textContent = "एक Admin ID पहले से बन चुकी है। किसी अन्य डिवाइस से दूसरी ID नहीं बन सकती।";
+          $("adminSetupError").classList.remove("hidden");
+          refreshAdminLockScreenState();
+          return;
+        }
+        const u = $("setupAdminUsernameInput").value.trim();
+        const p1 = $("setupAdminPasswordInput").value;
+        const p2 = $("setupAdminConfirmPasswordInput").value;
+        const err = $("adminSetupError");
+        if (u.length < 3 || p1.length < 6 || p1 !== p2) {
+          err.textContent = "Admin ID कम से कम 3 अक्षर और दोनों Password (6+ अक्षर) समान होने चाहिए।";
+          err.classList.remove("hidden");
+          return;
+        }
+        err.classList.add("hidden");
+        const uHash = await hashCredential(u.toLowerCase());
+        const pHash = await hashCredential(p1);
+        saveSingleAdminRecord({
+          lockedOneId: true,
+          uHash,
+          pHash,
+          createdAt: Date.now()
+        });
+        clearAdminInputs();
+        adminUnlocked = true;
+        scheduleSync(Date.now());
+        await pushToSupabase();
+        await openAdminModal();
+        showToast("एकल Admin ID बन गई और सभी डिवाइस के लिए लॉक हो गई!");
+      });
+
+      $("adminPinForm")?.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const now = Date.now();
+        const err = $("adminPinError");
+        if (now < lockoutUntil) {
+          const secs = Math.ceil((lockoutUntil - now) / 1000);
+          err.textContent = `बहुत अधिक गलत प्रयास! ${secs} सेकंड बाद प्रयास करें।`;
+          err.classList.remove("hidden");
+          return;
+        }
+        const u = $("adminUsernameInput").value.trim();
+        const p = $("adminPinInput").value;
+        const saved = getSingleAdminRecord();
+
+        const uHash = await hashCredential(u.toLowerCase());
+        const pHash = await hashCredential(p);
+
+        if (saved && uHash === saved.uHash && pHash === saved.pHash) {
+          failedAttempts = 0;
+          lockoutUntil = 0;
+          clearAdminInputs();
+          adminUnlocked = true;
+          await openAdminModal();
+        } else {
+          failedAttempts += 1;
+          if (failedAttempts >= 5) {
+            lockoutUntil = Date.now() + 30000;
+            failedAttempts = 0;
+            err.textContent = "5 गलत प्रयास! 30 सेकंड के लिए लॉक किया गया।";
+          } else {
+            err.textContent = "गलत Admin ID या Password!";
+          }
+          err.classList.remove("hidden");
+        }
+      });
+
+      $("forceSyncNowBtn")?.addEventListener("click", async () => {
+        supabaseAuthBlocked = false;
+        writeLocalState(Date.now());
+        await pushToSupabase();
+        await pullFromSupabase(true);
+        showToast("सभी डिवाइस के लिए Supabase सिंक पूरा हुआ!");
+      });
+
+      $("citySearchInput")?.addEventListener("focus", () => {
+        renderCityDropdown();
+        $("cityDropdownMenu")?.classList.remove("hidden");
+        $("workDropdownMenu")?.classList.add("hidden");
+      });
+      $("citySearchInput")?.addEventListener("input", () => {
+        $("clearCityBtn")?.classList.toggle("hidden", !$("citySearchInput").value);
+        renderCityDropdown();
+        $("cityDropdownMenu")?.classList.remove("hidden");
+        renderWorkers();
+      });
+      $("toggleCityDropdownBtn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        renderCityDropdown();
+        $("cityDropdownMenu")?.classList.toggle("hidden");
+        $("workDropdownMenu")?.classList.add("hidden");
+      });
+      $("clearCityBtn")?.addEventListener("click", () => {
+        $("citySearchInput").value = "";
+        $("clearCityBtn").classList.add("hidden");
+        renderCityDropdown();
+        renderWorkers();
+      });
+
+      $("workSearchInput")?.addEventListener("focus", () => {
+        renderWorkDropdown();
+        $("workDropdownMenu")?.classList.remove("hidden");
+        $("cityDropdownMenu")?.classList.add("hidden");
+      });
+      $("workSearchInput")?.addEventListener("input", () => {
+        $("clearWorkBtn")?.classList.toggle("hidden", !$("workSearchInput").value);
+        renderWorkDropdown();
+        $("workDropdownMenu")?.classList.remove("hidden");
+        renderWorkers();
+      });
+      $("toggleWorkDropdownBtn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        renderWorkDropdown();
+        $("workDropdownMenu")?.classList.toggle("hidden");
+        $("cityDropdownMenu")?.classList.add("hidden");
+      });
+      $("clearWorkBtn")?.addEventListener("click", () => {
+        $("workSearchInput").value = "";
+        $("clearWorkBtn").classList.add("hidden");
+        renderWorkDropdown();
+        renderWorkers();
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!$("cityDropdownWrapper")?.contains(e.target)) {
+          $("cityDropdownMenu")?.classList.add("hidden");
+        }
+        if (!$("workDropdownWrapper")?.contains(e.target)) {
+          $("workDropdownMenu")?.classList.add("hidden");
+        }
+      });
+
+      $("boostOnlyToggleBtn")?.addEventListener("click", () => {
+        boostOnlyFilter = !boostOnlyFilter;
+        renderWorkers();
+      });
+
+      $("minRatingSelect")?.addEventListener("change", renderWorkers);
+      $("sortBySelect")?.addEventListener("change", renderWorkers);
+
+      $("resetAllFiltersBtn")?.addEventListener("click", () => {
+        $("citySearchInput").value = "";
+        $("workSearchInput").value = "";
+        boostOnlyFilter = false;
+        $("clearCityBtn")?.classList.add("hidden");
+        $("clearWorkBtn")?.classList.add("hidden");
+        $("minRatingSelect").value = "0";
+        $("sortBySelect").value = "featured";
+        renderWorkers();
+      });
+
+      $("emptyResetBtn")?.addEventListener("click", () => $("resetAllFiltersBtn")?.click());
+      $("closeToastBtn")?.addEventListener("click", () => $("toastBanner").classList.add("hidden"));
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      readLocalState();
+      recordVisitCounter();
+      syncFeeUI();
+      populatePlanSelects();
+      populateWorkDatalist();
+      renderQuickWorkChips();
+      renderCityDropdown();
+      renderWorkDropdown();
+      renderWorkers();
+      updateRevenueSimulator();
+      bindEvents();
+
+      pullFromSupabase(true).then((pulled) => {
+        if (!pulled && !supabaseAuthBlocked && workers.length > 0) {
+          pushToSupabase();
+        }
+      });
+
+      setInterval(() => {
+        if (!supabaseAuthBlocked && !isApplyingCloudState && !hasPendingLocalChanges) {
+          pullFromSupabase(false);
+        }
+      }, 3000);
+    });
+  })();
+  </script>
+</body>
+</html>
