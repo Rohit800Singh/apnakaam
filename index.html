@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>ApnaKaam — लोकल कारीगर और होम सर्विस</title>
+  <title>ApnaKaam — लोकल कारीगर और होम सर्विस मार्केटप्लेस</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     body {
@@ -62,7 +62,7 @@
           class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-orange-600 text-white hover:bg-orange-700 active:scale-[0.99] transition shadow-sm"
         >
           <span>+</span>
-          <span>कारीगर रजिस्टर करें</span>
+          <span>मजदूर / कारीगर रजिस्टर करें</span>
         </button>
       </div>
     </div>
@@ -77,45 +77,92 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
 
-    <!-- Search / Filter Controls (hidden inputs kept in DOM so state/filters work cleanly) -->
-    <section class="bg-[#fffdf9] rounded-2xl border border-amber-200/80 p-4 shadow-2xs space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 items-end">
-        <div class="relative">
-          <label for="citySearchInput" class="block text-xs font-bold text-slate-700 mb-1">शहर / इलाका</label>
-          <input
-            type="text"
-            id="citySearchInput"
-            autocomplete="off"
-            placeholder="सभी शहर (जैसे: Raipur, Bhilai, Jagdalpur)..."
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
-          <div id="cityDropdownMenu" class="hidden absolute left-0 right-0 mt-1 bg-white border border-slate-200 rounded-xl shadow-lg z-30 max-h-48 overflow-y-auto custom-scroll py-1"></div>
+    <!-- Hero & Search / Filter Card -->
+    <section class="bg-[#fffdf9] rounded-2xl border border-amber-200/80 p-4 sm:p-6 shadow-xs space-y-5">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">अपने शहर के भरोसेमंद कारीगर खोजें</h1>
+          <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
+            प्लंबर, इलेक्ट्रीशियन, कारपेंटर, पेंटर, मिस्त्री और अन्य लोकल कारीगरों की सीधी लिस्ट
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 text-xs">
+          <div class="flex items-center gap-1.5 text-slate-700 bg-amber-50 border border-amber-200/80 px-3 py-1.5 rounded-xl font-semibold">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+            <span id="activePlansSummary">Starter ₹1 से</span>
+          </div>
+          <div id="heroImpactPill" class="flex items-center gap-1.5 text-slate-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl font-semibold">
+            <span>🤝</span>
+            <span id="heroImpactText">0 कारीगरों को काम मिला • 0 ग्राहकों ने काम करवाया</span>
+          </div>
+          <div id="heroVisitPill" class="flex items-center gap-1.5 text-slate-700 bg-blue-50 border border-blue-200 px-3 py-1.5 rounded-xl font-semibold">
+            <span>👁️</span>
+            <span id="heroVisitText">0 ओपन (0 विज़िटर)</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Search / Filter Grid with Working Dropdowns -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-end">
+        <!-- City Dropdown -->
+        <div class="lg:col-span-4 relative" id="cityDropdownWrapper">
+          <label for="citySearchInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+            शहर / इलाका / कॉलोनी
+          </label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3 text-sm pointer-events-none">📍</span>
+            <input
+              type="text"
+              id="citySearchInput"
+              autocomplete="off"
+              placeholder="सभी शहर (चुनें या लिखें)..."
+              class="w-full pl-9 pr-14 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition"
+            />
+            <button type="button" id="clearCityBtn" title="शहर रीसेट करें" class="hidden absolute right-8 text-xs text-slate-400 hover:text-slate-700 px-1">✕</button>
+            <button type="button" id="toggleCityDropdownBtn" aria-label="शहर सूची खोलें" class="absolute right-2.5 text-slate-500 hover:text-slate-800 px-1 text-xs">▾</button>
+          </div>
+          <div id="cityDropdownMenu" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-64 overflow-y-auto custom-scroll py-1"></div>
         </div>
 
-        <div>
-          <label for="querySearchInput" class="block text-xs font-bold text-slate-700 mb-1">नाम या काम</label>
-          <input
-            type="text"
-            id="querySearchInput"
-            autocomplete="off"
-            placeholder="रमेश, Plumber, Electrician..."
-            class="w-full px-3.5 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500"
-          />
+        <!-- Name / Work Dropdown -->
+        <div class="lg:col-span-4 relative" id="queryDropdownWrapper">
+          <label for="querySearchInput" class="block text-xs font-bold text-slate-700 mb-1.5">
+            नाम या काम खोजें
+          </label>
+          <div class="relative flex items-center">
+            <span class="absolute left-3 text-sm pointer-events-none">🔍</span>
+            <input
+              type="text"
+              id="querySearchInput"
+              autocomplete="off"
+              placeholder="नाम, काम या अनुभव लिखें (जैसे: रमेश, Plumber)..."
+              class="w-full pl-9 pr-14 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition"
+            />
+            <button type="button" id="clearQueryBtn" title="खोज साफ करें" class="hidden absolute right-8 text-xs text-slate-400 hover:text-slate-700 px-1">✕</button>
+            <button type="button" id="toggleQueryDropdownBtn" aria-label="सुझाव खोलें" class="absolute right-2.5 text-slate-500 hover:text-slate-800 px-1 text-xs">▾</button>
+          </div>
+          <div id="queryDropdownMenu" class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-xl shadow-xl z-40 max-h-64 overflow-y-auto custom-scroll py-1"></div>
         </div>
 
-        <div>
-          <label for="minRatingSelect" class="block text-xs font-bold text-slate-700 mb-1">रेटिंग</label>
-          <select id="minRatingSelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500">
+        <!-- Min Rating -->
+        <div class="lg:col-span-2">
+          <label for="minRatingSelect" class="block text-xs font-bold text-slate-700 mb-1.5">
+            मिनिमम रेटिंग
+          </label>
+          <select id="minRatingSelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition">
             <option value="0">सभी रेटिंग</option>
-            <option value="4.5">★ 4.5+</option>
-            <option value="4">★ 4.0+</option>
-            <option value="3">★ 3.0+</option>
+            <option value="4.5">★ 4.5+ स्टार</option>
+            <option value="4">★ 4.0+ स्टार</option>
+            <option value="3">★ 3.0+ स्टार</option>
           </select>
         </div>
 
-        <div>
-          <label for="sortBySelect" class="block text-xs font-bold text-slate-700 mb-1">क्रम (Sort)</label>
-          <select id="sortBySelect" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500">
+        <!-- Sort By -->
+        <div class="lg:col-span-2">
+          <label for="sortBySelect" class="block text-xs font-bold text-slate-700 mb-1.5">
+            क्रम (Sort)
+          </label>
+          <select id="sortBySelect" class="w-full px-3 py-2.5 rounded-xl border border-slate-300 bg-white text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition">
             <option value="featured">Featured पहले</option>
             <option value="rating_desc">सबसे ज़्यादा रेटिंग</option>
             <option value="exp_desc">सबसे ज़्यादा अनुभव</option>
@@ -124,19 +171,41 @@
         </div>
       </div>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 pt-1">
-        <span id="activeFiltersSummary">सभी कारीगर दिखाए जा रहे हैं</span>
-        <button type="button" id="resetAllFiltersBtn" class="text-orange-600 hover:text-orange-700 font-semibold underline">
+      <!-- New Feature: Quick Category Chips + Nearby City Button -->
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+        <div id="quickCategoryChips" class="flex flex-wrap items-center gap-1.5 text-xs">
+          <button type="button" data-cat="" class="cat-chip-btn px-3 py-1 rounded-full bg-orange-600 text-white font-semibold">सभी काम</button>
+          <button type="button" data-cat="Plumber" class="cat-chip-btn px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100">Plumber</button>
+          <button type="button" data-cat="Electrician" class="cat-chip-btn px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100">Electrician</button>
+          <button type="button" data-cat="Carpenter" class="cat-chip-btn px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100">Carpenter</button>
+          <button type="button" data-cat="Painter" class="cat-chip-btn px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100">Painter</button>
+        </div>
+
+        <button type="button" id="nearMeCityBtn" class="px-3 py-1 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition">
+          📌 मेरा शहर (Jagdalpur)
+        </button>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-amber-100 text-xs">
+        <div id="activeFiltersSummary" class="text-slate-600 font-medium">
+          सभी उपलब्ध कारीगर दिखाए जा रहे हैं
+        </div>
+        <button type="button" id="resetAllFiltersBtn" class="text-orange-600 hover:text-orange-700 font-semibold underline underline-offset-2">
           फ़िल्टर रीसेट करें
         </button>
       </div>
     </section>
 
-    <!-- Workers Directory Grid -->
+    <!-- Local Workers Directory Section -->
     <section class="space-y-4">
-      <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600">
-        <span id="workersCountText" class="font-semibold text-slate-800">कुल 4 कारीगर उपलब्ध</span>
-        <span id="directoryImpactSummary" class="font-medium"></span>
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900">लोकल कारीगर लिस्ट</h2>
+          <p id="workersCountText" class="text-xs sm:text-sm text-slate-500">कुल 4 कारीगर उपलब्ध</p>
+        </div>
+        <div id="directoryImpactSummary" class="text-xs font-semibold text-slate-700 bg-white border border-amber-200/80 px-3.5 py-2 rounded-xl shadow-2xs">
+          Call: 0 • डील: 0
+        </div>
       </div>
 
       <div id="workersGrid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -394,6 +463,7 @@
       WORKERS: "apnakaam_workers_v1",
       PLANS: "apnakaam_plans_v1",
       IMPACT: "apnakaam_impact_v1",
+      VISITS: "apnakaam_visits_v1",
       UPDATED_AT: "apnakaam_updated_at_v1",
       ADMIN_CREDS: "apnakaam_admin_creds_v1"
     };
@@ -494,6 +564,7 @@
     let workers = [];
     let ownerPlans = [...DEFAULT_PLANS];
     let impactStats = { extraWorkersHired: 0, extraCustomersServed: 0 };
+    let visitStats = { opens: 0, visitors: 0 };
     let lastSyncedUpdatedAt = 0;
     let isApplyingCloudState = false;
     let supabaseAuthBlocked = false;
@@ -568,7 +639,29 @@
           };
         }
       } catch (_) {}
+      try {
+        const rawV = JSON.parse(localStorage.getItem(STORAGE_KEYS.VISITS) || "null");
+        if (rawV && typeof rawV === "object") {
+          visitStats = {
+            opens: Number(rawV.opens) || 0,
+            visitors: Number(rawV.visitors) || 0
+          };
+        }
+      } catch (_) {}
       lastSyncedUpdatedAt = Number(localStorage.getItem(STORAGE_KEYS.UPDATED_AT) || "0") || 0;
+    }
+
+    function recordVisitCounter() {
+      visitStats.opens = (Number(visitStats.opens) || 0) + 1;
+      const seenKey = "apnakaam_seen_visitor_v1";
+      if (!sessionStorage.getItem(seenKey)) {
+        sessionStorage.setItem(seenKey, "1");
+        visitStats.visitors = (Number(visitStats.visitors) || 0) + 1;
+      }
+      try {
+        localStorage.setItem(STORAGE_KEYS.VISITS, JSON.stringify(visitStats));
+      } catch (_) {}
+      updateTopCounters();
     }
 
     function writeLocalState(updatedAtTs) {
@@ -577,6 +670,7 @@
         localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
         localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(ownerPlans));
         localStorage.setItem(STORAGE_KEYS.IMPACT, JSON.stringify(impactStats));
+        localStorage.setItem(STORAGE_KEYS.VISITS, JSON.stringify(visitStats));
         localStorage.setItem(STORAGE_KEYS.UPDATED_AT, String(lastSyncedUpdatedAt));
       } catch (_) {}
     }
@@ -586,7 +680,8 @@
         updatedAt: lastSyncedUpdatedAt || Date.now(),
         workers,
         ownerPlans,
-        impactStats
+        impactStats,
+        visitStats
       };
     }
 
@@ -712,9 +807,16 @@
               extraCustomersServed: Number(remoteData.impactStats.extraCustomersServed) || 0
             };
           }
+          if (remoteData.visitStats && typeof remoteData.visitStats === "object") {
+            visitStats = {
+              opens: Math.max(Number(visitStats.opens) || 0, Number(remoteData.visitStats.opens) || 0),
+              visitors: Math.max(Number(visitStats.visitors) || 0, Number(remoteData.visitStats.visitors) || 0)
+            };
+          }
           writeLocalState(remoteTs || Date.now());
           populatePlanSelects();
-          renderCities();
+          renderCityDropdown();
+          renderQueryDropdown();
           renderWorkers();
           if (adminUnlocked) renderAdminWorkers();
           updateSyncStatus("सिंक हो गया ✓");
@@ -731,13 +833,28 @@
     function scheduleSync(ts = Date.now()) {
       if (isApplyingCloudState) return;
       writeLocalState(ts);
-      renderCities();
+      renderCityDropdown();
+      renderQueryDropdown();
       renderWorkers();
       if (adminUnlocked) renderAdminWorkers();
       clearTimeout(syncTimer);
       syncTimer = setTimeout(() => {
         pushToSupabase();
       }, 250);
+    }
+
+    function updateTopCounters() {
+      const totalDeals =
+        workers.reduce((s, w) => s + (Number(w.dealsCount) || 0), 0) +
+        (Number(impactStats.extraCustomersServed) || 0);
+      const hiredCount = workers.length + (Number(impactStats.extraWorkersHired) || 0);
+
+      if ($("heroImpactText")) {
+        $("heroImpactText").textContent = `${hiredCount} कारीगरों को काम मिला • ${totalDeals} ग्राहकों ने काम करवाया`;
+      }
+      if ($("heroVisitText")) {
+        $("heroVisitText").textContent = `${Number(visitStats.opens) || 0} ओपन (${Number(visitStats.visitors) || 0} विज़िटर)`;
+      }
     }
 
     function getFilteredWorkers() {
@@ -776,23 +893,123 @@
       return list;
     }
 
-    function renderCities() {
+    function renderCityDropdown() {
       const menu = $("cityDropdownMenu");
       if (!menu) return;
-      const cities = [...new Set(workers.map((w) => w.city).filter(Boolean))];
-      menu.innerHTML = cities
-        .map(
-          (c) =>
-            `<button type="button" data-city="${escapeHtml(c)}" class="city-option-btn w-full text-left px-3.5 py-2 text-xs sm:text-sm hover:bg-amber-50 text-slate-800">${escapeHtml(c)}</button>`
-        )
-        .join("");
+      const typed = ($("citySearchInput")?.value || "").trim().toLowerCase();
 
-      menu.querySelectorAll(".city-option-btn").forEach((btn) => {
+      const cityAreaItems = [];
+      const seen = new Set();
+      workers.forEach((w) => {
+        if (w.city && !seen.has(w.city.toLowerCase())) {
+          seen.add(w.city.toLowerCase());
+          cityAreaItems.push({ label: w.city, sub: "शहर", value: w.city });
+        }
+        if (w.area && !seen.has(w.area.toLowerCase())) {
+          seen.add(w.area.toLowerCase());
+          cityAreaItems.push({ label: w.area, sub: `इलाका (${w.city || ""})`, value: w.area });
+        }
+      });
+
+      const matches = cityAreaItems.filter(
+        (item) => !typed || item.label.toLowerCase().includes(typed) || item.sub.toLowerCase().includes(typed)
+      );
+
+      const allOption = `<button type="button" data-city-val="" class="city-pick-btn w-full text-left px-3.5 py-2 text-xs sm:text-sm hover:bg-amber-50 text-orange-700 font-semibold border-b border-slate-100">सभी शहर दिखाएं</button>`;
+      const itemsHtml = matches.length
+        ? matches
+            .map(
+              (m) => `
+              <button type="button" data-city-val="${escapeHtml(m.value)}" class="city-pick-btn w-full text-left px-3.5 py-2 hover:bg-amber-50 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                <span class="font-semibold text-slate-800">${escapeHtml(m.label)}</span>
+                <span class="text-[11px] text-slate-400">${escapeHtml(m.sub)}</span>
+              </button>
+            `
+            )
+            .join("")
+        : `<div class="px-3.5 py-2.5 text-xs text-slate-400">कोई शहर/इलाका नहीं मिला</div>`;
+
+      menu.innerHTML = allOption + itemsHtml;
+      menu.querySelectorAll(".city-pick-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
-          $("citySearchInput").value = btn.dataset.city || "";
+          $("citySearchInput").value = btn.dataset.cityVal || "";
+          $("clearCityBtn")?.classList.toggle("hidden", !$("citySearchInput").value);
           menu.classList.add("hidden");
           renderWorkers();
         });
+      });
+    }
+
+    function renderQueryDropdown() {
+      const menu = $("queryDropdownMenu");
+      if (!menu) return;
+      const typed = ($("querySearchInput")?.value || "").trim().toLowerCase();
+
+      const suggestions = [];
+      const seen = new Set();
+
+      workers.forEach((w) => {
+        if (w.category && !seen.has(w.category.toLowerCase())) {
+          seen.add(w.category.toLowerCase());
+          suggestions.push({ label: w.category, sub: "श्रेणी / काम", value: w.category });
+        }
+        if (w.name && !seen.has(w.name.toLowerCase())) {
+          seen.add(w.name.toLowerCase());
+          suggestions.push({ label: w.name, sub: `कारीगर (${w.city || ""})`, value: w.name });
+        }
+      });
+
+      const matches = suggestions.filter(
+        (s) => !typed || s.label.toLowerCase().includes(typed) || s.sub.toLowerCase().includes(typed)
+      );
+
+      const clearOption = `<button type="button" data-q-val="" class="query-pick-btn w-full text-left px-3.5 py-2 text-xs sm:text-sm hover:bg-amber-50 text-orange-700 font-semibold border-b border-slate-100">सभी काम / कारीगर</button>`;
+      const itemsHtml = matches.length
+        ? matches
+            .map(
+              (m) => `
+              <button type="button" data-q-val="${escapeHtml(m.value)}" class="query-pick-btn w-full text-left px-3.5 py-2 hover:bg-amber-50 flex items-center justify-between gap-2 text-xs sm:text-sm">
+                <span class="font-semibold text-slate-800">${escapeHtml(m.label)}</span>
+                <span class="text-[11px] text-slate-400">${escapeHtml(m.sub)}</span>
+              </button>
+            `
+            )
+            .join("")
+        : `<div class="px-3.5 py-2.5 text-xs text-slate-400">कोई सुझाव नहीं मिला</div>`;
+
+      menu.innerHTML = clearOption + itemsHtml;
+      menu.querySelectorAll(".query-pick-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          $("querySearchInput").value = btn.dataset.qVal || "";
+          $("clearQueryBtn")?.classList.toggle("hidden", !$("querySearchInput").value);
+          menu.classList.add("hidden");
+          renderWorkers();
+        });
+      });
+    }
+
+    function updateFilterSummary(filteredCount) {
+      const cityVal = ($("citySearchInput")?.value || "").trim();
+      const queryVal = ($("querySearchInput")?.value || "").trim();
+      const minRating = parseFloat($("minRatingSelect")?.value || "0") || 0;
+      const parts = [];
+      if (cityVal) parts.push(`शहर/इलाका: ${cityVal}`);
+      if (queryVal) parts.push(`खोज: ${queryVal}`);
+      if (minRating > 0) parts.push(`रेटिंग: ${minRating}+ ★`);
+
+      if ($("activeFiltersSummary")) {
+        $("activeFiltersSummary").textContent = parts.length
+          ? `${parts.join(" • ")} (${filteredCount} परिणाम)`
+          : "सभी उपलब्ध कारीगर दिखाए जा रहे हैं";
+      }
+
+      const activeCat = queryVal.toLowerCase();
+      document.querySelectorAll(".cat-chip-btn").forEach((chip) => {
+        const cat = (chip.dataset.cat || "").toLowerCase();
+        const isSelected = (!cat && !activeCat) || (cat && activeCat.includes(cat));
+        chip.className = isSelected
+          ? "cat-chip-btn px-3 py-1 rounded-full bg-orange-600 text-white font-semibold"
+          : "cat-chip-btn px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-slate-700 font-semibold hover:bg-amber-100";
       });
     }
 
@@ -803,6 +1020,8 @@
       const impactText = $("directoryImpactSummary");
       if (!grid) return;
 
+      updateTopCounters();
+
       const filtered = getFilteredWorkers();
       const totalCalls = workers.reduce((s, w) => s + (Number(w.callsCount) || 0), 0);
       const totalDeals =
@@ -811,6 +1030,7 @@
 
       if (countText) countText.textContent = `कुल ${filtered.length} कारीगर उपलब्ध`;
       if (impactText) impactText.textContent = `Call: ${totalCalls} • डील: ${totalDeals}`;
+      updateFilterSummary(filtered.length);
 
       if (!filtered.length) {
         grid.innerHTML = "";
@@ -1190,25 +1410,105 @@
         showToast("Supabase से सिंक पूरा हुआ!");
       });
 
-      $("citySearchInput")?.addEventListener("input", renderWorkers);
-      $("querySearchInput")?.addEventListener("input", renderWorkers);
+      // City Dropdown interactions
+      $("citySearchInput")?.addEventListener("focus", () => {
+        renderCityDropdown();
+        $("cityDropdownMenu")?.classList.remove("hidden");
+        $("queryDropdownMenu")?.classList.add("hidden");
+      });
+      $("citySearchInput")?.addEventListener("input", () => {
+        $("clearCityBtn")?.classList.toggle("hidden", !$("citySearchInput").value);
+        renderCityDropdown();
+        $("cityDropdownMenu")?.classList.remove("hidden");
+        renderWorkers();
+      });
+      $("toggleCityDropdownBtn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        renderCityDropdown();
+        $("cityDropdownMenu")?.classList.toggle("hidden");
+        $("queryDropdownMenu")?.classList.add("hidden");
+      });
+      $("clearCityBtn")?.addEventListener("click", () => {
+        $("citySearchInput").value = "";
+        $("clearCityBtn").classList.add("hidden");
+        renderCityDropdown();
+        renderWorkers();
+      });
+
+      // Query Dropdown interactions
+      $("querySearchInput")?.addEventListener("focus", () => {
+        renderQueryDropdown();
+        $("queryDropdownMenu")?.classList.remove("hidden");
+        $("cityDropdownMenu")?.classList.add("hidden");
+      });
+      $("querySearchInput")?.addEventListener("input", () => {
+        $("clearQueryBtn")?.classList.toggle("hidden", !$("querySearchInput").value);
+        renderQueryDropdown();
+        $("queryDropdownMenu")?.classList.remove("hidden");
+        renderWorkers();
+      });
+      $("toggleQueryDropdownBtn")?.addEventListener("click", (e) => {
+        e.stopPropagation();
+        renderQueryDropdown();
+        $("queryDropdownMenu")?.classList.toggle("hidden");
+        $("cityDropdownMenu")?.classList.add("hidden");
+      });
+      $("clearQueryBtn")?.addEventListener("click", () => {
+        $("querySearchInput").value = "";
+        $("clearQueryBtn").classList.add("hidden");
+        renderQueryDropdown();
+        renderWorkers();
+      });
+
+      // Close dropdowns when clicking outside
+      document.addEventListener("click", (e) => {
+        if (!$("cityDropdownWrapper")?.contains(e.target)) {
+          $("cityDropdownMenu")?.classList.add("hidden");
+        }
+        if (!$("queryDropdownWrapper")?.contains(e.target)) {
+          $("queryDropdownMenu")?.classList.add("hidden");
+        }
+      });
+
+      // Quick Category Chips + Near Me City
+      document.querySelectorAll(".cat-chip-btn").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          const val = chip.dataset.cat || "";
+          $("querySearchInput").value = val;
+          $("clearQueryBtn")?.classList.toggle("hidden", !val);
+          renderWorkers();
+        });
+      });
+
+      $("nearMeCityBtn")?.addEventListener("click", () => {
+        $("citySearchInput").value = "Jagdalpur";
+        $("clearCityBtn")?.classList.remove("hidden");
+        renderWorkers();
+      });
+
       $("minRatingSelect")?.addEventListener("change", renderWorkers);
       $("sortBySelect")?.addEventListener("change", renderWorkers);
+
       $("resetAllFiltersBtn")?.addEventListener("click", () => {
         $("citySearchInput").value = "";
         $("querySearchInput").value = "";
+        $("clearCityBtn")?.classList.add("hidden");
+        $("clearQueryBtn")?.classList.add("hidden");
         $("minRatingSelect").value = "0";
         $("sortBySelect").value = "featured";
         renderWorkers();
       });
+
       $("emptyResetBtn")?.addEventListener("click", () => $("resetAllFiltersBtn")?.click());
       $("closeToastBtn")?.addEventListener("click", () => $("toastBanner").classList.add("hidden"));
     }
 
     document.addEventListener("DOMContentLoaded", () => {
       readLocalState();
+      recordVisitCounter();
       populatePlanSelects();
-      renderCities();
+      renderCityDropdown();
+      renderQueryDropdown();
       renderWorkers();
       bindEvents();
 
