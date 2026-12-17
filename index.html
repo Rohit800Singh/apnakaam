@@ -599,14 +599,16 @@
       );
     }
 
-    // Supabase REST headers: uses publishable/anon key in `apikey` and `Authorization`
+    // Use `apikey` for publishable keys; add `Bearer` only if key is a JWT (`eyJ...`)
     function buildSupabaseHeaders(includePrefer = false) {
       const key = String(SUPABASE_CONFIG.anonKey || "").trim();
       const headers = {
         "Content-Type": "application/json",
-        "apikey": key,
-        "Authorization": `Bearer ${key}`
+        "apikey": key
       };
+      if (key.startsWith("eyJ")) {
+        headers["Authorization"] = `Bearer ${key}`;
+      }
       if (includePrefer) {
         headers["Prefer"] = "resolution=merge-duplicates,return=representation";
       }
@@ -664,7 +666,6 @@
       const ts = Number(payload.updatedAt) || Date.now();
 
       try {
-        // First try PATCH on existing row
         const patchResp = await fetch(`${baseUrl}/rest/v1/${table}?id=eq.${rowId}`, {
           method: "PATCH",
           headers: buildSupabaseHeaders(false),
@@ -686,7 +687,6 @@
           }
         }
 
-        // If row does not exist yet, insert via POST upsert
         const postResp = await fetch(`${baseUrl}/rest/v1/${table}?on_conflict=id`, {
           method: "POST",
           headers: buildSupabaseHeaders(true),
@@ -711,7 +711,7 @@
 
         updateSyncStatus(`Supabase पुश विफल (HTTP ${postResp.status})`);
         return false;
-      } catch (err) {
+      } catch (_) {
         updateSyncStatus("नेटवर्क त्रुटि — सिंक नहीं हो सका");
         return false;
       }
@@ -813,7 +813,7 @@
       const minRating = parseFloat($("minRatingSelect")?.value || "0") || 0;
       const sortBy = $("sortBySelect")?.value || "featured";
 
-      let list = workers.filter((w) => {
+      const list = workers.filter((w) => {
         const cityMatch =
           !cityVal ||
           String(w.city || "").toLowerCase().includes(cityVal) ||
@@ -959,7 +959,6 @@
       }
     }
 
-    // Registration Modal
     function openRegisterModal(editWorker = null) {
       $("registerWorkerForm").reset();
       $("editWorkerId").value = editWorker ? editWorker.id : "";
@@ -1019,7 +1018,6 @@
       showToast("कारीगर प्रोफाइल सेव हो गई!");
     }
 
-    // Contact & Deal Modal
     function openContactModal(workerId) {
       const w = workers.find((item) => item.id === workerId);
       if (!w) return;
@@ -1044,7 +1042,6 @@
       showToast("डील पक्का हो गया!");
     }
 
-    // Review Modal
     function renderStarPicker() {
       const picker = $("starPicker");
       if (!picker) return;
@@ -1102,7 +1099,6 @@
       showToast("रेटिंग सेव हो गई!");
     }
 
-    // Subscription Modal
     function openSubModal(workerId) {
       const w = workers.find((item) => item.id === workerId);
       if (!w) return;
@@ -1121,7 +1117,6 @@
       showToast("प्लान अपडेट हो गया!");
     }
 
-    // Admin Modal (local credential setup + login)
     function openAdminModal() {
       $("adminModal").classList.remove("hidden");
       const saved = localStorage.getItem(STORAGE_KEYS.ADMIN_CREDS);
