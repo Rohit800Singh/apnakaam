@@ -1,0 +1,52 @@
+name: Auto Sync ApnaKaam to GitHub
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  auto-sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Fetch latest state from Supabase
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+        run: |
+          set -e
+          mkdir -p data
+          curl -fsSL "${SUPABASE_URL}/rest/v1/apnakaam_state?id=eq.shared_state_v1&select=payload,updated_at" \
+            -H "apikey: ${SUPABASE_ANON_KEY}" \
+            -H "Authorization: Bearer ${SUPABASE_ANON_KEY}" \
+            -o /tmp/supabase_row.json
+
+          jq '{
+            updatedAt: (.[0].updated_at // .[0].payload.updatedAt // 0),
+            workOptions: (.[0].payload.workOptions // []),
+            feeConfig: (.[0].payload.feeConfig // {}),
+            impactStats: (.[0].payload.impactStats // {}),
+            workers: (.[0].payload.workers // [])
+          }' /tmp/supabase_row.json > data/state-backup.json
+
+          jq '.[0].payload.workers // []' /tmp/supabase_row.json > data/workers.json
+
+      - name: Commit and push if anything changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/workers.json data/state-backup.json
+
+          if git diff --cached --quiet; then
+            echo "No changes to commit."
+            exit 0
+          fi
+
+          git commit -m "chore(auto-sync): update workers & state from Supabase"
+          git push
