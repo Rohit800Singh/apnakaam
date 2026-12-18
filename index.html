@@ -628,7 +628,8 @@
       AUTO_BACKUP: "apnakaam_auto_backup_v1",
       AUTO_DOWNLOAD_BACKUP: "apnakaam_auto_download_backup_v1",
       LAST_AUTO_FILE_BACKUP: "apnakaam_last_file_backup_v1",
-      DELETED_WORKERS: "apnakaam_deleted_workers_v1"
+      DELETED_WORKERS: "apnakaam_deleted_workers_v1",
+      DELETED_WORKS: "apnakaam_deleted_works_v1"
     };
 
     const DEFAULT_WORK_OPTIONS = [
@@ -636,8 +637,7 @@
       "Electrician (इलेक्ट्रीशियन)",
       "Carpenter (कारपेंटर)",
       "Painter (पेंटर)",
-      "Mason (राजमिस्त्री)",
-      "मज़दूर (Helper / Labour)"
+      "Mason (राजमिस्त्री)"
     ];
 
     const DEFAULT_WORKERS = [
@@ -753,6 +753,26 @@
 
     let workers = [];
     let deletedWorkers = {};
+    let deletedWorkOptions = {};
+
+    function mergeDeletedMap(a, b) {
+      const out = {};
+      [a, b].forEach((srcMap) => {
+        if (!srcMap || typeof srcMap !== "object") return;
+        Object.entries(srcMap).forEach(([k, ts]) => {
+          const key = String(k || "").trim().toLowerCase();
+          const n = Number(ts) || 0;
+          if (key && n > (out[key] || 0)) out[key] = n;
+        });
+      });
+      return out;
+    }
+
+    function isWorkOptionDeleted(name) {
+      const key = String(name || "").trim().toLowerCase();
+      if (!key) return true;
+      return Boolean(deletedWorkOptions[key]);
+    }
     let workOptions = [...DEFAULT_WORK_OPTIONS];
     let ownerPlans = [...DEFAULT_PLANS];
     let feeConfig = { ...DEFAULT_FEE_CONFIG };
@@ -784,15 +804,7 @@
     }
 
     function mergeDeletedWorkers(a, b) {
-      const out = {};
-      [a, b].forEach((src) => {
-        if (!src || typeof src !== "object") return;
-        Object.entries(src).forEach(([id, ts]) => {
-          const n = Number(ts) || 0;
-          if (id && n > (out[id] || 0)) out[id] = n;
-        });
-      });
-      return out;
+      return mergeDeletedMap(a, b);
     }
 
     function filterDeletedWorkers(list) {
@@ -807,21 +819,20 @@
     }
 
     function normalizeWorkOptions(list) {
-      if (Array.isArray(list) && list.length) {
-        const seen = new Set();
-        const out = [];
-        list.forEach((item) => {
-          const clean = String(item || "").trim();
-          if (!clean) return;
-          const key = clean.toLowerCase();
-          if (!seen.has(key)) {
-            seen.add(key);
-            out.push(clean);
-          }
-        });
-        if (out.length) return out;
-      }
-      return [...DEFAULT_WORK_OPTIONS];
+      const source = Array.isArray(list) && list.length ? list : DEFAULT_WORK_OPTIONS;
+      const seen = new Set();
+      const out = [];
+      source.forEach((item) => {
+        const clean = String(item || "").trim();
+        if (!clean) return;
+        const key = clean.toLowerCase();
+        if (isWorkOptionDeleted(key)) return;
+        if (!seen.has(key)) {
+          seen.add(key);
+          out.push(clean);
+        }
+      });
+      return out.length ? out : DEFAULT_WORK_OPTIONS.filter((x) => !isWorkOptionDeleted(x));
     }
 
     function normalizeAdminRecord(rec) {
@@ -946,9 +957,15 @@
     function readLocalState() {
       try {
         const rawD = JSON.parse(localStorage.getItem(STORAGE_KEYS.DELETED_WORKERS) || "null");
-        deletedWorkers = rawD && typeof rawD === "object" ? rawD : {};
+        deletedWorkers = rawD && typeof rawD === "object" ? mergeDeletedMap({}, rawD) : {};
       } catch (_) {
         deletedWorkers = {};
+      }
+      try {
+        const rawDW = JSON.parse(localStorage.getItem(STORAGE_KEYS.DELETED_WORKS) || "null");
+        deletedWorkOptions = rawDW && typeof rawDW === "object" ? mergeDeletedMap({}, rawDW) : {};
+      } catch (_) {
+        deletedWorkOptions = {};
       }
       try {
         const rawW = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORKERS) || "null");
@@ -1008,6 +1025,7 @@
       try {
         localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
         localStorage.setItem(STORAGE_KEYS.DELETED_WORKERS, JSON.stringify(deletedWorkers));
+        localStorage.setItem(STORAGE_KEYS.DELETED_WORKS, JSON.stringify(deletedWorkOptions));
         localStorage.setItem(STORAGE_KEYS.WORKS, JSON.stringify(workOptions));
         localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(ownerPlans));
         localStorage.setItem(STORAGE_KEYS.FEE_CONFIG, JSON.stringify(feeConfig));
@@ -1027,7 +1045,8 @@
         savedAtIso: new Date().toISOString(),
         workersCount: workerList.length,
         workers: workerList,
-        deletedWorkers
+        deletedWorkers,
+        deletedWorkOptions
       };
     }
 
@@ -1163,6 +1182,7 @@
         updatedAt: lastSyncedUpdatedAt || Date.now(),
         workers: filterDeletedWorkers(workers),
         deletedWorkers,
+        deletedWorkOptions,
         workOptions: normalizeWorkOptions(workOptions),
         ownerPlans,
         feeConfig,
@@ -1364,6 +1384,7 @@
         isApplyingCloudState = true;
         try {
           deletedWorkers = mergeDeletedWorkers(deletedWorkers, remoteData.deletedWorkers);
+          deletedWorkOptions = mergeDeletedMap(deletedWorkOptions, remoteData.deletedWorkOptions);
           workers = filterDeletedWorkers(remoteData.workers);
           workOptions = normalizeWorkOptions(remoteData.workOptions);
           if (Array.isArray(remoteData.ownerPlans) && remoteData.ownerPlans.length) ownerPlans = remoteData.ownerPlans;
@@ -1953,15 +1974,16 @@
       });
 
       box.querySelectorAll(".del-work-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
+        btn.addEventListener("click", async () => {
           const target = btn.dataset.delWork;
           const currentList = normalizeWorkOptions(workOptions);
           if (currentList.length <= 1) { showToast("कम से कम 1 काम का विकल्प रहना ज़रूरी है"); return; }
-          workOptions = currentList.filter((item) => item !== target);
+          deletedWorkOptions[String(target || "").trim().toLowerCase()] = Date.now();
+          workOptions = currentList.filter((item) => item !== target && !isWorkOptionDeleted(item));
           if ($("workSearchInput")?.value === target) { $("workSearchInput").value = ""; $("clearWorkBtn")?.classList.add("hidden"); }
           scheduleSync(Date.now());
-          pushToSupabase();
-          showToast("काम विकल्प हटा दिया गया");
+          const ok = await pushToSupabase();
+          showToast(ok ? "काम विकल्प हमेशा के लिए हटा दिया गया" : "लोकल हटाया गया, Supabase save जांचें");
         });
       });
     }
@@ -2104,6 +2126,7 @@
         const val = ($("newWorkOptionInput")?.value || "").trim();
         if (!val) return;
         if (!workOptions.some((x) => x.toLowerCase() === val.toLowerCase())) {
+          delete deletedWorkOptions[val.toLowerCase()];
           workOptions.push(val);
           $("newWorkOptionInput").value = "";
           scheduleSync(Date.now());
