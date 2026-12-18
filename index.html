@@ -473,6 +473,9 @@
             <button type="button" id="downloadJsonBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">
               ⬇ कारीगर JSON
             </button>
+            <button type="button" id="downloadCodeBackupBtn" class="px-3 py-1.5 rounded-lg bg-fuchsia-600 text-white text-xs font-semibold hover:bg-fuchsia-700">
+              ⬇ Code Backup (index.html)
+            </button>
             <button type="button" id="restoreBackupBtn" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">
               ♻ बैकअप रीस्टोर
             </button>
@@ -789,13 +792,21 @@
     }
 
     function normalizeWorkOptions(list) {
-      const merged = Array.isArray(list) && list.length ? [...list] : [...DEFAULT_WORK_OPTIONS];
-      DEFAULT_WORK_OPTIONS.forEach((def) => {
-        if (!merged.some((x) => String(x).toLowerCase() === def.toLowerCase())) {
-          merged.push(def);
-        }
-      });
-      return merged;
+      if (Array.isArray(list) && list.length) {
+        const seen = new Set();
+        const out = [];
+        list.forEach((item) => {
+          const clean = String(item || "").trim();
+          if (!clean) return;
+          const key = clean.toLowerCase();
+          if (!seen.has(key)) {
+            seen.add(key);
+            out.push(clean);
+          }
+        });
+        if (out.length) return out;
+      }
+      return [...DEFAULT_WORK_OPTIONS];
     }
 
     function normalizeAdminRecord(rec) {
@@ -914,13 +925,7 @@
     }
 
     function getMergedWorkOptions() {
-      const base = normalizeWorkOptions(workOptions);
-      workers.forEach((w) => {
-        if (w.category && !base.some((item) => item.toLowerCase() === w.category.toLowerCase())) {
-          base.push(w.category);
-        }
-      });
-      return base;
+      return normalizeWorkOptions(workOptions);
     }
 
     function readLocalState() {
@@ -1042,6 +1047,16 @@
         JSON.stringify(snapshot, null, 2),
         "application/json"
       );
+    }
+
+    function exportCodeBackupHtml() {
+      const html = "<!DOCTYPE html>\n" + document.documentElement.outerHTML;
+      downloadFile(
+        `index-backup-${new Date().toISOString().slice(0, 10)}.html`,
+        html,
+        "text/html;charset=utf-8;"
+      );
+      showToast("Code Backup (index.html) डाउनलोड हो गया — इसे PC में सुरक्षित रखें!");
     }
 
     async function pushBackupToSupabase() {
@@ -1870,8 +1885,9 @@
           const updated = prompt("नया काम का नाम लिखें:", currentName);
           if (!updated || !updated.trim()) return;
           const cleanNew = updated.trim();
+          workOptions = normalizeWorkOptions(workOptions);
           if (!workOptions.includes(currentName)) workOptions.push(currentName);
-          workOptions = workOptions.map((item) => (item === currentName ? cleanNew : item));
+          workOptions = normalizeWorkOptions(workOptions.map((item) => (item === currentName ? cleanNew : item)));
           workers.forEach((w) => { if (w.category === currentName) w.category = cleanNew; });
           if ($("workSearchInput")?.value === currentName) $("workSearchInput").value = cleanNew;
           scheduleSync(Date.now());
@@ -1883,8 +1899,9 @@
       box.querySelectorAll(".del-work-btn").forEach((btn) => {
         btn.addEventListener("click", () => {
           const target = btn.dataset.delWork;
-          if (workOptions.length <= 1) { showToast("कम से कम 1 काम का विकल्प रहना ज़रूरी है"); return; }
-          workOptions = workOptions.filter((item) => item !== target);
+          const currentList = normalizeWorkOptions(workOptions);
+          if (currentList.length <= 1) { showToast("कम से कम 1 काम का विकल्प रहना ज़रूरी है"); return; }
+          workOptions = currentList.filter((item) => item !== target);
           if ($("workSearchInput")?.value === target) { $("workSearchInput").value = ""; $("clearWorkBtn")?.classList.add("hidden"); }
           scheduleSync(Date.now());
           pushToSupabase();
@@ -2014,6 +2031,7 @@
         showToast(autoDownloadBackupEnabled ? "ऑटो JSON डाउनलोड चालू हो गया" : "ऑटो JSON डाउनलोड बंद हो गया");
       });
 
+      $("downloadCodeBackupBtn")?.addEventListener("click", exportCodeBackupHtml);
       $("restoreBackupBtn")?.addEventListener("click", restoreLatestBackup);
       $("adminModal")?.addEventListener("click", (e) => { if (e.target === $("adminModal")) lockAndCloseAdminModal(); });
       document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("adminModal")?.classList.contains("hidden")) lockAndCloseAdminModal(); });
