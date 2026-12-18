@@ -83,7 +83,7 @@
         <div>
           <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">अपने शहर के भरोसेमंद कारीगर खोजें</h1>
           <p class="text-xs sm:text-sm text-slate-500 mt-0.5">
-            प्लंबर, इलेक्ट्रीशियन, कारपेंटर, पेंटर, मिस्त्री और अन्य लोकल कारीगरों की सीधी लिस्ट
+            प्लंबर, इलेक्ट्रीशियन, कारपेंटर, पेंटर, राजमिस्त्री, मज़दूर और अन्य लोकल कारीगरों की सीधी लिस्ट
           </p>
         </div>
         <div class="flex flex-wrap items-center gap-2 text-xs">
@@ -249,7 +249,7 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="regCategory" class="block text-xs font-bold text-slate-700 mb-1">काम का प्रकार / मुख्य श्रेणी *</label>
-            <input type="text" id="regCategory" list="workCategoryDatalist" required placeholder="जैसे: Plumber (प्लंबर) या AC Repair" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+            <input type="text" id="regCategory" list="workCategoryDatalist" required placeholder="जैसे: मज़दूर (Helper / Labour)" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
             <datalist id="workCategoryDatalist"></datalist>
           </div>
           <div>
@@ -282,7 +282,7 @@
 
         <div>
           <label for="regSkills" class="block text-xs font-bold text-slate-700 mb-1">काम की डिटेल (कौन-कौन से काम करते हैं?) *</label>
-          <input type="text" id="regSkills" required placeholder="जैसे: नल फिटिंग, गीज़र रिपेयर, पाइप लीकेज, टंकी मोटर, बाथरूम फिटिंग" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
+          <input type="text" id="regSkills" required placeholder="जैसे: लोडिंग-अनलोडिंग, मसाला ढोना, खुदाई, सफ़ाई" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm focus:ring-2 focus:ring-orange-500 focus:outline-none" />
         </div>
 
         <div>
@@ -313,26 +313,7 @@
     </div>
   </div>
 
-  <!-- MODAL 2: DEAL CONFIRMATION -->
-  <div id="contactModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
-    <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-        <h3 class="text-base sm:text-lg font-bold text-slate-900">सीधी डील विवरण</h3>
-        <button type="button" id="closeContactModalBtn" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-600 font-bold flex items-center justify-center">✕</button>
-      </div>
-      <div id="contactModalBody" class="p-5 space-y-3 text-sm"></div>
-      <div class="px-5 py-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between gap-2">
-        <button type="button" id="confirmDealFixBtn" class="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs sm:text-sm font-semibold hover:bg-emerald-700">
-          ✓ डील पक्का करें
-        </button>
-        <button type="button" id="doneContactModalBtn" class="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs sm:text-sm font-semibold hover:bg-slate-800">
-          बंद करें
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL 3: ID BOOST MODAL -->
+  <!-- MODAL 2: ID BOOST MODAL -->
   <div id="boostModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
     <div class="bg-white rounded-2xl max-w-md w-full border border-slate-200 shadow-2xl overflow-hidden">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-amber-50">
@@ -365,7 +346,7 @@
     </div>
   </div>
 
-  <!-- MODAL 4: RATING & REVIEW -->
+  <!-- MODAL 3: RATING & REVIEW -->
   <div id="reviewModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-lg w-full border border-slate-200 shadow-2xl overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
@@ -410,7 +391,7 @@
     </div>
   </div>
 
-  <!-- MODAL 5: ADMIN PANEL (GLOBAL SINGLE ADMIN ID LOCK) -->
+  <!-- MODAL 4: ADMIN PANEL (GLOBAL SINGLE ADMIN ID LOCK + WORKERS-ONLY AUTO BACKUP) -->
   <div id="adminModal" class="hidden fixed inset-0 z-50 bg-slate-900/70 backdrop-blur-xs flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
     <div class="bg-white rounded-2xl max-w-6xl w-full border border-slate-200 shadow-2xl overflow-hidden my-auto">
       <div class="px-5 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-900 text-white">
@@ -418,7 +399,7 @@
           <span class="text-xl">🛡️</span>
           <div>
             <h3 class="text-base sm:text-lg font-bold">ApnaKaam सुरक्षित एडमिन पैनल</h3>
-            <p class="text-[11px] text-slate-300">सभी डिवाइस पर केवल 1 Admin ID • एक बार बनने के बाद दूसरी ID नहीं बनेगी</p>
+            <p class="text-[11px] text-slate-300">सभी डिवाइस पर केवल 1 Admin ID • केवल कारीगर डेटा का ऑटोमैटिक बैकअप</p>
           </div>
         </div>
         <button type="button" id="closeAdminModalBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center">✕</button>
@@ -475,9 +456,11 @@
         <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
           <div class="flex flex-wrap items-center gap-3">
             <div id="adminSyncStatus" class="text-xs font-semibold text-slate-700">Supabase स्थिति: तैयार</div>
-            <span class="text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800">
-              Admin ID: Globally Locked (1 Only)
-            </span>
+            <div id="adminBackupStatus" class="text-xs font-semibold text-emerald-700">कारीगर ऑटो बैकअप: सक्रिय</div>
+            <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-700 cursor-pointer">
+              <input type="checkbox" id="autoDownloadBackupToggle" class="rounded border-slate-300 text-orange-600" />
+              <span>ऑटो JSON डाउनलोड</span>
+            </label>
           </div>
           <div class="flex flex-wrap items-center gap-2">
             <button type="button" id="adminAddWorkerBtn" class="px-3 py-1.5 rounded-lg bg-orange-600 text-white text-xs font-semibold hover:bg-orange-700">
@@ -487,7 +470,10 @@
               ⬇ CSV डाउनलोड
             </button>
             <button type="button" id="downloadJsonBtn" class="px-3 py-1.5 rounded-lg bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700">
-              ⬇ JSON डाउनलोड
+              ⬇ कारीगर JSON
+            </button>
+            <button type="button" id="restoreBackupBtn" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">
+              ♻ बैकअप रीस्टोर
             </button>
             <button type="button" id="forceSyncNowBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
               अभी सिंक करें
@@ -511,7 +497,7 @@
             <input
               type="text"
               id="newWorkOptionInput"
-              placeholder="नया काम लिखें (जैसे: Mason (राजमिस्त्री) या AC Repair)"
+              placeholder="नया काम लिखें (जैसे: मज़दूर (Helper / Labour) या Mason (राजमिस्त्री))"
               class="flex-1 min-w-52 px-3 py-2 rounded-lg border border-slate-300 bg-white"
             />
             <button type="button" id="addWorkOptionBtn" class="px-4 py-2 rounded-lg bg-orange-600 text-white font-semibold hover:bg-orange-700">
@@ -619,14 +605,15 @@
     </div>
   </div>
 
-  <!-- COMPLETE APPLICATION + CROSS-DEVICE SUPABASE SYNC SCRIPT -->
+  <!-- COMPLETE APPLICATION + CROSS-DEVICE SUPABASE SYNC + WORKERS-ONLY AUTO BACKUP SCRIPT -->
   <script>
   (() => {
     const SUPABASE_CONFIG = {
       url: "https://tazziwqrpnwvqjrsbvbk.supabase.co",
       anonKey: "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InRhenppd3FycG53dnFqcnNidmJrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc0MjYxODUsImV4cCI6MjExMzAwMjE4NX0.z_vCJKIkTKW5pRdS2I18ll9MPKPHjYEYGKDdWo6uKKY",
       table: "apnakaam_state",
-      rowId: "shared_state_v1"
+      rowId: "shared_state_v1",
+      backupRowId: "backup_latest_v1"
     };
 
     const STORAGE_KEYS = {
@@ -637,14 +624,19 @@
       IMPACT: "apnakaam_impact_v1",
       VISITS: "apnakaam_visits_v1",
       UPDATED_AT: "apnakaam_updated_at_v1",
-      SINGLE_ADMIN: "apnakaam_single_admin_v1"
+      SINGLE_ADMIN: "apnakaam_single_admin_v1",
+      AUTO_BACKUP: "apnakaam_auto_backup_v1",
+      AUTO_DOWNLOAD_BACKUP: "apnakaam_auto_download_backup_v1",
+      LAST_AUTO_FILE_BACKUP: "apnakaam_last_file_backup_v1"
     };
 
     const DEFAULT_WORK_OPTIONS = [
       "Plumber (प्लंबर)",
       "Electrician (इलेक्ट्रीशियन)",
       "Carpenter (कारपेंटर)",
-      "Painter (पेंटर)"
+      "Painter (पेंटर)",
+      "Mason (राजमिस्त्री)",
+      "मज़दूर (Helper / Labour)"
     ];
 
     const DEFAULT_WORKERS = [
@@ -766,7 +758,6 @@
     let isApplyingCloudState = false;
     let supabaseAuthBlocked = false;
     let syncTimer = null;
-    let activeContactWorkerId = null;
     let activeBoostWorkerId = null;
     let activeReviewWorkerId = null;
     let selectedReviewStars = 5;
@@ -774,6 +765,8 @@
     let boostOnlyFilter = false;
     let failedAttempts = 0;
     let lockoutUntil = 0;
+    let autoDownloadBackupEnabled = false;
+    let lastCloudBackupAt = 0;
 
     const $ = (id) => document.getElementById(id);
 
@@ -782,6 +775,16 @@
         ...w,
         reviews: Array.isArray(w.reviews) ? w.reviews.map((r) => ({ ...r })) : []
       }));
+    }
+
+    function normalizeWorkOptions(list) {
+      const merged = Array.isArray(list) && list.length ? [...list] : [...DEFAULT_WORK_OPTIONS];
+      DEFAULT_WORK_OPTIONS.forEach((def) => {
+        if (!merged.some((x) => String(x).toLowerCase() === def.toLowerCase())) {
+          merged.push(def);
+        }
+      });
+      return merged;
     }
 
     function normalizeAdminRecord(rec) {
@@ -902,7 +905,7 @@
     }
 
     function getMergedWorkOptions() {
-      const base = workOptions.length ? [...workOptions] : [...DEFAULT_WORK_OPTIONS];
+      const base = normalizeWorkOptions(workOptions);
       workers.forEach((w) => {
         if (w.category && !base.some((item) => item.toLowerCase() === w.category.toLowerCase())) {
           base.push(w.category);
@@ -920,7 +923,7 @@
       }
       try {
         const rawWorkOpts = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORKS) || "null");
-        workOptions = Array.isArray(rawWorkOpts) && rawWorkOpts.length ? rawWorkOpts : [...DEFAULT_WORK_OPTIONS];
+        workOptions = normalizeWorkOptions(rawWorkOpts);
       } catch (_) {
         workOptions = [...DEFAULT_WORK_OPTIONS];
       }
@@ -960,24 +963,10 @@
           JSON.parse(localStorage.getItem(STORAGE_KEYS.SINGLE_ADMIN) || "null")
         );
       } catch (_) {}
-      lastSyncedUpdatedAt = Number(localStorage.getItem(STORAGE_KEYS.UPDATED_AT) || "0") || 0;
-    }
-
-    function recordVisitCounter() {
-      visitStats.opens = (Number(visitStats.opens) || 0) + 1;
-      const seenKey = "apnakaam_seen_visitor_v1";
       try {
-        if (!sessionStorage.getItem(seenKey)) {
-          sessionStorage.setItem(seenKey, "1");
-          visitStats.visitors = (Number(visitStats.visitors) || 0) + 1;
-        }
-      } catch (_) {
-        visitStats.visitors = Math.max(1, Number(visitStats.visitors) || 0);
-      }
-      try {
-        localStorage.setItem(STORAGE_KEYS.VISITS, JSON.stringify(visitStats));
+        autoDownloadBackupEnabled = localStorage.getItem(STORAGE_KEYS.AUTO_DOWNLOAD_BACKUP) === "1";
       } catch (_) {}
-      updateTopCounters();
+      lastSyncedUpdatedAt = Number(localStorage.getItem(STORAGE_KEYS.UPDATED_AT) || "0") || 0;
     }
 
     function writeLocalState(updatedAtTs) {
@@ -996,11 +985,132 @@
       } catch (_) {}
     }
 
+    function buildBackupSnapshot() {
+      const workerList = Array.isArray(workers) ? workers : [];
+      return {
+        savedAt: Date.now(),
+        savedAtIso: new Date().toISOString(),
+        workersCount: workerList.length,
+        workers: workerList
+      };
+    }
+
+    function saveLocalAutoBackup() {
+      const snapshot = buildBackupSnapshot();
+      try {
+        const existing = JSON.parse(localStorage.getItem(STORAGE_KEYS.AUTO_BACKUP) || "[]");
+        const list = Array.isArray(existing) ? existing : [];
+        list.unshift(snapshot);
+        localStorage.setItem(STORAGE_KEYS.AUTO_BACKUP, JSON.stringify(list.slice(0, 10)));
+      } catch (_) {}
+      updateBackupStatusUI(snapshot.savedAt);
+      maybeAutoDownloadBackupFile(snapshot);
+    }
+
+    function updateBackupStatusUI(ts) {
+      const el = $("adminBackupStatus");
+      if (!el) return;
+      if (!ts) {
+        el.textContent = "कारीगर ऑटो बैकअप: सक्रिय";
+        return;
+      }
+      const timeStr = new Date(ts).toLocaleTimeString("hi-IN", { hour: "2-digit", minute: "2-digit" });
+      el.textContent = `कारीगर बैकअप: ${timeStr} ✓`;
+    }
+
+    function maybeAutoDownloadBackupFile(snapshot) {
+      if (!autoDownloadBackupEnabled || !adminUnlocked) return;
+      const now = Date.now();
+      let lastFileTs = 0;
+      try {
+        lastFileTs = Number(localStorage.getItem(STORAGE_KEYS.LAST_AUTO_FILE_BACKUP) || "0") || 0;
+      } catch (_) {}
+      if (now - lastFileTs < 6 * 60 * 60 * 1000) return;
+      try {
+        localStorage.setItem(STORAGE_KEYS.LAST_AUTO_FILE_BACKUP, String(now));
+      } catch (_) {}
+      downloadFile(
+        `apnakaam-workers-autobackup-${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify(snapshot, null, 2),
+        "application/json"
+      );
+    }
+
+    async function pushBackupToSupabase() {
+      if (!isSupabaseReady() || supabaseAuthBlocked || !SUPABASE_CONFIG.backupRowId) return;
+      const now = Date.now();
+      if (now - lastCloudBackupAt < 15000) return;
+      lastCloudBackupAt = now;
+
+      const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/+$/, "");
+      const table = encodeURIComponent(SUPABASE_CONFIG.table.trim());
+      const backupId = encodeURIComponent(SUPABASE_CONFIG.backupRowId.trim());
+      const snapshot = buildBackupSnapshot();
+
+      try {
+        const patchResp = await fetch(`${baseUrl}/rest/v1/${table}?id=eq.${backupId}`, {
+          method: "PATCH",
+          headers: buildSupabaseHeaders(false),
+          body: JSON.stringify({ updated_at: snapshot.savedAt, payload: snapshot }),
+          cache: "no-store"
+        });
+        if (patchResp.ok) {
+          const arr = await patchResp.json().catch(() => []);
+          if (Array.isArray(arr) && arr.length > 0) return;
+        }
+        await fetch(`${baseUrl}/rest/v1/${table}?on_conflict=id`, {
+          method: "POST",
+          headers: buildSupabaseHeaders(true),
+          body: JSON.stringify([{
+            id: SUPABASE_CONFIG.backupRowId.trim(),
+            updated_at: snapshot.savedAt,
+            payload: snapshot
+          }]),
+          cache: "no-store"
+        });
+      } catch (_) {}
+    }
+
+    async function restoreLatestBackup() {
+      let snapshot = null;
+      try {
+        const list = JSON.parse(localStorage.getItem(STORAGE_KEYS.AUTO_BACKUP) || "[]");
+        if (Array.isArray(list) && list.length > 0) {
+          snapshot = list[0];
+        }
+      } catch (_) {}
+
+      if (!snapshot && isSupabaseReady() && !supabaseAuthBlocked && SUPABASE_CONFIG.backupRowId) {
+        try {
+          const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/+$/, "");
+          const table = encodeURIComponent(SUPABASE_CONFIG.table.trim());
+          const backupId = encodeURIComponent(SUPABASE_CONFIG.backupRowId.trim());
+          const resp = await fetch(`${baseUrl}/rest/v1/${table}?id=eq.${backupId}&select=payload`, {
+            headers: buildSupabaseHeaders(false),
+            cache: "no-store"
+          });
+          if (resp.ok) {
+            const rows = await resp.json();
+            if (Array.isArray(rows) && rows[0]?.payload) snapshot = rows[0].payload;
+          }
+        } catch (_) {}
+      }
+
+      if (!snapshot || !Array.isArray(snapshot.workers) || !snapshot.workers.length) {
+        showToast("कोई कारीगर बैकअप नहीं मिला");
+        return;
+      }
+
+      workers = snapshot.workers;
+      scheduleSync(Date.now());
+      showToast(`कारीगर बैकअप रीस्टोर हो गया (${workers.length} कारीगर)!`);
+    }
+
     function buildPayload() {
       return {
         updatedAt: lastSyncedUpdatedAt || Date.now(),
         workers: workers.length ? workers : cloneDefaultWorkers(),
-        workOptions: workOptions.length ? workOptions : [...DEFAULT_WORK_OPTIONS],
+        workOptions: normalizeWorkOptions(workOptions),
         ownerPlans,
         feeConfig,
         impactStats,
@@ -1041,6 +1151,7 @@
           if (Array.isArray(updated) && updated.length > 0) {
             hasPendingLocalChanges = false;
             updateSyncStatus("सभी डिवाइस में सिंक ✓");
+            pushBackupToSupabase();
             return true;
           }
         }
@@ -1065,6 +1176,7 @@
         if (postResp.ok) {
           hasPendingLocalChanges = false;
           updateSyncStatus("सभी डिवाइस में सिंक ✓");
+          pushBackupToSupabase();
           return true;
         }
 
@@ -1088,46 +1200,76 @@
       }
     }
 
+    async function fetchRemotePayload() {
+      if (!isSupabaseReady() || supabaseAuthBlocked) return null;
+      const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/+$/, "");
+      const table = encodeURIComponent(SUPABASE_CONFIG.table.trim());
+      const rowId = encodeURIComponent(SUPABASE_CONFIG.rowId.trim());
+      const resp = await fetch(
+        `${baseUrl}/rest/v1/${table}?id=eq.${rowId}&select=payload,updated_at`,
+        {
+          method: "GET",
+          headers: buildSupabaseHeaders(false),
+          cache: "no-store"
+        }
+      );
+      if (resp.status === 401 || resp.status === 403) {
+        supabaseAuthBlocked = true;
+        updateSyncStatus(`त्रुटि HTTP ${resp.status}`);
+        return null;
+      }
+      if (!resp.ok) return null;
+      const rows = await resp.json();
+      if (!Array.isArray(rows) || !rows.length || !rows[0]?.payload) return null;
+      return {
+        payload: rows[0].payload,
+        updatedAt: Math.max(Number(rows[0].updated_at) || 0, Number(rows[0].payload.updatedAt) || 0)
+      };
+    }
+
+    async function recordGlobalVisitCounter() {
+      const seenKey = "apnakaam_seen_visitor_v1";
+      let isNewVisitor = false;
+      try {
+        if (!sessionStorage.getItem(seenKey)) {
+          sessionStorage.setItem(seenKey, "1");
+          isNewVisitor = true;
+        }
+      } catch (_) {
+        isNewVisitor = true;
+      }
+
+      const remote = await fetchRemotePayload().catch(() => null);
+      if (remote?.payload?.visitStats) {
+        visitStats = {
+          opens: Math.max(Number(visitStats.opens) || 0, Number(remote.payload.visitStats.opens) || 0),
+          visitors: Math.max(Number(visitStats.visitors) || 0, Number(remote.payload.visitStats.visitors) || 0)
+        };
+      }
+
+      visitStats.opens = (Number(visitStats.opens) || 0) + 1;
+      if (isNewVisitor) {
+        visitStats.visitors = (Number(visitStats.visitors) || 0) + 1;
+      }
+
+      writeLocalState(Date.now());
+      updateTopCounters();
+      await pushToSupabase();
+    }
+
     async function pullFromSupabase(forceApply = false) {
       if (!isSupabaseReady() || supabaseAuthBlocked || isApplyingCloudState) return false;
       if (hasPendingLocalChanges && !forceApply) return false;
 
-      const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/+$/, "");
-      const table = encodeURIComponent(SUPABASE_CONFIG.table.trim());
-      const rowId = encodeURIComponent(SUPABASE_CONFIG.rowId.trim());
-
       try {
-        const resp = await fetch(
-          `${baseUrl}/rest/v1/${table}?id=eq.${rowId}&select=payload,updated_at`,
-          {
-            method: "GET",
-            headers: buildSupabaseHeaders(false),
-            cache: "no-store"
-          }
-        );
-
-        if (resp.status === 401 || resp.status === 403) {
-          supabaseAuthBlocked = true;
-          updateSyncStatus(`त्रुटि HTTP ${resp.status}`);
-          return false;
-        }
-
-        if (!resp.ok) {
-          updateSyncStatus(`पुल विफल (HTTP ${resp.status})`);
-          return false;
-        }
-
-        const rows = await resp.json();
-        if (!Array.isArray(rows) || !rows.length || !rows[0]?.payload) {
+        const remoteResult = await fetchRemotePayload();
+        if (!remoteResult) {
           updateSyncStatus("Supabase तैयार");
           return false;
         }
 
-        const remoteData = rows[0].payload;
-        const remoteTs = Math.max(
-          Number(rows[0].updated_at) || 0,
-          Number(remoteData.updatedAt) || 0
-        );
+        const remoteData = remoteResult.payload;
+        const remoteTs = remoteResult.updatedAt;
 
         const remoteAdmin = normalizeAdminRecord(remoteData.adminConfig);
         if (remoteAdmin && !getSingleAdminRecord()) {
@@ -1138,7 +1280,14 @@
           refreshAdminLockScreenState();
         }
 
-        // Never overwrite active records with an empty cloud worker list
+        if (remoteData.visitStats && typeof remoteData.visitStats === "object") {
+          visitStats = {
+            opens: Math.max(Number(visitStats.opens) || 0, Number(remoteData.visitStats.opens) || 0),
+            visitors: Math.max(Number(visitStats.visitors) || 0, Number(remoteData.visitStats.visitors) || 0)
+          };
+          updateTopCounters();
+        }
+
         if (!Array.isArray(remoteData.workers) || remoteData.workers.length === 0) {
           if (!workers.length) workers = cloneDefaultWorkers();
           updateSyncStatus("रिकॉर्ड सुरक्षित ✓");
@@ -1153,11 +1302,7 @@
         isApplyingCloudState = true;
         try {
           workers = remoteData.workers;
-          if (Array.isArray(remoteData.workOptions) && remoteData.workOptions.length) {
-            workOptions = remoteData.workOptions;
-          } else if (!workOptions.length) {
-            workOptions = [...DEFAULT_WORK_OPTIONS];
-          }
+          workOptions = normalizeWorkOptions(remoteData.workOptions);
           if (Array.isArray(remoteData.ownerPlans) && remoteData.ownerPlans.length) {
             ownerPlans = remoteData.ownerPlans;
           }
@@ -1173,14 +1318,9 @@
               extraCustomersServed: Number(remoteData.impactStats.extraCustomersServed) || 0
             };
           }
-          if (remoteData.visitStats && typeof remoteData.visitStats === "object") {
-            visitStats = {
-              opens: Math.max(Number(visitStats.opens) || 0, Number(remoteData.visitStats.opens) || 0),
-              visitors: Math.max(Number(visitStats.visitors) || 0, Number(remoteData.visitStats.visitors) || 0)
-            };
-          }
           hasPendingLocalChanges = false;
           writeLocalState(remoteTs || Date.now());
+          saveLocalAutoBackup();
           syncFeeUI();
           populatePlanSelects();
           populateWorkDatalist();
@@ -1204,9 +1344,10 @@
     function scheduleSync(ts = Date.now()) {
       if (isApplyingCloudState) return;
       if (!workers.length) workers = cloneDefaultWorkers();
-      if (!workOptions.length) workOptions = [...DEFAULT_WORK_OPTIONS];
+      workOptions = normalizeWorkOptions(workOptions);
       hasPendingLocalChanges = true;
       writeLocalState(ts);
+      saveLocalAutoBackup();
       syncFeeUI();
       populatePlanSelects();
       populateWorkDatalist();
@@ -1230,6 +1371,7 @@
       if ($("adminRegFeeNoteInput")) $("adminRegFeeNoteInput").value = feeConfig.feeNote || "";
       if ($("adminExtraWorkersInput")) $("adminExtraWorkersInput").value = Number(impactStats.extraWorkersHired) || 0;
       if ($("adminExtraDealsInput")) $("adminExtraDealsInput").value = Number(impactStats.extraCustomersServed) || 0;
+      if ($("autoDownloadBackupToggle")) $("autoDownloadBackupToggle").checked = autoDownloadBackupEnabled;
     }
 
     function updateTopCounters() {
@@ -1444,7 +1586,6 @@
           const ratingShort = Number.isInteger(ratingVal) ? String(ratingVal) : ratingVal.toFixed(1);
           const reviewCount = Array.isArray(w.reviews) ? w.reviews.length : 0;
           const calls = Number(w.callsCount) || 0;
-          const deals = Number(w.dealsCount) || 0;
           const cleanPhone = String(w.phone || "").replace(/\D/g, "");
           const waNumber = cleanPhone.length === 10 ? `91${cleanPhone}` : cleanPhone;
 
@@ -1487,9 +1628,9 @@
               <div class="space-y-3 pt-2 border-t border-slate-100">
                 <div class="flex items-center justify-between gap-2 text-xs">
                   <button type="button" data-review-id="${escapeHtml(w.id)}" class="open-review-btn font-bold text-orange-700 hover:underline">
-                    ★ रिव्यू दें (${ratingShort} • ${reviewCount})
+                    ★ रिव्यू देखें (${ratingShort} • ${reviewCount})
                   </button>
-                  <span class="text-slate-500">काम काउंट: ${deals} (Call: ${calls} • डील: ${deals})</span>
+                  <span class="text-slate-500">Call: ${calls} • रेटिंग: ${ratingShort}★</span>
                 </div>
 
                 <div class="grid grid-cols-3 gap-2">
@@ -1515,10 +1656,11 @@
 
                   <button
                     type="button"
-                    data-contact-id="${escapeHtml(w.id)}"
-                    class="open-contact-btn inline-flex items-center justify-center py-2 px-2.5 rounded-xl border border-slate-300 bg-white text-slate-800 text-xs font-semibold hover:bg-slate-50 transition"
+                    data-review-id="${escapeHtml(w.id)}"
+                    class="open-review-btn inline-flex items-center justify-center gap-1 py-2 px-2.5 rounded-xl bg-amber-500 text-white text-xs font-semibold hover:bg-amber-600 transition"
                   >
-                    डील
+                    <span>★</span>
+                    <span>रेटिंग</span>
                   </button>
                 </div>
               </div>
@@ -1534,10 +1676,6 @@
           w.callsCount = (Number(w.callsCount) || 0) + 1;
           scheduleSync(Date.now());
         });
-      });
-
-      grid.querySelectorAll(".open-contact-btn").forEach((btn) => {
-        btn.addEventListener("click", () => openContactModal(btn.dataset.contactId));
       });
 
       grid.querySelectorAll(".open-boost-btn").forEach((btn) => {
@@ -1628,31 +1766,6 @@
       showToast(editId ? "कारीगर विवरण अपडेट हो गया!" : "नई कारीगर प्रोफाइल सेव हो गई!");
     }
 
-    function openContactModal(workerId) {
-      const w = workers.find((item) => item.id === workerId);
-      if (!w) return;
-      activeContactWorkerId = workerId;
-      $("contactModalBody").innerHTML = `
-        <p><strong>नाम:</strong> ${escapeHtml(w.name)}</p>
-        <p><strong>काम:</strong> ${escapeHtml(w.category)}</p>
-        <p><strong>काम की डिटेल:</strong> ${escapeHtml(w.skills || "-")}</p>
-        <p><strong>शहर:</strong> ${escapeHtml(w.area ? `${w.area}, ` : "")}${escapeHtml(w.city)}</p>
-        <p><strong>रेट:</strong> ${escapeHtml(w.rate)}</p>
-        <p><strong>फ़ोन:</strong> ${escapeHtml(w.phone)}</p>
-      `;
-      $("contactModal").classList.remove("hidden");
-    }
-
-    function handleConfirmDeal() {
-      if (!activeContactWorkerId) return;
-      const w = workers.find((item) => item.id === activeContactWorkerId);
-      if (!w) return;
-      w.dealsCount = (Number(w.dealsCount) || 0) + 1;
-      $("contactModal").classList.add("hidden");
-      scheduleSync(Date.now());
-      showToast("डील पक्का हो गया!");
-    }
-
     function openBoostModal(workerId) {
       const w = workers.find((item) => item.id === workerId);
       if (!w) return;
@@ -1728,7 +1841,7 @@
       $("reviewForm").reset();
       $("reviewModal").classList.add("hidden");
       scheduleSync(Date.now());
-      showToast("रिव्यू सेव हो गया!");
+      showToast("रेटिंग व रिव्यू सेव हो गया!");
     }
 
     async function openAdminModal() {
@@ -1859,7 +1972,7 @@
                 <strong>${escapeHtml(w.name)}</strong> (${escapeHtml(w.category)}) • ${escapeHtml(w.city)}${w.area ? `, ${escapeHtml(w.area)}` : ""} • फ़ोन: ${escapeHtml(w.phone)}
               </div>
               <div class="text-slate-500">
-                रेट: ${escapeHtml(w.rate || "-")} • प्लान: ${escapeHtml(w.planName || "Starter ₹1")} • Call: ${Number(w.callsCount) || 0} • डील: ${Number(w.dealsCount) || 0} ${w.boosted ? "• 🚀 Boosted" : ""} ${w.featured ? "• ★ Featured" : ""}
+                रेट: ${escapeHtml(w.rate || "-")} • प्लान: ${escapeHtml(w.planName || "Starter ₹1")} • Call: ${Number(w.callsCount) || 0} • ★ ${Number(w.rating || 0)} ${w.boosted ? "• 🚀 Boosted" : ""} ${w.featured ? "• ★ Featured" : ""}
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-1.5">
@@ -1940,16 +2053,13 @@
     }
 
     function exportWorkersJson() {
-      const data = {
-        exportedAt: new Date().toISOString(),
-        feeConfig,
-        workOptions,
-        ownerPlans,
-        impactStats,
-        workers
-      };
-      downloadFile(`apnakaam-backup-${new Date().toISOString().slice(0, 10)}.json`, JSON.stringify(data, null, 2), "application/json");
-      showToast("JSON बैकअप डाउनलोड हो गया!");
+      const data = buildBackupSnapshot();
+      downloadFile(
+        `apnakaam-workers-backup-${new Date().toISOString().slice(0, 10)}.json`,
+        JSON.stringify(data, null, 2),
+        "application/json"
+      );
+      showToast("कारीगर JSON बैकअप डाउनलोड हो गया!");
     }
 
     function bindEvents() {
@@ -1961,10 +2071,6 @@
       $("closeRegisterModalBtn")?.addEventListener("click", () => $("registerModal").classList.add("hidden"));
       $("cancelRegisterBtn")?.addEventListener("click", () => $("registerModal").classList.add("hidden"));
       $("registerWorkerForm")?.addEventListener("submit", handleRegisterSubmit);
-
-      $("closeContactModalBtn")?.addEventListener("click", () => $("contactModal").classList.add("hidden"));
-      $("doneContactModalBtn")?.addEventListener("click", () => $("contactModal").classList.add("hidden"));
-      $("confirmDealFixBtn")?.addEventListener("click", handleConfirmDeal);
 
       $("closeBoostModalBtn")?.addEventListener("click", () => $("boostModal").classList.add("hidden"));
       $("cancelBoostBtn")?.addEventListener("click", () => $("boostModal").classList.add("hidden"));
@@ -1982,6 +2088,16 @@
         clearAdminInputs();
         openAdminModal();
       });
+
+      $("autoDownloadBackupToggle")?.addEventListener("change", (e) => {
+        autoDownloadBackupEnabled = Boolean(e.target.checked);
+        try {
+          localStorage.setItem(STORAGE_KEYS.AUTO_DOWNLOAD_BACKUP, autoDownloadBackupEnabled ? "1" : "0");
+        } catch (_) {}
+        showToast(autoDownloadBackupEnabled ? "ऑटो JSON डाउनलोड चालू हो गया" : "ऑटो JSON डाउनलोड बंद हो गया");
+      });
+
+      $("restoreBackupBtn")?.addEventListener("click", restoreLatestBackup);
 
       $("adminModal")?.addEventListener("click", (e) => {
         if (e.target === $("adminModal")) {
@@ -2120,9 +2236,10 @@
       $("forceSyncNowBtn")?.addEventListener("click", async () => {
         supabaseAuthBlocked = false;
         writeLocalState(Date.now());
+        saveLocalAutoBackup();
         await pushToSupabase();
         await pullFromSupabase(true);
-        showToast("सभी डिवाइस के लिए Supabase सिंक पूरा हुआ!");
+        showToast("सभी डिवाइस के लिए Supabase सिंक व कारीगर बैकअप पूरा हुआ!");
       });
 
       $("citySearchInput")?.addEventListener("focus", () => {
@@ -2194,43 +2311,4 @@
         $("citySearchInput").value = "";
         $("workSearchInput").value = "";
         boostOnlyFilter = false;
-        $("clearCityBtn")?.classList.add("hidden");
-        $("clearWorkBtn")?.classList.add("hidden");
-        $("minRatingSelect").value = "0";
-        $("sortBySelect").value = "featured";
-        renderWorkers();
-      });
-
-      $("emptyResetBtn")?.addEventListener("click", () => $("resetAllFiltersBtn")?.click());
-      $("closeToastBtn")?.addEventListener("click", () => $("toastBanner").classList.add("hidden"));
-    }
-
-    document.addEventListener("DOMContentLoaded", () => {
-      readLocalState();
-      recordVisitCounter();
-      syncFeeUI();
-      populatePlanSelects();
-      populateWorkDatalist();
-      renderQuickWorkChips();
-      renderCityDropdown();
-      renderWorkDropdown();
-      renderWorkers();
-      updateRevenueSimulator();
-      bindEvents();
-
-      pullFromSupabase(true).then((pulled) => {
-        if (!pulled && !supabaseAuthBlocked && workers.length > 0) {
-          pushToSupabase();
-        }
-      });
-
-      setInterval(() => {
-        if (!supabaseAuthBlocked && !isApplyingCloudState && !hasPendingLocalChanges) {
-          pullFromSupabase(false);
-        }
-      }, 3000);
-    });
-  })();
-  </script>
-</body>
-</html>
+        $("clearCityBtn")?.class
