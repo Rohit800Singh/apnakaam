@@ -400,7 +400,7 @@
           <span class="text-xl">🛡️</span>
           <div>
             <h3 class="text-base sm:text-lg font-bold">ApnaKaam सुरक्षित एडमिन पैनल</h3>
-            <p class="text-[11px] text-slate-300">सभी डिवाइस पर केवल 1 Admin ID • केवल कारीगर डेटा का ऑटोमैटिक बैकअप</p>
+            <p class="text-[11px] text-slate-300">सभी डिवाइस पर केवल 1 Admin ID • Tombstone Delete Protection • ऑटोमैटिक बैकअप</p>
           </div>
         </div>
         <button type="button" id="closeAdminModalBtn" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-white font-bold flex items-center justify-center">✕</button>
@@ -627,7 +627,8 @@
       SINGLE_ADMIN: "apnakaam_single_admin_v1",
       AUTO_BACKUP: "apnakaam_auto_backup_v1",
       AUTO_DOWNLOAD_BACKUP: "apnakaam_auto_download_backup_v1",
-      LAST_AUTO_FILE_BACKUP: "apnakaam_last_file_backup_v1"
+      LAST_AUTO_FILE_BACKUP: "apnakaam_last_file_backup_v1",
+      DELETED_WORKERS: "apnakaam_deleted_workers_v1"
     };
 
     const DEFAULT_WORK_OPTIONS = [
@@ -662,7 +663,8 @@
         callsCount: 0,
         dealsCount: 0,
         planName: "Starter ₹1",
-        createdAt: Date.now() - 86400000 * 5
+        createdAt: Date.now() - 86400000 * 5,
+        updatedAt: Date.now() - 86400000 * 5
       },
       {
         id: "w_suresh_2",
@@ -685,7 +687,8 @@
         callsCount: 0,
         dealsCount: 0,
         planName: "Growth ₹49",
-        createdAt: Date.now() - 86400000 * 4
+        createdAt: Date.now() - 86400000 * 4,
+        updatedAt: Date.now() - 86400000 * 4
       },
       {
         id: "w_manoj_3",
@@ -708,7 +711,8 @@
         callsCount: 0,
         dealsCount: 0,
         planName: "Starter ₹1",
-        createdAt: Date.now() - 86400000 * 3
+        createdAt: Date.now() - 86400000 * 3,
+        updatedAt: Date.now() - 86400000 * 3
       },
       {
         id: "w_deepak_4",
@@ -731,7 +735,8 @@
         callsCount: 0,
         dealsCount: 0,
         planName: "Starter ₹1",
-        createdAt: Date.now() - 86400000 * 2
+        createdAt: Date.now() - 86400000 * 2,
+        updatedAt: Date.now() - 86400000 * 2
       }
     ];
 
@@ -747,6 +752,7 @@
     };
 
     let workers = [];
+    let deletedWorkers = {};
     let workOptions = [...DEFAULT_WORK_OPTIONS];
     let ownerPlans = [...DEFAULT_PLANS];
     let feeConfig = { ...DEFAULT_FEE_CONFIG };
@@ -775,6 +781,29 @@
         ...w,
         reviews: Array.isArray(w.reviews) ? w.reviews.map((r) => ({ ...r })) : []
       }));
+    }
+
+    function mergeDeletedWorkers(a, b) {
+      const out = {};
+      [a, b].forEach((src) => {
+        if (!src || typeof src !== "object") return;
+        Object.entries(src).forEach(([id, ts]) => {
+          const n = Number(ts) || 0;
+          if (id && n > (out[id] || 0)) out[id] = n;
+        });
+      });
+      return out;
+    }
+
+    function filterDeletedWorkers(list) {
+      if (!Array.isArray(list)) return [];
+      return list.filter((w) => {
+        if (!w || !w.id) return false;
+        const delTs = Number(deletedWorkers[w.id] || 0);
+        if (!delTs) return true;
+        const workerTs = Number(w.updatedAt || w.createdAt || 0);
+        return workerTs > delTs;
+      });
     }
 
     function normalizeWorkOptions(list) {
@@ -840,7 +869,7 @@
       text.textContent = msg;
       banner.classList.remove("hidden");
       clearTimeout(showToast._t);
-      showToast._t = setTimeout(() => banner.classList.add("hidden"), 3000);
+      showToast._t = setTimeout(() => banner.classList.add("hidden"), 3500);
     }
 
     function escapeHtml(str) {
@@ -916,8 +945,14 @@
 
     function readLocalState() {
       try {
+        const rawD = JSON.parse(localStorage.getItem(STORAGE_KEYS.DELETED_WORKERS) || "null");
+        deletedWorkers = rawD && typeof rawD === "object" ? rawD : {};
+      } catch (_) {
+        deletedWorkers = {};
+      }
+      try {
         const rawW = JSON.parse(localStorage.getItem(STORAGE_KEYS.WORKERS) || "null");
-        workers = Array.isArray(rawW) && rawW.length ? rawW : cloneDefaultWorkers();
+        workers = Array.isArray(rawW) && rawW.length ? filterDeletedWorkers(rawW) : cloneDefaultWorkers();
       } catch (_) {
         workers = cloneDefaultWorkers();
       }
@@ -972,6 +1007,7 @@
       lastSyncedUpdatedAt = Math.max(Number(updatedAtTs) || 0, Date.now());
       try {
         localStorage.setItem(STORAGE_KEYS.WORKERS, JSON.stringify(workers));
+        localStorage.setItem(STORAGE_KEYS.DELETED_WORKERS, JSON.stringify(deletedWorkers));
         localStorage.setItem(STORAGE_KEYS.WORKS, JSON.stringify(workOptions));
         localStorage.setItem(STORAGE_KEYS.PLANS, JSON.stringify(ownerPlans));
         localStorage.setItem(STORAGE_KEYS.FEE_CONFIG, JSON.stringify(feeConfig));
@@ -985,12 +1021,13 @@
     }
 
     function buildBackupSnapshot() {
-      const workerList = Array.isArray(workers) ? workers : [];
+      const workerList = filterDeletedWorkers(Array.isArray(workers) ? workers : []);
       return {
         savedAt: Date.now(),
         savedAtIso: new Date().toISOString(),
         workersCount: workerList.length,
-        workers: workerList
+        workers: workerList,
+        deletedWorkers
       };
     }
 
@@ -1108,16 +1145,24 @@
         return;
       }
 
-      workers = snapshot.workers;
+      if (snapshot.deletedWorkers && typeof snapshot.deletedWorkers === "object") {
+        deletedWorkers = mergeDeletedWorkers(deletedWorkers, snapshot.deletedWorkers);
+      }
+      workers = filterDeletedWorkers(snapshot.workers);
       scheduleSync(Date.now());
-      await pushToSupabase();
+      const ok = await pushToSupabase();
+      if (!ok) {
+        showToast("बैकअप लोकल रीस्टोर हुआ, लेकिन Supabase save नहीं हो सका");
+        return;
+      }
       showToast(`कारीगर बैकअप रीस्टोर हो गया (${workers.length} कारीगर)!`);
     }
 
     function buildPayload() {
       return {
         updatedAt: lastSyncedUpdatedAt || Date.now(),
-        workers: workers,
+        workers: filterDeletedWorkers(workers),
+        deletedWorkers,
         workOptions: normalizeWorkOptions(workOptions),
         ownerPlans,
         feeConfig,
@@ -1137,14 +1182,16 @@
       const baseUrl = SUPABASE_CONFIG.url.trim().replace(/\/+$/, "");
       const table = encodeURIComponent(SUPABASE_CONFIG.table.trim());
       const rowId = encodeURIComponent(SUPABASE_CONFIG.rowId.trim());
+      const ts = Date.now();
+      lastSyncedUpdatedAt = Math.max(lastSyncedUpdatedAt, ts);
       const payload = buildPayload();
-      const ts = Number(payload.updatedAt) || Date.now();
+      payload.updatedAt = lastSyncedUpdatedAt;
 
       try {
         const patchResp = await fetch(`${baseUrl}/rest/v1/${table}?id=eq.${rowId}`, {
           method: "PATCH",
           headers: buildSupabaseHeaders(false),
-          body: JSON.stringify({ updated_at: ts, payload }),
+          body: JSON.stringify({ updated_at: lastSyncedUpdatedAt, payload }),
           cache: "no-store"
         });
         if (patchResp.status === 401 || patchResp.status === 403) {
@@ -1156,6 +1203,7 @@
           const updated = await patchResp.json().catch(() => []);
           if (Array.isArray(updated) && updated.length > 0) {
             hasPendingLocalChanges = false;
+            writeLocalState(lastSyncedUpdatedAt);
             updateSyncStatus("सभी डिवाइस में सिंक ✓");
             pushBackupToSupabase();
             return true;
@@ -1166,7 +1214,7 @@
           headers: buildSupabaseHeaders(true),
           body: JSON.stringify([{
             id: SUPABASE_CONFIG.rowId.trim(),
-            updated_at: ts,
+            updated_at: lastSyncedUpdatedAt,
             payload
           }]),
           cache: "no-store"
@@ -1178,6 +1226,7 @@
         }
         if (postResp.ok) {
           hasPendingLocalChanges = false;
+          writeLocalState(lastSyncedUpdatedAt);
           updateSyncStatus("सभी डिवाइस में सिंक ✓");
           pushBackupToSupabase();
           return true;
@@ -1230,7 +1279,7 @@
         const resp = await fetch("./data/workers.json", { cache: "no-store" });
         if (!resp.ok) return null;
         const data = await resp.json();
-        return Array.isArray(data) ? data : null;
+        return Array.isArray(data) ? filterDeletedWorkers(data) : null;
       } catch (_) {
         return null;
       }
@@ -1314,8 +1363,8 @@
 
         isApplyingCloudState = true;
         try {
-          // Authoritative remote state so deleted workers (like test) never reappear
-          workers = remoteData.workers;
+          deletedWorkers = mergeDeletedWorkers(deletedWorkers, remoteData.deletedWorkers);
+          workers = filterDeletedWorkers(remoteData.workers);
           workOptions = normalizeWorkOptions(remoteData.workOptions);
           if (Array.isArray(remoteData.ownerPlans) && remoteData.ownerPlans.length) ownerPlans = remoteData.ownerPlans;
           if (remoteData.feeConfig && typeof remoteData.feeConfig === "object") {
@@ -1454,7 +1503,7 @@
       const minRating = parseFloat($("minRatingSelect")?.value || "0") || 0;
       const sortBy = $("sortBySelect")?.value || "featured";
 
-      const list = workers.filter((w) => {
+      const list = filterDeletedWorkers(workers).filter((w) => {
         const cityMatch = !cityVal || String(w.city || "").toLowerCase().includes(cityVal);
         const workMatch = !workVal || String(w.category || "").toLowerCase().includes(workVal);
         const ratingMatch = (Number(w.rating) || 0) >= minRating;
@@ -1668,6 +1717,7 @@
           const w = workers.find((item) => item.id === el.dataset.callId);
           if (!w) return;
           w.callsCount = (Number(w.callsCount) || 0) + 1;
+          w.updatedAt = Date.now();
           scheduleSync(Date.now());
         });
       });
@@ -1709,15 +1759,19 @@
       $("registerModal").classList.remove("hidden");
     }
 
-    function handleRegisterSubmit(e) {
+    async function handleRegisterSubmit(e) {
       e.preventDefault();
       const categoryVal = $("regCategory").value.trim();
       if (categoryVal && !workOptions.some((x) => x.toLowerCase() === categoryVal.toLowerCase())) {
         workOptions.push(categoryVal);
       }
+      const now = Date.now();
       const editId = $("editWorkerId").value.trim();
+      const recordId = editId || `w_${now}`;
+      delete deletedWorkers[recordId];
+
       const record = {
-        id: editId || `w_${Date.now()}`,
+        id: recordId,
         name: $("regName").value.trim(),
         phone: $("regPhone").value.trim(),
         category: categoryVal,
@@ -1735,7 +1789,8 @@
         reviews: [],
         callsCount: 0,
         dealsCount: 0,
-        createdAt: Date.now()
+        createdAt: now,
+        updatedAt: now
       };
       if (editId) {
         const idx = workers.findIndex((w) => w.id === editId);
@@ -1744,16 +1799,20 @@
           record.reviews = workers[idx].reviews || [];
           record.callsCount = workers[idx].callsCount || 0;
           record.dealsCount = workers[idx].dealsCount || 0;
-          record.createdAt = workers[idx].createdAt || Date.now();
+          record.createdAt = workers[idx].createdAt || now;
           workers[idx] = record;
         }
       } else {
         workers.unshift(record);
       }
       $("registerModal").classList.add("hidden");
-      scheduleSync(Date.now());
-      pushToSupabase();
-      showToast(editId ? "कारीगर विवरण अपडेट हो गया!" : "नई कारीगर प्रोफाइल सेव हो गई!");
+      scheduleSync(now);
+      const ok = await pushToSupabase();
+      showToast(
+        ok
+          ? (editId ? "कारीगर विवरण अपडेट हो गया!" : "नई कारीगर प्रोफाइल सेव हो गई!")
+          : "लोकल सेव हुआ, लेकिन Supabase save नहीं हो सका"
+      );
     }
 
     function openBoostModal(workerId) {
@@ -1764,7 +1823,7 @@
       $("boostModal").classList.remove("hidden");
     }
 
-    function handleActivateBoost() {
+    async function handleActivateBoost() {
       if (!activeBoostWorkerId) return;
       const w = workers.find((item) => item.id === activeBoostWorkerId);
       if (!w) return;
@@ -1772,9 +1831,10 @@
       w.boosted = true;
       w.featured = true;
       w.boostLabel = pkg;
+      w.updatedAt = Date.now();
       $("boostModal").classList.add("hidden");
       scheduleSync(Date.now());
-      pushToSupabase();
+      await pushToSupabase();
       showToast(`${w.name} की ID Boost हो गई (${pkg})`);
     }
 
@@ -1808,7 +1868,7 @@
       $("reviewModal").classList.remove("hidden");
     }
 
-    function handleReviewSubmit(e) {
+    async function handleReviewSubmit(e) {
       e.preventDefault();
       const w = workers.find((item) => item.id === activeReviewWorkerId);
       if (!w) return;
@@ -1821,10 +1881,11 @@
       });
       const avg = w.reviews.reduce((s, r) => s + (Number(r.stars) || 5), 0) / w.reviews.length;
       w.rating = Number(avg.toFixed(1));
+      w.updatedAt = Date.now();
       $("reviewForm").reset();
       $("reviewModal").classList.add("hidden");
       scheduleSync(Date.now());
-      pushToSupabase();
+      await pushToSupabase();
       showToast("रेटिंग व रिव्यू सेव हो गया!");
     }
 
@@ -1883,7 +1944,7 @@
           workOptions = normalizeWorkOptions(workOptions);
           if (!workOptions.includes(currentName)) workOptions.push(currentName);
           workOptions = normalizeWorkOptions(workOptions.map((item) => (item === currentName ? cleanNew : item)));
-          workers.forEach((w) => { if (w.category === currentName) w.category = cleanNew; });
+          workers.forEach((w) => { if (w.category === currentName) { w.category = cleanNew; w.updatedAt = Date.now(); } });
           if ($("workSearchInput")?.value === currentName) $("workSearchInput").value = cleanNew;
           scheduleSync(Date.now());
           pushToSupabase();
@@ -1930,7 +1991,7 @@
     function renderAdminWorkers() {
       const box = $("adminWorkersList");
       if (!box) return;
-      box.innerHTML = workers
+      box.innerHTML = filterDeletedWorkers(workers)
         .map((w) => `
           <div class="p-3 rounded-xl border border-slate-200 bg-white flex flex-wrap items-center justify-between gap-2 text-xs">
             <div class="space-y-0.5">
@@ -1951,6 +2012,7 @@
         const w = workers.find((item) => item.id === b.dataset.toggleFeatured);
         if (!w) return;
         w.featured = !w.featured;
+        w.updatedAt = Date.now();
         scheduleSync(Date.now());
         pushToSupabase();
       }));
@@ -1959,6 +2021,7 @@
         if (!w) return;
         w.boosted = !w.boosted;
         if (w.boosted) w.featured = true;
+        w.updatedAt = Date.now();
         scheduleSync(Date.now());
         pushToSupabase();
       }));
@@ -1967,11 +2030,17 @@
         lockAndCloseAdminModal();
         openRegisterModal(w);
       }));
-      box.querySelectorAll(".admin-del-btn").forEach((b) => b.addEventListener("click", () => {
-        workers = workers.filter((item) => item.id !== b.dataset.delId);
+      box.querySelectorAll(".admin-del-btn").forEach((b) => b.addEventListener("click", async () => {
+        const delId = b.dataset.delId;
+        deletedWorkers[delId] = Date.now();
+        workers = filterDeletedWorkers(workers.filter((item) => item.id !== delId));
         scheduleSync(Date.now());
-        pushToSupabase();
-        showToast("कारीगर हटा दिया गया");
+        const ok = await pushToSupabase();
+        if (!ok) {
+          showToast("Supabase delete save nahi hua — dobara koshish karein");
+          return;
+        }
+        showToast("कारीगर हमेशा के लिए हटा दिया गया");
       }));
     }
 
@@ -1989,7 +2058,7 @@
 
     function exportWorkersCsv() {
       const headers = ["id", "name", "phone", "category", "experience", "city", "area", "rate", "planName", "featured", "boosted", "rating", "callsCount", "dealsCount", "skills", "bio"];
-      const rows = workers.map((w) => headers.map((h) => `"${String(w[h] ?? "").replace(/"/g, '""')}"`).join(","));
+      const rows = filterDeletedWorkers(workers).map((w) => headers.map((h) => `"${String(w[h] ?? "").replace(/"/g, '""')}"`).join(","));
       downloadFile(`apnakaam-workers-${new Date().toISOString().slice(0, 10)}.csv`, "\uFEFF" + [headers.join(","), ...rows].join("\n"), "text/csv;charset=utf-8;");
       showToast("CSV डेटा डाउनलोड हो गया!");
     }
@@ -2062,7 +2131,9 @@
       });
 
       $("resetDefaultWorkersBtn")?.addEventListener("click", () => {
-        workers = cloneDefaultWorkers();
+        const defaults = cloneDefaultWorkers();
+        defaults.forEach((w) => { delete deletedWorkers[w.id]; });
+        workers = defaults;
         workOptions = [...DEFAULT_WORK_OPTIONS];
         scheduleSync(Date.now());
         pushToSupabase();
