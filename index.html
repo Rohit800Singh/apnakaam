@@ -479,9 +479,6 @@
             <button type="button" id="restoreBackupBtn" class="px-3 py-1.5 rounded-lg bg-teal-600 text-white text-xs font-semibold hover:bg-teal-700">
               ♻ बैकअप रीस्टोर
             </button>
-            <button type="button" id="forceSyncNowBtn" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">
-              अभी सिंक करें
-            </button>
             <button type="button" id="resetDefaultWorkersBtn" class="px-3 py-1.5 rounded-lg bg-amber-100 text-amber-900 text-xs font-semibold hover:bg-amber-200">
               डिफ़ॉल्ट कारीगर रीसेट
             </button>
@@ -778,17 +775,6 @@
         ...w,
         reviews: Array.isArray(w.reviews) ? w.reviews.map((r) => ({ ...r })) : []
       }));
-    }
-
-    function mergeWorkersById(localList, remoteList) {
-      const map = new Map();
-      (Array.isArray(remoteList) ? remoteList : []).forEach((w) => {
-        if (w && w.id) map.set(w.id, w);
-      });
-      (Array.isArray(localList) ? localList : []).forEach((w) => {
-        if (w && w.id && !map.has(w.id)) map.set(w.id, w);
-      });
-      return Array.from(map.values());
     }
 
     function normalizeWorkOptions(list) {
@@ -1131,7 +1117,7 @@
     function buildPayload() {
       return {
         updatedAt: lastSyncedUpdatedAt || Date.now(),
-        workers: workers.length ? workers : cloneDefaultWorkers(),
+        workers: workers,
         workOptions: normalizeWorkOptions(workOptions),
         ownerPlans,
         feeConfig,
@@ -1239,6 +1225,17 @@
       };
     }
 
+    async function fetchGitHubFallbackWorkers() {
+      try {
+        const resp = await fetch("./data/workers.json", { cache: "no-store" });
+        if (!resp.ok) return null;
+        const data = await resp.json();
+        return Array.isArray(data) ? data : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
     async function recordGlobalVisitCounter() {
       const seenKey = "apnakaam_seen_visitor_v1";
       let isNewVisitor = false;
@@ -1276,6 +1273,13 @@
       try {
         const remoteResult = await fetchRemotePayload();
         if (!remoteResult) {
+          if (!workers.length) {
+            const fallback = await fetchGitHubFallbackWorkers();
+            if (fallback && fallback.length) {
+              workers = fallback;
+              renderWorkers();
+            }
+          }
           updateSyncStatus("Supabase तैयार");
           return false;
         }
@@ -1298,24 +1302,20 @@
           updateTopCounters();
         }
 
-        if (!Array.isArray(remoteData.workers) || remoteData.workers.length === 0) {
-          if (!workers.length) workers = cloneDefaultWorkers();
+        if (!Array.isArray(remoteData.workers)) {
           updateSyncStatus("रिकॉर्ड सुरक्षित ✓");
           return Boolean(remoteAdmin);
         }
 
-        const hasLocalOnlyWorkers = workers.some(
-          (lw) => lw && lw.id && !remoteData.workers.some((rw) => rw && rw.id === lw.id)
-        );
-
-        if (!forceApply && remoteTs > 0 && remoteTs <= lastSyncedUpdatedAt && !hasLocalOnlyWorkers) {
+        if (!forceApply && remoteTs > 0 && remoteTs <= lastSyncedUpdatedAt) {
           updateSyncStatus("सभी डिवाइस अप-टू-डेट ✓");
           return Boolean(remoteAdmin);
         }
 
         isApplyingCloudState = true;
         try {
-          workers = mergeWorkersById(workers, remoteData.workers);
+          // Authoritative remote state so deleted workers (like test) never reappear
+          workers = remoteData.workers;
           workOptions = normalizeWorkOptions(remoteData.workOptions);
           if (Array.isArray(remoteData.ownerPlans) && remoteData.ownerPlans.length) ownerPlans = remoteData.ownerPlans;
           if (remoteData.feeConfig && typeof remoteData.feeConfig === "object") {
@@ -1343,9 +1343,6 @@
           refreshAdminLockScreenState();
           if (adminUnlocked) renderAdminPanel();
           updateSyncStatus("सभी डिवाइस में सिंक ✓");
-          if (hasLocalOnlyWorkers) {
-            pushToSupabase();
-          }
           return true;
         } finally {
           isApplyingCloudState = false;
@@ -1358,7 +1355,6 @@
 
     function scheduleSync(ts = Date.now()) {
       if (isApplyingCloudState) return;
-      if (!workers.length) workers = cloneDefaultWorkers();
       workOptions = normalizeWorkOptions(workOptions);
       hasPendingLocalChanges = true;
       writeLocalState(ts);
@@ -1559,7 +1555,6 @@
       const impactText = $("directoryImpactSummary");
       if (!grid) return;
 
-      if (!Array.isArray(workers) || !workers.length) workers = cloneDefaultWorkers();
       updateTopCounters();
 
       const filtered = getFilteredWorkers();
@@ -2143,15 +2138,6 @@
           else err.textContent = "गलत Admin ID या Password!";
           err.classList.remove("hidden");
         }
-      });
-
-      $("forceSyncNowBtn")?.addEventListener("click", async () => {
-        supabaseAuthBlocked = false;
-        writeLocalState(Date.now());
-        saveLocalAutoBackup();
-        await pushToSupabase();
-        await pullFromSupabase(true);
-        showToast("सिंक व कारीगर बैकअप पूरा हुआ!");
       });
 
       $("citySearchInput")?.addEventListener("focus", () => { renderCityDropdown(); $("cityDropdownMenu")?.classList.remove("hidden"); $("workDropdownMenu")?.classList.add("hidden"); });
