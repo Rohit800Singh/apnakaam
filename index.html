@@ -630,13 +630,13 @@
       LAST_AUTO_FILE_BACKUP: "apnakaam_last_file_backup_v1"
     };
 
-      const DEFAULT_WORK_OPTIONS = [
+    const DEFAULT_WORK_OPTIONS = [
       "Plumber (प्लंबर)",
       "Electrician (इलेक्ट्रीशियन)",
       "Carpenter (कारपेंटर)",
       "Painter (पेंटर)",
       "Mason (राजमिस्त्री)",
-      "Helper/Labour (मज़दूर)"
+      "मज़दूर (Helper / Labour)"
     ];
 
     const DEFAULT_WORKERS = [
@@ -775,6 +775,17 @@
         ...w,
         reviews: Array.isArray(w.reviews) ? w.reviews.map((r) => ({ ...r })) : []
       }));
+    }
+
+    function mergeWorkersById(localList, remoteList) {
+      const map = new Map();
+      (Array.isArray(remoteList) ? remoteList : []).forEach((w) => {
+        if (w && w.id) map.set(w.id, w);
+      });
+      (Array.isArray(localList) ? localList : []).forEach((w) => {
+        if (w && w.id && !map.has(w.id)) map.set(w.id, w);
+      });
+      return Array.from(map.values());
     }
 
     function normalizeWorkOptions(list) {
@@ -982,7 +993,6 @@
       } catch (_) {}
     }
 
-    // Change 2: Workers-only automatic backup snapshot
     function buildBackupSnapshot() {
       const workerList = Array.isArray(workers) ? workers : [];
       return {
@@ -1099,6 +1109,7 @@
 
       workers = snapshot.workers;
       scheduleSync(Date.now());
+      await pushToSupabase();
       showToast(`कारीगर बैकअप रीस्टोर हो गया (${workers.length} कारीगर)!`);
     }
 
@@ -1213,7 +1224,6 @@
       };
     }
 
-    // Change 3: Cross-device Open/Visitor counter merge + increment
     async function recordGlobalVisitCounter() {
       const seenKey = "apnakaam_seen_visitor_v1";
       let isNewVisitor = false;
@@ -1279,14 +1289,18 @@
           return Boolean(remoteAdmin);
         }
 
-        if (!forceApply && remoteTs > 0 && remoteTs <= lastSyncedUpdatedAt) {
+        const hasLocalOnlyWorkers = workers.some(
+          (lw) => lw && lw.id && !remoteData.workers.some((rw) => rw && rw.id === lw.id)
+        );
+
+        if (!forceApply && remoteTs > 0 && remoteTs <= lastSyncedUpdatedAt && !hasLocalOnlyWorkers) {
           updateSyncStatus("सभी डिवाइस अप-टू-डेट ✓");
           return Boolean(remoteAdmin);
         }
 
         isApplyingCloudState = true;
         try {
-          workers = remoteData.workers;
+          workers = mergeWorkersById(workers, remoteData.workers);
           workOptions = normalizeWorkOptions(remoteData.workOptions);
           if (Array.isArray(remoteData.ownerPlans) && remoteData.ownerPlans.length) ownerPlans = remoteData.ownerPlans;
           if (remoteData.feeConfig && typeof remoteData.feeConfig === "object") {
@@ -1302,7 +1316,7 @@
             };
           }
           hasPendingLocalChanges = false;
-          writeLocalState(remoteTs || Date.now());
+          writeLocalState(Math.max(remoteTs || Date.now(), lastSyncedUpdatedAt));
           saveLocalAutoBackup();
           syncFeeUI();
           populatePlanSelects();
@@ -1314,6 +1328,9 @@
           refreshAdminLockScreenState();
           if (adminUnlocked) renderAdminPanel();
           updateSyncStatus("सभी डिवाइस में सिंक ✓");
+          if (hasLocalOnlyWorkers) {
+            pushToSupabase();
+          }
           return true;
         } finally {
           isApplyingCloudState = false;
@@ -1562,7 +1579,6 @@
             ? `<span class="font-bold text-amber-700">★ Featured</span>`
             : `<span></span>`;
 
-          // Change 4: ★ रेटिंग button instead of डील button
           return `
             <article class="bg-white rounded-2xl border ${w.boosted ? "border-orange-300 ring-1 ring-orange-200" : "border-amber-200/80"} p-5 shadow-2xs flex flex-col justify-between gap-4">
               <div class="space-y-2.5">
@@ -1726,6 +1742,7 @@
       }
       $("registerModal").classList.add("hidden");
       scheduleSync(Date.now());
+      pushToSupabase();
       showToast(editId ? "कारीगर विवरण अपडेट हो गया!" : "नई कारीगर प्रोफाइल सेव हो गई!");
     }
 
@@ -1747,6 +1764,7 @@
       w.boostLabel = pkg;
       $("boostModal").classList.add("hidden");
       scheduleSync(Date.now());
+      pushToSupabase();
       showToast(`${w.name} की ID Boost हो गई (${pkg})`);
     }
 
@@ -1796,6 +1814,7 @@
       $("reviewForm").reset();
       $("reviewModal").classList.add("hidden");
       scheduleSync(Date.now());
+      pushToSupabase();
       showToast("रेटिंग व रिव्यू सेव हो गया!");
     }
 
@@ -1856,6 +1875,7 @@
           workers.forEach((w) => { if (w.category === currentName) w.category = cleanNew; });
           if ($("workSearchInput")?.value === currentName) $("workSearchInput").value = cleanNew;
           scheduleSync(Date.now());
+          pushToSupabase();
           showToast("काम का नाम अपडेट हो गया!");
         });
       });
@@ -1867,6 +1887,7 @@
           workOptions = workOptions.filter((item) => item !== target);
           if ($("workSearchInput")?.value === target) { $("workSearchInput").value = ""; $("clearWorkBtn")?.classList.add("hidden"); }
           scheduleSync(Date.now());
+          pushToSupabase();
           showToast("काम विकल्प हटा दिया गया");
         });
       });
@@ -1888,6 +1909,7 @@
           if (ownerPlans.length <= 1) { showToast("कम से कम 1 प्लान रहना ज़रूरी है"); return; }
           ownerPlans = ownerPlans.filter((item) => item.id !== btn.dataset.planId);
           scheduleSync(Date.now());
+          pushToSupabase();
           showToast("प्लान हटा दिया गया");
         });
       });
@@ -1918,6 +1940,7 @@
         if (!w) return;
         w.featured = !w.featured;
         scheduleSync(Date.now());
+        pushToSupabase();
       }));
       box.querySelectorAll(".admin-boost-btn").forEach((b) => b.addEventListener("click", () => {
         const w = workers.find((item) => item.id === b.dataset.toggleBoost);
@@ -1925,6 +1948,7 @@
         w.boosted = !w.boosted;
         if (w.boosted) w.featured = true;
         scheduleSync(Date.now());
+        pushToSupabase();
       }));
       box.querySelectorAll(".admin-edit-btn").forEach((b) => b.addEventListener("click", () => {
         const w = workers.find((item) => item.id === b.dataset.editId);
@@ -1934,6 +1958,7 @@
       box.querySelectorAll(".admin-del-btn").forEach((b) => b.addEventListener("click", () => {
         workers = workers.filter((item) => item.id !== b.dataset.delId);
         scheduleSync(Date.now());
+        pushToSupabase();
         showToast("कारीगर हटा दिया गया");
       }));
     }
@@ -2000,6 +2025,7 @@
           workOptions.push(val);
           $("newWorkOptionInput").value = "";
           scheduleSync(Date.now());
+          pushToSupabase();
           showToast("नया काम विकल्प जुड़ गया!");
         } else {
           showToast("यह काम पहले से मौजूद है");
@@ -2010,6 +2036,7 @@
         feeConfig.feeLabel = ($("adminRegFeeLabelInput")?.value || "").trim() || "₹1";
         feeConfig.feeNote = ($("adminRegFeeNoteInput")?.value || "").trim();
         scheduleSync(Date.now());
+        pushToSupabase();
         showToast("रजिस्ट्रेशन फ़ीस सेव हो गई!");
       });
 
@@ -2017,6 +2044,7 @@
         impactStats.extraWorkersHired = Math.max(0, Number($("adminExtraWorkersInput")?.value || 0));
         impactStats.extraCustomersServed = Math.max(0, Number($("adminExtraDealsInput")?.value || 0));
         scheduleSync(Date.now());
+        pushToSupabase();
         showToast("इम्पैक्ट काउंट सेव हो गया!");
       });
 
@@ -2024,6 +2052,7 @@
         workers = cloneDefaultWorkers();
         workOptions = [...DEFAULT_WORK_OPTIONS];
         scheduleSync(Date.now());
+        pushToSupabase();
         showToast("डिफ़ॉल्ट कारीगर और काम रीसेट हो गए!");
       });
 
@@ -2033,6 +2062,7 @@
         ownerPlans.push({ id: `plan_${Date.now()}`, name });
         $("newPlanNameInput").value = "";
         scheduleSync(Date.now());
+        pushToSupabase();
         showToast("नया प्लान जुड़ गया!");
       });
 
